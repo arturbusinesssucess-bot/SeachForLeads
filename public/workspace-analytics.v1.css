@@ -59,14 +59,14 @@
 }
 .product-app .app-main:has(> .grid-background-view:not([hidden]))::before {
   background-image: linear-gradient(#548fff 1px, transparent 1px), linear-gradient(90deg, #995bff 1px, transparent 1px);
-  opacity: .24;
+  opacity: .08;
   animation-direction: alternate-reverse;
 }
 .product-app .app-main:has(> .grid-background-view:not([hidden]))::after {
   background-image: linear-gradient(#9b69ff 1px, transparent 1px), linear-gradient(90deg, #538dff 1px, transparent 1px);
-  opacity: .04;
+  opacity: .025;
 }
-@keyframes analytics-grid-colors { from { opacity: .04; } to { opacity: .24; } }
+@keyframes analytics-grid-colors { from { opacity: .025; } to { opacity: .08; } }
 @media (max-width: 767px) {
   .product-app .app-main:has(> .grid-background-view:not([hidden])) { --analytics-grid-size: 64px; }
 }

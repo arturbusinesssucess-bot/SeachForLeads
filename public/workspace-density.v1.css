@@ -1,0 +1,56 @@
+.product-app .metric-card,
+.product-app [data-view="home"] .stat-card {
+  min-height: 124px;
+  padding: 20px;
+}
+.product-app .metric-card > strong,
+.product-app [data-view="home"] .stat-card > strong {
+  margin: 12px 0 0;
+  font-size: clamp(32px, 3vw, 40px);
+}
+.product-app .metric-card > small { margin-top: 8px; }
+.analytics-more-metrics { margin-top: 8px; }
+.analytics-more-metrics > summary {
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  padding: 8px 4px;
+  color: #bfc4d1;
+  font-size: 13px;
+  cursor: pointer;
+}
+.analytics-more-metrics > summary:hover { color: #f2f3f7; }
+.analytics-more-metrics > summary:focus-visible { outline: 2px solid #a8b8ff; outline-offset: 3px; border-radius: 6px; }
+.analytics-more-metrics[open] > .metrics-grid { margin-top: 4px; }
+.product-app .analytics-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
+.product-app .analytics-funnel-card { grid-column: 1 / -1; }
+.product-app .analytics-city-card { grid-column: auto; }
+.product-app .analytics-city-card .analytics-bars { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.product-app .plans-view { padding-top: 28px; }
+.plans-app-heading { margin-bottom: 24px; }
+.plans-app-heading h1 { margin: 0; color: #0f172a; font-size: 30px; line-height: 1.2; letter-spacing: -.035em; font-weight: 650; }
+.plans-app-heading p { margin: 8px 0 0; color: #526078; font-size: 14px; line-height: 1.6; }
+.product-app .plans-card .plans-cta:disabled { background: #e8ecf2; color: #637089; box-shadow: none; cursor: default; }
+.product-app .referral-balance .app-button:disabled { background: #232731; color: #a3acbc; box-shadow: none; cursor: default; }
+.referral-summary article { padding: 20px; }
+@media (max-width: 767px) {
+  .product-app .metric-card,
+  .product-app .metrics-grid .metric-card,
+  .product-app [data-view="home"] .stat-card { min-height: 110px; padding: 16px; }
+  .product-app .metric-card > strong,
+  .product-app [data-view="home"] .stat-card > strong { margin-top: 10px; font-size: 30px; }
+  .product-app .metric-card > small { font-size: 11px; line-height: 1.45; }
+  .product-app .crm-metrics:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+  .product-app .crm-metrics .metric-card,
+  .product-app .crm-metrics .metric-card:last-child { display: block; grid-column: auto; min-height: 102px; padding: 14px 12px; }
+  .product-app .crm-metrics .metric-card > p { font-size: 12px; }
+  .product-app .crm-metrics .metric-card > strong { margin-top: 10px; font-size: 28px; }
+  .product-app .analytics-charts { grid-template-columns: minmax(0, 1fr); }
+  .product-app .plans-view { padding-top: 20px; }
+  .plans-app-heading h1 { font-size: 26px; }
+  .plans-app-heading p { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .product-app .crm-metrics .metric-card,
+  .product-app .crm-metrics .metric-card:last-child { padding-inline: 9px; }
+}

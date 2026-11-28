@@ -56,7 +56,10 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           <motion.span {...reveal(1)}>prospecção</motion.span>
         </Title>
         <motion.p {...reveal(2)}>Compare quantas empresas você pode encontrar e quantos leads pode salvar no CRM.</motion.p>
-      </header> : <h1 id="plans-title" className="plans-sr-only">Planos</h1>}
+      </header> : <header className="plans-app-heading">
+        <h1 id="plans-title">Planos</h1>
+        <p id="plans-availability">Compare os limites. As assinaturas estarão disponíveis em breve.</p>
+      </header>}
 
       <motion.div className="plans-period-wrap" {...reveal(3)}>
         <LayoutGroup id="plans-period">
@@ -103,12 +106,12 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
 
               <div className="plans-card-body">
                 <button type="button" className={`plans-cta app-button${plan.featured ? " app-button--primary" : ""}`}
-                  disabled aria-describedby="plans-availability">
-                  <svg className="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  disabled aria-describedby="plans-availability" aria-label={onLanding ? undefined : `${plan.name}: assinaturas em breve`}>
+                  {onLanding && <svg className="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
-                  <span className="app-button-label">{plan.featured ? "Testar por 14 dias" : `Assinar ${plan.name}`}</span>
+                  </svg>}
+                  <span className="app-button-label">{onLanding ? (plan.featured ? "Testar por 14 dias" : `Assinar ${plan.name}`) : "Assinaturas em breve"}</span>
                 </button>
                 <ul className="plans-card-quotas">
                   <li><Briefcase size={20} aria-hidden="true" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
@@ -127,7 +130,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           );
         })}
       </div>
-      <p id="plans-availability" className="plans-availability">Assinaturas e teste grátis em breve.</p>
+      {onLanding && <p id="plans-availability" className="plans-availability">Assinaturas e teste grátis em breve.</p>}
     </div>
   );
 }

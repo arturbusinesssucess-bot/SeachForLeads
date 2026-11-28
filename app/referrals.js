@@ -9,23 +9,23 @@ export async function mountReferrals(host, user) {
   if (!host.isConnected || host.dataset.referralUser !== user.uid) return;
   const url = `https://searchforleads.vercel.app/?ref=${code}`;
   host.innerHTML = `
-    <header class="referral-heading"><h1 id="referrals-title">Boas conexões.<br><span>Mais dias para prospectar.</span></h1><p>Convide novos clientes para o SearchForLeads e ganhe 30 dias grátis quando a primeira assinatura deles for confirmada.</p></header>
+    <header class="referral-heading"><h1 id="referrals-title">Boas conexões.<br><span>Mais dias para prospectar.</span></h1><p>Seu próximo convite poderá valer 30 dias grátis. O benefício será liberado com a ativação do programa de indicações.</p></header>
     <section class="referral-invite" aria-labelledby="referral-share-title">
       <h2 id="referral-share-title"><label for="referral-link">Seu link de indicação</label></h2>
       <input id="referral-link" readonly type="url" spellcheck="false">
       <div class="referral-share-actions">
-        <button type="button" class="app-button app-button--primary" id="referral-copy">
+        <button type="button" class="app-button app-button--primary" id="referral-copy" aria-describedby="referral-program-status">
           <span class="app-button-label">Copiar link</span>
         </button>
-        <a class="app-button referral-whatsapp" id="referral-whatsapp" target="_blank" rel="noopener noreferrer">
+        <a class="app-button referral-whatsapp" id="referral-whatsapp" target="_blank" rel="noopener noreferrer" aria-describedby="referral-program-status">
           <span class="app-button-label">Compartilhar no WhatsApp</span>
         </a>
       </div>
-      <p class="referral-share-help">Envie o convite para quem ainda não tem conta no SearchForLeads.</p>
+      <p class="referral-share-help" id="referral-program-status">Prévia do seu link. O registro de novos clientes e a liberação de bônus ainda não estão ativos.</p>
       <p class="referral-feedback" id="referral-feedback" role="status"></p>
     </section>
-    <section class="referral-balance referral-card" aria-labelledby="referral-balance-title"><div><span class="referral-eyebrow">Suas recompensas</span><h2 id="referral-balance-title">Dias extras para ir mais longe</h2><p>Quando o programa estiver ativo, suas indicações e bônus aparecerão aqui.</p></div><div class="referral-balance-value"><strong>—</strong><span>dias disponíveis</span></div><button class="app-button app-button--primary" type="button" disabled><span class="app-button-label">Resgatar dias grátis</span></button></section>
-    <div class="referral-summary"><article><span>Novos clientes</span><strong>—</strong><small>Aguardando ativação</small></article><article><span>Pagamentos confirmados</span><strong>—</strong><small>Aguardando ativação</small></article><article><span>Dias resgatados</span><strong>—</strong><small>Aguardando ativação</small></article></div>
+    <section class="referral-balance referral-card" aria-labelledby="referral-balance-title"><div><span class="referral-eyebrow">Suas recompensas</span><h2 id="referral-balance-title">Dias extras para ir mais longe</h2><p>Suas indicações e bônus aparecerão aqui quando o programa estiver ativo.</p></div><div class="referral-balance-value"><strong>—</strong><span>dias disponíveis</span></div><button class="app-button" type="button" disabled><span class="app-button-label">Resgate em breve</span></button></section>
+    <div class="referral-summary" aria-label="Indicadores disponíveis após a ativação do programa"><article><span>Novos clientes</span><strong>—</strong></article><article><span>Pagamentos confirmados</span><strong>—</strong></article><article><span>Dias resgatados</span><strong>—</strong></article></div>
     `;
   const giftIcon = document.querySelector('[data-view-link="referrals"] svg');
   for (const button of host.querySelectorAll('.app-button--primary')) {

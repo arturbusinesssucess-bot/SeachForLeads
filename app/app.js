@@ -17,7 +17,7 @@ import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline
 import { initializeAIWorkspace } from "./ai-workspace.js?v=usage-20261127";
 
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
-import { initializeSearchTrial } from "./search-trial.js?v=siri-orb";
+import { initializeSearchTrial } from "./search-trial.js?v=workspace-polish";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
@@ -74,7 +74,7 @@ function showReferrals() {
   const user = referralUser;
   const finishLoading = appLoading.begin('referrals');
   host.dataset.referralUser = user.uid;
-  referralsLoading = import('../public/app-referrals.v1.js?v=referral-gradient-card')
+  referralsLoading = import('../public/app-referrals.v1.js?v=workspace-polish')
     .then(({ mountReferrals }) => mountReferrals(host, user))
     .catch(() => {
       delete host.dataset.referralUser;
@@ -89,7 +89,7 @@ function showPlansPricing() {
   const status = host.querySelector("[role=status]");
   status.textContent = "Carregando planos…";
   const finishLoading = appLoading.begin('plans');
-  loadingPlans = import("../public/plans-pricing.v1.js?v=usage-20261127")
+  loadingPlans = import("../public/plans-pricing.v1.js?v=workspace-polish")
     .then(({ renderPlansPricing }) => renderPlansPricing(host))
     .catch(() => {
       loadingPlans = undefined;
@@ -182,8 +182,11 @@ const installHelp = document.querySelector("#pwa-install-help");
 
 if (installCard && installButton && installHelp) {
   const installKey = "sfl:pwa-installed";
+  const dismissKey = "sfl:pwa-dismissed-until";
+  const dismissalDuration = 7 * 24 * 60 * 60 * 1000;
   let deferredInstallPrompt = null;
   let installConfirmed = false;
+  let installDismissed = false;
 
   function hideInstallCard() {
     installConfirmed = true;
@@ -206,12 +209,14 @@ if (installCard && installButton && installHelp) {
         hideInstallCard();
         return;
       }
+      const dismissedUntil = Number(localStorage.getItem(dismissKey));
+      installDismissed = Number.isFinite(dismissedUntil) && dismissedUntil > Date.now();
     } catch { /* Installation detection can still work without storage. */ }
     try {
       const relatedApps = await navigator.getInstalledRelatedApps?.();
       if (relatedApps?.some(({ platform }) => platform === "webapp")) rememberInstall();
     } catch { /* Browsers can restrict installation detection. */ }
-    if (!installConfirmed) installCard.hidden = false;
+    if (!installConfirmed && !installDismissed) installCard.hidden = false;
   }
 
   function showInstallHelp() {
@@ -233,6 +238,11 @@ if (installCard && installButton && installHelp) {
   window.addEventListener("appinstalled", rememberInstall);
   window.addEventListener("storage", (event) => {
     if (event.key === installKey && event.newValue === "1") hideInstallCard();
+    if (event.key === dismissKey) {
+      const dismissedUntil = Number(event.newValue);
+      installDismissed = Number.isFinite(dismissedUntil) && dismissedUntil > Date.now();
+      if (installDismissed) installCard.hidden = true;
+    }
   });
 
   installButton.addEventListener("click", async () => {
@@ -257,7 +267,11 @@ if (installCard && installButton && installHelp) {
   });
 
   installDismiss?.addEventListener("click", () => {
+    installDismissed = true;
     installCard.hidden = true;
+    try {
+      localStorage.setItem(dismissKey, String(Date.now() + dismissalDuration));
+    } catch { /* Keep the dismissal for this session when browser storage is unavailable. */ }
   });
   checkInstallation();
 }
