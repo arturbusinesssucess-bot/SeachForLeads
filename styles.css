@@ -335,7 +335,7 @@ h2 { margin: 18px 0 0; font-size: clamp(32px, 4vw, 52px); line-height: 1; letter
 .auth-layout { width: min(100%, 1160px); min-height: min(640px, calc(100svh - 64px)); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 16px; background: #151515; }
 .auth-intro { display: flex; min-height: 600px; flex-direction: column; justify-content: space-between; padding: clamp(30px, 5vw, 58px); background: #f5f5f3; color: #111; }
 .auth-brand { display: inline-flex; width: fit-content; align-items: center; gap: 11px; color: #111; font-size: 16px; font-weight: 650; text-decoration: none; }
-.auth-brand img { display: block; width: 40px; height: 40px; object-fit: contain; filter: grayscale(1); }
+.auth-brand img { display: block; width: 40px; height: 40px; object-fit: contain; }
 .auth-intro-bottom { max-width: 420px; }
 .auth-intro h1 { margin: 0 0 28px; color: #111; font-size: clamp(34px, 4vw, 48px); font-weight: 620; line-height: 1.02; letter-spacing: -.055em; }
 .auth-social-proof { display: flex; align-items: center; gap: 15px; }

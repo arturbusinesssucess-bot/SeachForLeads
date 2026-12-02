@@ -5,7 +5,7 @@ export function LandingFooter() {
  return <RidgelineDitherFooter
   preset="glacier" seed={23} ridges={7} maxWidth="100%"
   name="SearchForLeads" brandHref="/#top"
-  logo={<img src="/public/loupe-logo.svg" width="30" height="30" alt="" />}
+  logo={<img src="/public/brand-cat-v1-192.png" width="30" height="30" alt="" />}
   tagline="Busca de empresas, CRM de leads e indicadores para acompanhar sua prospecção B2B."
   columns={[
    {title:'Navegação',links:[{label:'Como funciona',href:'#como-funciona'},{label:'Recursos',href:'#recursos'},{label:'Dúvidas',href:'#duvidas'},{label:'Entrar',href:'/auth?mode=login'}]},

@@ -75,7 +75,7 @@ export function initializeUsage() {
           const main = element('div', 'account-usage-access-main');
           const brand = element('span', 'account-usage-brand');
           const logo = element('img');
-          logo.src = '/public/loupe-logo.svg';
+          logo.src = '/public/brand-cat-v1-192.png';
           logo.alt = '';
           logo.width = 40;
           logo.height = 40;

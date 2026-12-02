@@ -1,8 +1,8 @@
-const CACHE_NAME = "sfl-pwa-v27";
+const CACHE_NAME = "sfl-pwa-v28";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=sidebar-inset",
-  "/app/app.js?v=restored-results",
+  "/app/app.js?v=brand-cat",
   "/app/app-loading.js?v=siri-orb",
   "/public/app-loading.v1.css",
   "/public/app-sidebar.v1.js?v=mobile-glass",
@@ -12,8 +12,8 @@ const APP_SHELL = [
   "/styles.css",
   "/firebase-config.js",
   "/manifest.webmanifest",
-  "/public/loupe-logo.svg",
-  "/public/pwa-icon.svg"
+  "/public/brand-cat-v1-192.png",
+  "/public/brand-cat-v1-512.png"
 ];
 
 self.addEventListener("install", (event) => {
