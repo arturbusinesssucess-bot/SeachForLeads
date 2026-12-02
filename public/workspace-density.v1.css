@@ -44,7 +44,8 @@
   .product-app .crm-metrics .metric-card,
   .product-app .crm-metrics .metric-card:last-child { display: block; grid-column: auto; align-content: normal; min-height: 102px; padding: 14px 12px; }
   .product-app .crm-metrics .metric-card > p { font-size: 12px; }
-  .product-app .crm-metrics .metric-card > strong { margin-top: 10px; font-size: 28px; }
+  .product-app .crm-metrics .metric-card > strong,
+  .product-app .crm-metrics .metric-card:last-child > strong { margin: 10px 0 0; font-size: 28px; }
   .product-app .analytics-charts { grid-template-columns: minmax(0, 1fr); }
   .product-app .plans-view { padding-top: 20px; }
   .plans-app-heading h1 { font-size: 26px; }
