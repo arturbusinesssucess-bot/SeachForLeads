@@ -81,11 +81,6 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   const saveSelected = document.querySelector("#trial-save-selected");
   const resultStatus = document.querySelector("#trial-results-status");
   const results = document.querySelector("#trial-result-list");
-  const limitNotice = document.createElement("p");
-  limitNotice.className = "trial-results-limit";
-  limitNotice.setAttribute("role", "status");
-  limitNotice.hidden = true;
-  results.before(limitNotice);
   const template = document.querySelector("#trial-result-template");
   const drawer = document.querySelector("#crm-lead-drawer");
   const drawerTitle = document.querySelector("#trial-stage-title");
@@ -143,30 +138,19 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   function syncButtons() {
     searchSubmit.disabled = !trialUser;
     const savedIds = new Set(saved.map((lead) => lead.id));
-    const full = saved.length >= limit;
     const availableChoices = [];
-    let hasUnsavedResults = false;
-    for (const [id, { button, label, choice, actions }] of resultButtons) {
+    for (const [id, { button, label, choice }] of resultButtons) {
       const stored = savedIds.has(id);
-      if (!stored) hasUnsavedResults = true;
+      const full = saved.length >= limit;
       button.disabled = stored || full || !trialUser || !syncClient || savingResults;
-      button.hidden = full && !stored;
       choice.disabled = button.disabled;
-      choice.parentElement.hidden = stored || full;
       if (stored || full) choice.checked = false;
       if (!choice.disabled) availableChoices.push(choice);
       button.dataset.saved = String(stored);
-      button.querySelector(".app-button-label").textContent = stored ? "Salvo" : "Salvar";
-      button.setAttribute("aria-label", stored ? "Lead salvo no CRM" : label);
-      actions.hidden = [...actions.children].every((action) => action.hidden);
+      button.querySelector(".app-button-label").textContent = stored ? "Salvo" : full ? "Limite do teste" : "Salvar";
+      button.setAttribute("aria-label", stored ? "Lead salvo no CRM" : full ? "Limite de 10 leads salvos atingido" : label);
     }
     const selected = availableChoices.filter((choice) => choice.checked).length;
-    const bulkUnavailable = full || !hasUnsavedResults;
-    selectAll.parentElement.hidden = bulkUnavailable;
-    saveSelected.hidden = bulkUnavailable;
-    limitNotice.hidden = !full || resultButtons.size === 0;
-    const capacityMessage = full ? `Seu CRM está com ${saved.length} de ${limit} leads salvos neste acesso.` : "";
-    if (limitNotice.textContent !== capacityMessage) limitNotice.textContent = capacityMessage;
     selectAll.disabled = !availableChoices.length;
     selectAll.checked = Boolean(selected) && selected === availableChoices.length;
     selectAll.indeterminate = selected > 0 && !selectAll.checked;
@@ -325,11 +309,14 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     }
   }
 
-  function setContactLink(link, href) {
-    link.hidden = !href;
+  function setContactLink(link, href, unavailable) {
     if (href) {
       link.href = href;
+      return;
     }
+    link.setAttribute("aria-disabled", "true");
+    link.setAttribute("aria-label", `${link.textContent}: ${unavailable}`);
+    link.title = unavailable;
   }
 
   function renderResults(batch, scope, mode, restoreFocus = true) {
@@ -354,16 +341,15 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const reviews = contact.reviewCount === undefined ? "" : `${countFormat.format(contact.reviewCount)} ${contact.reviewCount === 1 ? "avaliação" : "avaliações"}`;
       rating.textContent = [score, reviews].filter(Boolean).join(" · ");
       rating.parentElement.hidden = !rating.textContent;
-      setContactLink(item.querySelector("[data-result-whatsapp]"), dial ? `https://wa.me/${dial.slice(1)}` : null);
-      setContactLink(item.querySelector("[data-result-maps]"), leadMapURL(lead, contact));
+      setContactLink(item.querySelector("[data-result-whatsapp]"), dial ? `https://wa.me/${dial.slice(1)}` : null, "Telefone não informado");
+      setContactLink(item.querySelector("[data-result-maps]"), leadMapURL(lead, contact), "Localização no Maps indisponível");
       const button = item.querySelector(".trial-result-save");
       const choice = item.querySelector('input[type="checkbox"]');
-      const actions = item.querySelector(".trial-card-actions");
       const label = `Salvar ${lead.company} no CRM`;
       choice.setAttribute("aria-label", `Selecionar ${lead.company}`);
       choice.addEventListener("change", syncButtons);
       button.addEventListener("click", () => saveResults([lead]));
-      resultButtons.set(lead.id, { button, choice, actions, label, lead });
+      resultButtons.set(lead.id, { button, choice, label, lead });
       items.append(item);
     }
     results.replaceChildren(items);

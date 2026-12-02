@@ -141,20 +141,6 @@
   margin-top: 16px;
 }
 .trial-result-actions { flex-wrap: wrap; }
-.trial-results-tools [hidden],
-.trial-result-choice[hidden],
-.trial-card-actions[hidden],
-.product-app .trial-card-actions > .app-button[hidden],
-.trial-results-limit[hidden] { display: none; }
-.trial-results .trial-results-limit {
-  margin: 14px 0 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #24201a;
-  color: #e1c59e;
-  font-size: 13px;
-  line-height: 1.5;
-}
 .trial-selection,
 .trial-result-choice {
   display: inline-flex;
@@ -225,12 +211,6 @@
   background: #111111;
   animation: trial-lead-enter .36s cubic-bezier(.16, 1, .3, 1) var(--lead-enter-delay, 0ms) backwards;
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-
-#trial-result-list > li:has(> .trial-card-actions[hidden]) {
-  min-height: 112px;
-  grid-template-rows: auto;
-  gap: 0;
 }
 
 #trial-result-list > li::before {
