@@ -42,7 +42,7 @@
   .product-app .metric-card > small { font-size: 11px; line-height: 1.45; }
   .product-app .crm-metrics:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
   .product-app .crm-metrics .metric-card,
-  .product-app .crm-metrics .metric-card:last-child { display: block; grid-column: auto; min-height: 102px; padding: 14px 12px; }
+  .product-app .crm-metrics .metric-card:last-child { display: block; grid-column: auto; align-content: normal; min-height: 102px; padding: 14px 12px; }
   .product-app .crm-metrics .metric-card > p { font-size: 12px; }
   .product-app .crm-metrics .metric-card > strong { margin-top: 10px; font-size: 28px; }
   .product-app .analytics-charts { grid-template-columns: minmax(0, 1fr); }
