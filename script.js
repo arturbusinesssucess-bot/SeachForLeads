@@ -157,36 +157,6 @@ if (radarVisual && !reduceMotion) {
 }
 
 
-// Magnetic hover effect for the hero's secondary CTA.
-const magnetMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
-if (!reduceMotion && magnetMedia.matches) {
-  document.querySelectorAll(".hero-more").forEach((button) => {
-    const area = button.parentElement;
-    const limit = 16;
-
-    area.addEventListener("mousemove", (event) => {
-      const rect = button.getBoundingClientRect();
-      const dx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-      const dy = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-      const distance = Math.hypot(dx, dy);
-      if (!distance) {
-        button.style.transform = "";
-        return;
-      }
-
-      const strength = Math.min(1, distance);
-      const x = (dx / distance) * limit * strength;
-      const y = (dy / distance) * limit * strength;
-      button.style.transform = `translate(${x}px, ${y}px)`;
-    });
-
-    area.addEventListener("mouseleave", () => {
-      button.style.transform = "";
-    });
-  });
-}
-
-
 // Show the privacy notice five seconds after landing entry.
 const privacyNotice = document.querySelector("#privacy-notice");
 const privacyNoticeDismiss = document.querySelector("#privacy-notice-dismiss");

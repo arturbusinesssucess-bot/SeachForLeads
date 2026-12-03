@@ -1,0 +1,79 @@
+/* Landing-specific presentation; app controls keep their own design system. */
+.typeset-landing .site-shell .topbar {
+  display:flex; position:relative; inset:auto; width:fit-content; max-width:calc(100% - 24px);
+  min-height:56px; margin:24px auto 0; padding:5px; gap:16px;
+  border:1px solid #404040; border-radius:999px; background:#202020;
+  box-shadow:0 10px 22px #0005, inset 0 1px 0 #ffffff16;
+}
+.typeset-landing .topbar .brand { display:flex; width:44px; height:44px; min-height:44px; justify-content:center; flex:none; }
+.typeset-landing .topbar .brand-logo { width:36px; height:36px; flex:none; border-radius:11px; }
+.typeset-landing .site-shell .topbar .topnav { display:flex; position:static; transform:none; border:0; padding:0; margin:0; gap:4px; }
+.typeset-landing .site-shell .topbar .topnav > a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; color:#f5f5f5; font-size:12px; white-space:nowrap; }
+.typeset-landing .topbar .topnav > a::after { display:none; }
+.typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 22px; background:#f5f5f5; color:#171717; font-weight:550; }
+.typeset-landing .topbar .login-link svg { display:none; }
+.typeset-landing .hero { min-height:530px; padding:100px 24px 80px; }
+.typeset-landing .hero-copy { width:100%; max-width:1260px; }
+.typeset-landing .hero .eyebrow { font-family:inherit; color:#aeb4c0; font-size:12px; letter-spacing:.04em; text-transform:none; }
+.typeset-landing .hero .eyebrow > span { display:none; }
+.typeset-landing .hero #hero-title { max-width:none; margin:25px auto; font-size:clamp(40px,6.5vw,88px); font-weight:550; line-height:1.12; letter-spacing:-.04em; text-wrap:balance; }
+.typeset-landing .hero #hero-title .hero-brand { display:inline-flex; align-items:center; gap:.16em; white-space:nowrap; color:#f5f5f5; }
+.hero-brand img { width:.94em; height:.94em; flex:none; border-radius:.23em; object-fit:contain; }
+.typeset-landing .hero-lede { max-width:630px; margin:0 auto 30px; color:#aeb4c0; font-size:clamp(16px,1.5vw,19px); line-height:1.65; }
+.typeset-landing .primary-button { display:inline-flex; width:auto; min-width:185px; min-height:52px; gap:22px; padding:6px 6px 6px 22px; border:0; border-radius:999px; background:#f5f5f5; color:#171717; box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff; transform:none; transition:background 200ms,color 200ms,transform 150ms; }
+.typeset-landing .primary-button .cta-label { margin:0; opacity:1; transform:none; color:inherit; }
+.cta-orbit { display:grid; place-items:center; width:38px; height:38px; flex:none; overflow:hidden; border-radius:50%; background:#202020; color:white; }
+.cta-orbit svg { grid-area:1/1; width:20px; height:20px; transition:transform 280ms cubic-bezier(.23,1,.32,1); }
+.cta-orbit svg:last-child { transform:translate(-150%,150%); }
+.typeset-landing .hero-more { min-height:52px; padding:0 23px; background:#1b1c20; border:1px solid #34363d; color:#eee; box-shadow:none; transform:none; will-change:auto; transition:background 180ms,border-color 180ms; }
+.typeset-landing .hero-more { white-space:nowrap; }
+.typeset-landing .hero-more span { color:inherit; }
+.typeset-landing :is(.primary-button,.hero-more):focus-visible { outline:2px solid #99baff; outline-offset:5px; }
+.typeset-landing .primary-button:active { transform:scale(.97); }
+.typeset-landing .landing-product { margin-top:100px; }
+.typeset-landing .landing-product-heading h2 { font-weight:550; letter-spacing:-.035em; line-height:1.12; }
+.typeset-landing .landing-product-heading p { color:#aeb4c0; max-width:58ch; }
+.typeset-landing .landing-process-list { gap:28px; }
+.typeset-landing .landing-media-frame { overflow:hidden; border:1px solid #ffffff18; border-radius:20px; box-shadow:0 24px 70px #0004; background:#0b0c0e; }
+.typeset-landing .landing-preview-note,.typeset-landing figcaption { color:#969eac; }
+.typeset-landing .faq-answer p { font-size:15px; line-height:1.7; color:#aeb4c0; }
+.typeset-landing .faq-heading h2,.typeset-landing .final-cta h2 { letter-spacing:-.035em; line-height:1.12; font-weight:550; }
+.typeset-landing .final-cta h2 { max-width:20ch; }
+.typeset-landing .final-cta p { max-width:48ch; color:#aeb4c0; line-height:1.65; }
+.typeset-landing :is(#como-funciona,#recursos,#planos,#duvidas) { scroll-margin-top:32px; }
+@media (hover:hover) {
+  .typeset-landing .site-shell .topbar .login-link:hover { background:#f5f5f5; color:#171717; }
+  .typeset-landing .primary-button:hover { background:#dce8ff; color:#142447; transform:none; }
+  .primary-button:hover .cta-orbit svg:first-child { transform:translate(150%,-150%); }
+  .primary-button:hover .cta-orbit svg:last-child { transform:translate(0,0); }
+  .typeset-landing .hero-more:hover { background:#272930; border-color:#555a66; transform:none; }
+}
+@media(max-width:767px) {
+  .typeset-landing .site-shell .topbar { gap:2px; margin-top:16px; max-width:calc(100% - 16px); }
+  .typeset-landing .site-shell .topbar .topnav { gap:0; }
+  .typeset-landing .site-shell .topbar .topnav > a { padding:0 6px; font-size:10px; }
+  .typeset-landing .site-shell .topbar .login-link { min-width:56px; padding:0 12px; font-size:11px; }
+  .typeset-landing .topbar .brand { width:38px; }
+  .typeset-landing .topbar .brand-logo { width:32px; height:32px; }
+  .typeset-landing .hero { min-height:460px; padding:76px 18px 52px; }
+  .typeset-landing .hero #hero-title { font-size:clamp(30px,7.2vw,54px); line-height:1.25; }
+  .typeset-landing .hero #hero-title .hero-brand { display:flex; justify-content:center; margin-top:5px; }
+  .typeset-landing .hero-lede { max-width:36ch; }
+  .typeset-landing .hero-actions { gap:10px; }
+  .typeset-landing .primary-button { min-width:0; gap:12px; padding-left:18px; font-size:13px; }
+  .typeset-landing .hero-more { padding-inline:18px; font-size:13px; }
+  .typeset-landing .landing-product { margin-top:64px; }
+  .typeset-landing .landing-media-frame { border-radius:14px; }
+}
+@media(max-width:360px) {
+  .typeset-landing .site-shell .topbar .topnav > a { padding:0 4px; font-size:9px; }
+  .typeset-landing .site-shell .topbar { gap:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more { transition:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .typeset-landing.landing-reveal-ready .landing-sharpen.is-revealed,
+  .landing-reveal-ready .typeset-landing .landing-sharpen.is-revealed { animation:landing-rise 400ms cubic-bezier(.23,1,.32,1) backwards; }
+  .landing-reveal-ready .typeset-landing .landing-media-up.is-revealed { animation-duration:450ms; }
+}
