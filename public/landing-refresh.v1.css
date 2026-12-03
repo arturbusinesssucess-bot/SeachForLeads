@@ -8,24 +8,29 @@
 .typeset-landing .topbar .brand { display:flex; width:44px; height:44px; min-height:44px; justify-content:center; flex:none; }
 .typeset-landing .topbar .brand-logo { width:36px; height:36px; flex:none; border-radius:11px; }
 .typeset-landing .site-shell .topbar .topnav { display:flex; position:static; transform:none; border:0; padding:0; margin:0; gap:4px; }
-.typeset-landing .site-shell .topbar .topnav > a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; color:#f5f5f5; font-size:12px; white-space:nowrap; }
+.typeset-landing .site-shell .topbar .topnav > a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border-radius:999px; color:#f5f5f5; font-size:12px; white-space:nowrap; transition:background 180ms,color 180ms,transform 150ms; }
 .typeset-landing .topbar .topnav > a::after { display:none; }
-.typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 22px; background:#f5f5f5; color:#171717; font-weight:550; }
-.typeset-landing .topbar .login-link svg { display:none; }
+.typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 16px; gap:8px; background:#f5f5f5; color:#171717; font-weight:550; transition:background 180ms,transform 150ms,box-shadow 180ms; }
+.typeset-landing .site-shell .topbar .login-link svg { display:block; width:15px; height:15px; transition:transform 180ms cubic-bezier(.23,1,.32,1); }
 .typeset-landing .hero { min-height:530px; padding:100px 24px 80px; }
+.typeset-landing .hero { isolation:isolate; overflow:hidden; }
+.typeset-landing .hero-cloud-shader { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; opacity:.9; -webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 46%,#000 24%,transparent 100%); mask-image:radial-gradient(ellipse 80% 75% at 50% 46%,#000 24%,transparent 100%); }
+.typeset-landing .hero::after { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg,#0003 0%,#0005 42%,#0008 100%); }
 .typeset-landing .hero-copy { width:100%; max-width:1260px; }
 .typeset-landing .hero .eyebrow { font-family:inherit; color:#aeb4c0; font-size:12px; letter-spacing:.04em; text-transform:none; }
 .typeset-landing .hero .eyebrow > span { display:none; }
-.typeset-landing .hero #hero-title { max-width:none; margin:25px auto; font-size:clamp(40px,6.5vw,88px); font-weight:550; line-height:1.12; letter-spacing:-.04em; text-wrap:balance; }
-.typeset-landing .hero #hero-title .hero-brand { display:inline-flex; align-items:center; gap:.16em; white-space:nowrap; color:#f5f5f5; }
-.hero-brand img { width:.94em; height:.94em; flex:none; border-radius:.23em; object-fit:contain; }
+.typeset-landing .hero #hero-title { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; column-gap:.18em; row-gap:.04em; max-width:none; margin:25px auto; font-size:clamp(40px,6.5vw,88px); font-weight:550; line-height:1.12; letter-spacing:-.04em; text-wrap:balance; }
+.typeset-landing .hero #hero-title .hero-brand { display:inline-flex; align-items:center; gap:0; white-space:nowrap; color:#f5f5f5; }
+.typeset-landing .hero #hero-title .hero-intro,.typeset-landing .hero #hero-title .hero-brand > span:last-child { color:#f5f5f5; }
+.typeset-landing .hero #hero-title .hero-brand img { display:block; width:.88em; height:.88em; flex:none; margin-right:.16em; border-radius:.23em; object-fit:contain; }
+.typeset-landing .hero #hero-title .hero-search-word { display:inline-block; color:transparent; background:linear-gradient(110deg,#63c4ff 0%,#7b8cff 32%,#b76dff 55%,#4d9cff 78%,#63c4ff 100%); background-size:240% 100%; background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:hero-search-gradient 4s linear infinite; }
 .typeset-landing .hero-lede { max-width:630px; margin:0 auto 30px; color:#aeb4c0; font-size:clamp(16px,1.5vw,19px); line-height:1.65; }
 .typeset-landing .primary-button { display:inline-flex; width:auto; min-width:185px; min-height:52px; gap:22px; padding:6px 6px 6px 22px; border:0; border-radius:999px; background:#f5f5f5; color:#171717; box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff; transform:none; transition:background 200ms,color 200ms,transform 150ms; }
 .typeset-landing .primary-button .cta-label { margin:0; opacity:1; transform:none; color:inherit; }
 .cta-orbit { display:grid; place-items:center; width:38px; height:38px; flex:none; overflow:hidden; border-radius:50%; background:#202020; color:white; }
 .cta-orbit svg { grid-area:1/1; width:20px; height:20px; transition:transform 280ms cubic-bezier(.23,1,.32,1); }
 .cta-orbit svg:last-child { transform:translate(-150%,150%); }
-.typeset-landing .hero-more { min-height:52px; padding:0 23px; background:#1b1c20; border:1px solid #34363d; color:#eee; box-shadow:none; transform:none; will-change:auto; transition:background 180ms,border-color 180ms; }
+.typeset-landing .hero-more { min-height:52px; padding:0 23px; background:#1b1c20; border:1px solid #34363d; color:#eee; box-shadow:none; transform:none; will-change:auto; transition:background 180ms,border-color 180ms,box-shadow 180ms,transform 150ms; }
 .typeset-landing .hero-more { white-space:nowrap; }
 .typeset-landing .hero-more span { color:inherit; }
 .typeset-landing :is(.primary-button,.hero-more):focus-visible { outline:2px solid #99baff; outline-offset:5px; }
@@ -42,22 +47,26 @@
 .typeset-landing .final-cta p { max-width:48ch; color:#aeb4c0; line-height:1.65; }
 .typeset-landing :is(#como-funciona,#recursos,#planos,#duvidas) { scroll-margin-top:32px; }
 @media (hover:hover) {
-  .typeset-landing .site-shell .topbar .login-link:hover { background:#f5f5f5; color:#171717; }
-  .typeset-landing .primary-button:hover { background:#dce8ff; color:#142447; transform:none; }
+  .typeset-landing .site-shell .topbar .topnav > a:hover { background:#ffffff20; color:#fff; }
+  .typeset-landing .site-shell .topbar .login-link:hover { background:#dce8ff; color:#171717; box-shadow:0 4px 16px #80a8ff45; }
+  .typeset-landing .site-shell .topbar .login-link:hover svg { transform:translateX(3px); }
+  .typeset-landing .primary-button:hover { background:#dce8ff; color:#142447; box-shadow:0 8px 26px #7199ef55; transform:translateY(-2px); }
   .primary-button:hover .cta-orbit svg:first-child { transform:translate(150%,-150%); }
   .primary-button:hover .cta-orbit svg:last-child { transform:translate(0,0); }
-  .typeset-landing .hero-more:hover { background:#272930; border-color:#555a66; transform:none; }
+  .typeset-landing .hero-more:hover { background:#272930; border-color:#697086; box-shadow:0 5px 18px #0005; transform:translateY(-2px); }
 }
+.typeset-landing .site-shell .topbar :is(.topnav > a,.login-link):active,.typeset-landing .hero-more:active { transform:scale(.97); }
 @media(max-width:767px) {
   .typeset-landing .site-shell .topbar { gap:2px; margin-top:16px; max-width:calc(100% - 16px); }
   .typeset-landing .site-shell .topbar .topnav { gap:0; }
   .typeset-landing .site-shell .topbar .topnav > a { padding:0 6px; font-size:10px; }
-  .typeset-landing .site-shell .topbar .login-link { min-width:56px; padding:0 12px; font-size:11px; }
+  .typeset-landing .site-shell .topbar .login-link { min-width:56px; padding:0 9px; gap:4px; font-size:11px; }
+  .typeset-landing .site-shell .topbar .login-link svg { width:12px; height:12px; }
   .typeset-landing .topbar .brand { width:38px; }
   .typeset-landing .topbar .brand-logo { width:32px; height:32px; }
   .typeset-landing .hero { min-height:460px; padding:76px 18px 52px; }
   .typeset-landing .hero #hero-title { font-size:clamp(30px,7.2vw,54px); line-height:1.25; }
-  .typeset-landing .hero #hero-title .hero-brand { display:flex; justify-content:center; margin-top:5px; }
+  .typeset-landing .hero #hero-title .hero-brand { display:flex; justify-content:center; }
   .typeset-landing .hero-lede { max-width:36ch; }
   .typeset-landing .hero-actions { gap:10px; }
   .typeset-landing .primary-button { min-width:0; gap:12px; padding-left:18px; font-size:13px; }
@@ -70,7 +79,8 @@
   .typeset-landing .site-shell .topbar { gap:0; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more { transition:none; }
+  .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more,.typeset-landing .site-shell .topbar :is(.topnav > a,.login-link),.typeset-landing .site-shell .topbar .login-link svg { transition:none; }
+  .typeset-landing .hero #hero-title .hero-search-word { animation:none; background-position:50% 50%; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .typeset-landing.landing-reveal-ready .landing-sharpen.is-revealed,
