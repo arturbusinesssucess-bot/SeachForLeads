@@ -93,6 +93,5 @@
   .motion-ready .animar:not(.run) .landing-rise { opacity:0; transform:translateY(14px); }
   .motion-ready .animar.run.landing-rise,
   .motion-ready .animar.run .landing-rise { animation-duration:560ms; }
-  .landing-reveal-ready .landing-sharpen.is-revealed { animation-duration:1250ms; }
   .landing-reveal-ready .landing-media-up.is-revealed { animation-duration:650ms; }
 }

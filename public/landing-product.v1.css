@@ -197,12 +197,48 @@
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  .landing-reveal-ready :is(.landing-sharpen, .landing-media-up):not(.is-revealed) {
+  .landing-reveal-ready .landing-media-up:not(.is-revealed) {
     opacity: 0;
   }
 
-  .landing-reveal-ready .landing-sharpen.is-revealed {
-    animation: landing-sharpen 2s cubic-bezier(.16, 1, .3, 1) backwards;
+  .landing-reveal-ready .landing-sharpen {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-reveal-ready .landing-sharpen .reveal-text {
+    opacity: 0;
+  }
+
+  .landing-reveal-ready .landing-sharpen::before,
+  .landing-reveal-ready .landing-sharpen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .landing-reveal-ready .landing-sharpen::before {
+    z-index: 2;
+    background: #fff;
+  }
+
+  .landing-reveal-ready .landing-sharpen::after {
+    z-index: 1;
+    background: #347bff;
+  }
+
+  .landing-reveal-ready .landing-sharpen.is-revealed::before {
+    animation: reveal-white-band 1200ms cubic-bezier(.76, 0, .24, 1) both;
+  }
+
+  .landing-reveal-ready .landing-sharpen.is-revealed::after {
+    animation: reveal-blue-band 1200ms cubic-bezier(.76, 0, .24, 1) both;
+  }
+
+  .landing-reveal-ready .landing-sharpen.is-revealed .reveal-text {
+    animation: reveal-heading-text 1200ms linear both;
   }
 
   .landing-reveal-ready .landing-media-up.is-revealed {
@@ -220,9 +256,21 @@
   from { opacity: .16; transform: translateY(16px); }
 }
 
-@keyframes landing-sharpen {
-  from { opacity: 0; transform: scale(1.04); filter: blur(14px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
+@keyframes reveal-white-band {
+  0%, 5% { clip-path: inset(0 100% 0 0); }
+  28%, 50% { clip-path: inset(0 0 0 0); }
+  70%, 100% { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes reveal-blue-band {
+  0%, 28% { clip-path: inset(0 100% 0 0); }
+  48%, 70% { clip-path: inset(0 0 0 0); }
+  90%, 100% { clip-path: inset(0 0 0 100%); }
+}
+
+@keyframes reveal-heading-text {
+  0%, 89% { opacity: 0; }
+  90%, 100% { opacity: 1; }
 }
 
 @keyframes landing-media-up {
