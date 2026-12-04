@@ -9,10 +9,45 @@ let shownAt = performance.now();
 let previousFocus;
 let showTimer;
 let hideTimer;
+const panels = new Map([...document.querySelectorAll('[data-view]')].map((panel) => [panel.dataset.view, panel]));
+const skeletons = new Map();
+const viewLabels = { home:'Home', crm:'CRM', search:'Busca', analytics:'Analytics', plans:'Planos', referrals:'Indique e ganhe', settings:'Configurações' };
+const skeletonLayouts = {
+  home: '<div class="sk-line sk-title"></div><div class="sk-card sk-hero"></div><div class="sk-grid sk-grid-four">' + '<div class="sk-card"></div>'.repeat(4) + '</div><div class="sk-grid sk-grid-two"><div class="sk-card sk-tall"></div><div class="sk-card sk-tall"></div></div>',
+  crm: '<div class="sk-line sk-title"></div><div class="sk-grid sk-grid-three">' + '<div class="sk-card"></div>'.repeat(3) + '</div><div class="sk-line sk-toolbar"></div><div class="sk-grid sk-grid-two">' + '<div class="sk-card sk-row"></div>'.repeat(6) + '</div>',
+  search: '<div class="sk-line sk-title"></div><div class="sk-card sk-search"><div class="sk-line sk-medium"></div><div class="sk-line"></div><div class="sk-line"></div><div class="sk-line sk-button"></div></div>',
+  analytics: '<div class="sk-line sk-title"></div><div class="sk-line sk-toolbar"></div><div class="sk-grid sk-grid-four">' + '<div class="sk-card"></div>'.repeat(4) + '</div><div class="sk-card sk-chart"></div><div class="sk-grid sk-grid-two"><div class="sk-card sk-tall"></div><div class="sk-card sk-tall"></div></div>',
+  plans: '<div class="sk-line sk-title"></div><div class="sk-line sk-medium"></div><div class="sk-grid sk-grid-three">' + '<div class="sk-card sk-plan"></div>'.repeat(3) + '</div>',
+  referrals: '<div class="sk-line sk-title"></div><div class="sk-line sk-medium"></div><div class="sk-card sk-hero"></div><div class="sk-grid sk-grid-three">' + '<div class="sk-card"></div>'.repeat(3) + '</div>',
+  settings: '<div class="sk-line sk-title"></div><div class="sk-grid sk-grid-two"><div class="sk-card sk-tall"></div><div class="sk-card sk-tall"></div></div>',
+};
+function showSkeleton(view) {
+  let skeleton = skeletons.get(view);
+  if (!skeleton) {
+    const panel = panels.get(view);
+    if (!panel) return;
+    skeleton = document.createElement('div');
+    skeleton.className = 'view-skeleton';
+    skeleton.setAttribute('role', 'status');
+    skeleton.setAttribute('aria-label', 'Carregando ' + viewLabels[view]);
+    skeleton.innerHTML = skeletonLayouts[view] || skeletonLayouts.home;
+    panel.prepend(skeleton);
+    skeletons.set(view, skeleton);
+  }
+  panels.get(view).dataset.skeletonLoading = 'true';
+  panels.get(view).setAttribute('aria-busy', 'true');
+}
+function hideSkeletons() {
+  for (const panel of panels.values()) {
+    delete panel.dataset.skeletonLoading;
+    panel.removeAttribute('aria-busy');
+  }
+}
+
 let warningTimer;
 
 function isBusy() {
-  return starting || [...tasks.values()].some((views) => views.has(activeView));
+  return [...tasks.values()].some((views) => views.has(activeView));
 }
 
 function setVisible(visible) {
@@ -43,22 +78,28 @@ function setVisible(visible) {
 }
 
 function sync() {
-  if (isBusy()) {
+  window.clearTimeout(showTimer);
+  showTimer = undefined;
+  if (starting) {
+    hideSkeletons();
     window.clearTimeout(hideTimer);
     hideTimer = undefined;
-    if (!overlay.hidden || showTimer) return;
-    showTimer = window.setTimeout(() => {
-      showTimer = undefined;
-      if (isBusy()) setVisible(true);
-    }, 400);
-  } else {
-    window.clearTimeout(showTimer);
-    showTimer = undefined;
-    if (overlay.hidden || hideTimer) return;
+    setVisible(true);
+    return;
+  }
+  if (!overlay.hidden && !hideTimer) {
     hideTimer = window.setTimeout(() => {
       hideTimer = undefined;
-      if (!isBusy()) setVisible(false);
+      if (!starting) setVisible(false);
     }, Math.max(0, 600 - (performance.now() - shownAt)));
+  }
+  hideSkeletons();
+  if (isBusy()) {
+    const requestedView = activeView;
+    showTimer = window.setTimeout(() => {
+      showTimer = undefined;
+      if (!starting && isBusy() && activeView === requestedView) showSkeleton(requestedView);
+    }, 180);
   }
 }
 

@@ -1,0 +1,34 @@
+.product-app .view-skeleton { display:none; width:100%; max-width:1400px; padding:clamp(24px,4vw,56px); }
+.product-app .app-view[data-skeleton-loading="true"] > :not(.view-skeleton) { display:none !important; }
+.product-app .app-view[data-skeleton-loading="true"] > .view-skeleton { display:grid; gap:20px; }
+.view-skeleton .sk-line,.view-skeleton .sk-card { position:relative; overflow:hidden; border-radius:12px; background:#191b20; }
+.view-skeleton .sk-line { width:100%; height:18px; }
+.view-skeleton .sk-title { width:min(36%,280px); height:38px; border-radius:9px; }
+.view-skeleton .sk-medium { width:min(60%,440px); }
+.view-skeleton .sk-toolbar { width:min(32%,250px); height:44px; }
+.view-skeleton .sk-button { width:min(44%,220px); height:44px; border-radius:10px; }
+.view-skeleton .sk-card { min-height:124px; border:1px solid #292c33; }
+.view-skeleton .sk-hero { min-height:150px; }
+.view-skeleton .sk-tall { min-height:260px; }
+.view-skeleton .sk-chart { min-height:340px; }
+.view-skeleton .sk-plan { min-height:380px; }
+.view-skeleton .sk-row { min-height:104px; }
+.view-skeleton .sk-search { display:grid; gap:20px; width:min(100%,640px); min-height:480px; margin-inline:auto; padding:36px; align-content:center; }
+.view-skeleton .sk-grid { display:grid; gap:16px; }
+.view-skeleton .sk-grid-four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.view-skeleton .sk-grid-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.view-skeleton .sk-grid-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (prefers-reduced-motion:no-preference) {
+  .view-skeleton .sk-line::after,.view-skeleton .sk-card::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,#ffffff0d,transparent); transform:translateX(-100%); animation:skeleton-sweep 1.5s ease-in-out infinite; }
+  @keyframes skeleton-sweep { to { transform:translateX(100%); } }
+}
+@media(max-width:767px) {
+  .product-app .view-skeleton { padding:24px 0 100px; gap:16px; }
+  .view-skeleton .sk-grid-four,.view-skeleton .sk-grid-three,.view-skeleton .sk-grid-two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .view-skeleton .sk-plan { min-height:280px; }
+  .view-skeleton .sk-search { padding:22px; }
+}
+@media(max-width:420px) {
+  .view-skeleton .sk-grid-three { grid-template-columns:1fr; }
+  .view-skeleton .sk-grid-three .sk-card { min-height:180px; }
+}
