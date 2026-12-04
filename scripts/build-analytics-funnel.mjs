@@ -10,6 +10,7 @@ await build({
     "mobile-navigation.v1": "app/mobile-navigation.tsx",
     "app-referrals.v1": "app/referrals.js",
     "search-flux-loader.v1": "app/search-flux-loader.tsx",
+    "landing-faq.v1": "app/landing-faq.tsx",
   },
   outdir: "public",
   format: "esm",

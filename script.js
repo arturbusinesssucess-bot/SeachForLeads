@@ -119,6 +119,36 @@ faqItems.forEach((item) => {
   });
 });
 
+// Upgrade the existing FAQ only when it approaches the viewport. The native
+// details remain usable if the optional React bundle cannot load.
+const landingFaqRoot = document.querySelector("#landing-faq-root");
+if (landingFaqRoot) {
+  let faqLoading;
+  const loadLiquidFaq = () => {
+    if (faqLoading) return;
+    faqLoading = import("./public/landing-faq.v1.js?v=liquid-accordion")
+      .then(({ mountLandingFaq }) => mountLandingFaq(landingFaqRoot))
+      .catch(() => {
+        faqLoading = null;
+      });
+  };
+
+  if (location.hash === "#duvidas") loadLiquidFaq();
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#duvidas") loadLiquidFaq();
+  });
+  if ("IntersectionObserver" in window) {
+    const faqObserver = new IntersectionObserver((entries) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      faqObserver.disconnect();
+      loadLiquidFaq();
+    }, { rootMargin: "700px 0px" });
+    faqObserver.observe(landingFaqRoot);
+  } else {
+    loadLiquidFaq();
+  }
+}
+
 
 // Keep the radar's ambient movement in view and stop it offscreen.
 const radarVisual = document.querySelector(".radar-visual");

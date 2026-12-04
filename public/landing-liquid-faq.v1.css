@@ -1,0 +1,45 @@
+.typeset-landing #landing-faq-root:has(.nimbus-faq) {
+  border: 0;
+}
+
+.typeset-landing #landing-faq-root .nimbus-faq {
+  max-width: none;
+  border-radius: 22px;
+  font-family: inherit;
+}
+
+.typeset-landing #landing-faq-root .nimbus-faq[data-tone="dark"] {
+  --f-tint: rgba(22, 28, 45, .65);
+  --f-soft: rgba(226, 234, 248, .7);
+  --f-line: rgba(192, 208, 234, .13);
+  --f-rim: rgba(175, 194, 231, .27);
+}
+
+.typeset-landing #landing-faq-root .nf-glass {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.typeset-landing #landing-faq-root .nf-q {
+  font-family: inherit;
+  font-weight: 590;
+  letter-spacing: -.015em;
+}
+
+.typeset-landing #landing-faq-root .nf-q:focus-visible {
+  outline-color: #f5f7ff;
+}
+
+.typeset-landing #landing-faq-root .nf-a {
+  font-family: inherit;
+}
+
+@media (max-width: 700px) {
+  .typeset-landing #landing-faq-root .nimbus-faq {
+    border-radius: 18px;
+  }
+
+  .typeset-landing #landing-faq-root .nf-q {
+    min-height: 62px;
+  }
+}
