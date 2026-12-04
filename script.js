@@ -11,17 +11,13 @@ if (landingTopbar && landingFooter && 'IntersectionObserver' in window) {
 
 const plans = document.querySelector("#landing-plans-pricing");
 if (plans) {
-  const alignFaqAnchor = () => {
-    if (location.hash !== "#duvidas") return;
-    requestAnimationFrame(() => document.querySelector("#duvidas")?.scrollIntoView({ behavior: "instant" }));
-  };
   let loadingPlans;
   const loadPlans = () => {
     if (loadingPlans) return;
     loadingPlans = import("./public/plans-pricing.v1.js?v=trial-14")
       .then(({ renderPlansPricing }) => {
         renderPlansPricing(plans, "landing");
-        alignFaqAnchor();
+        if (location.hash === "#duvidas") document.querySelector("#duvidas")?.scrollIntoView({ behavior: "instant" });
       })
       .catch(() => {
         plans.querySelector("[role=status]").textContent = "Não foi possível carregar os planos. Atualize a página para tentar novamente.";
@@ -29,11 +25,9 @@ if (plans) {
   };
   const openLinkedPlans = () => {
     if (location.hash === "#planos" || location.hash === "#duvidas") loadPlans();
-    alignFaqAnchor();
   };
   openLinkedPlans();
   window.addEventListener("hashchange", openLinkedPlans);
-  window.addEventListener("load", alignFaqAnchor, { once: true });
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
