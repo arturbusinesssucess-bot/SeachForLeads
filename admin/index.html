@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Administração | SearchForLeads</title>
+  <link rel="icon" href="/public/brand-cat-v1-192.png" />
+  <link rel="stylesheet" href="/public/app-buttons.v1.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body class="product-app">
+  <section id="gate" class="gate" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <img src="/public/brand-cat-v1-192.png" width="64" height="64" alt="SearchForLeads" />
+      <p class="eyebrow">ACESSO RESTRITO</p><h1 id="gate-title">Seu centro de controle.</h1>
+      <p id="gate-message" role="status">Entre com a conta Google autorizada para acessar a administração.</p>
+      <button id="sign-in" type="button" class="app-button app-button--primary">
+        <svg class="app-button-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="app-button-label">Entrar com Google</span>
+      </button>
+      <button id="gate-sign-out" class="quiet" type="button" hidden>Sair desta conta</button>
+      <a href="/app/" class="back-link">Voltar ao app</a>
+    </div>
+  </section>
+  <div id="dashboard" class="dashboard" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/admin/"><img src="/public/brand-cat-v1-192.png" width="38" height="38" alt="" /><span>SearchForLeads<small>Administração</small></span></a>
+      <p class="nav-label">PAINEL DE CONTROLE</p>
+      <nav aria-label="Administração">
+        <button data-view="overview" aria-current="page">Dashboard</button>
+        <button data-view="users">Usuários</button><button data-view="sales">Vendas mensais</button>
+        <button data-view="analytics">Analytics</button><button data-view="logs">Logs de acesso</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="secure-dot">Sessão verificada</span><p id="owner-email"></p><a href="/app/">Abrir aplicativo ↗</a><button id="sign-out" class="quiet">Sair da administração</button></div>
+    </aside>
+    <main>
+      <header class="page-heading"><div><p class="eyebrow">SEARCHFORLEADS / ADMIN</p><h1 id="page-title">Dashboard</h1><p id="page-description"></p></div><button id="refresh" class="secondary">Atualizar dados</button></header>
+      <p id="page-status" class="page-status" role="status" aria-live="polite"></p>
+      <div id="content" aria-busy="false"></div>
+      <footer class="admin-footer"><span>Dados consultados no servidor</span><span id="updated-at"></span></footer>
+    </main>
+  </div>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

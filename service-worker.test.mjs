@@ -33,4 +33,8 @@ test('refreshes app scripts across devices and retains offline and immutable ass
   let intercepted = false;
   handlers.fetch({ request: { ...request, destination: '', url: 'https://example.test/api/search-trial' }, respondWith: () => { intercepted = true; } });
   assert.equal(intercepted, false);
+  for (const path of ['/admin', '/admin/', '/admin/admin.js', '/api/admin?view=users']) {
+    handlers.fetch({ request: { ...request, destination: 'document', mode: 'navigate', url: `https://example.test${path}` }, respondWith: () => { intercepted = true; } });
+    assert.equal(intercepted, false, `${path} must bypass offline cache`);
+  }
 });

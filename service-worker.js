@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v28";
+const CACHE_NAME = "sfl-pwa-v29";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=sidebar-inset",
@@ -38,6 +38,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   const isAppRequest = url.origin === self.location.origin;
+  // Administrative sessions and APIs must never use an offline cache/fallback.
+  if (isAppRequest && (/^\/admin(?:\/|$|\.html)/.test(url.pathname) || url.pathname.startsWith('/api/'))) return;
+  if (request.headers?.has('authorization')) return;
   const isManifest = isAppRequest && url.pathname === "/manifest.webmanifest";
   const isFirebaseModule = url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
 
