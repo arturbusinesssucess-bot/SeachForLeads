@@ -4,11 +4,18 @@ import { ADMIN_OWNER, authenticateAdmin } from './admin-auth.mjs';
 import { adminServices } from './admin-firebase.mjs';
 import { createAdminHandler } from './admin-handler.mjs';
 import { publicUser, summarizeUsers, monthKey, loadAdminView } from './admin-data.mjs';
+import { initializeApp, deleteApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 
 const now = Date.parse('2026-12-04T15:00:00Z');
 const request = (url = '/api/admin', options = {}) => new Request(`https://example.test${url}`, { headers: { Authorization: 'Bearer signed-token' }, ...options });
 const claims = { uid: ADMIN_OWNER.uid, email: ADMIN_OWNER.email, email_verified: true, auth_time: now / 1000, firebase: { sign_in_provider: 'google.com' } };
 const auth = (changes = {}, account = {}) => ({ verifyIdToken: async (token, revoked) => { assert.equal(token, 'signed-token'); assert.equal(revoked, true); return { ...claims, ...changes }; }, getUser: async () => ({ email: ADMIN_OWNER.email, emailVerified: true, ...account }) });
+test('real Firebase SDK rejects malformed token before contacting the backend', async () => {
+  const app = initializeApp({ projectId: 'seachforleads' }, 'admin-test-malformed');
+  try { await assert.rejects(getAuth(app).verifyIdToken('not-a-token', true), { code: 'auth/argument-error' }); }
+  finally { await deleteApp(app); }
+});
 test('only fixed owner with verified Google identity and live account is accepted', async () => {
   assert.equal((await authenticateAdmin(request(), auth(), now)).uid, ADMIN_OWNER.uid);
   for (const changes of [{ uid: 'other' }, { email: 'attacker@gmail.com' }, { email_verified: false }, { firebase: { sign_in_provider: 'password' } }]) {

@@ -1,11 +1,14 @@
 {
   "dependencies": {
     "@number-flow/react": "0.6.2",
-    "firebase-admin": "^14.5.1",
+    "firebase-admin": "13.10.0",
     "jose": "6.2.17",
     "lucide-react": "1.76.0",
     "motion": "^14.13.0",
     "three": "0.128.0"
+  },
+  "overrides": {
+    "uuid": "11.1.1"
   },
   "scripts": {
     "test:ai": "node --test server/ai-auth.test.mjs server/ai-core.test.mjs server/ai-handler.test.mjs",

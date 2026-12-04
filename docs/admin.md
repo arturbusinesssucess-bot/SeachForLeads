@@ -28,6 +28,8 @@ Painel é de consulta; não altera contas, assinaturas ou cobranças. Endpoints 
 
 ## Verificação
 
+SDK fixado em firebase-admin 13.10.0: a versão 14.5.1 falhou no runtime Node da Vercel com ERR_REQUIRE_ESM em jwks-rsa/jose. Override de uuid 11.1.1 corrige o alerta transitivo GHSA-w5hq-g745-h8pq mantendo suporte CommonJS. `npm audit` sem vulnerabilidades após a correção; reavaliar a compatibilidade ao atualizar o SDK.
+
 `node --test server/admin.test.mjs service-worker.test.mjs`
 
 Após ativar: entrar com a conta proprietária, conferir os dados reais, tentar outra conta (403), reautenticar após 15 min (428), verificar logs e ausência de cache. A ativação e consulta real dependem da credencial de servidor.
