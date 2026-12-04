@@ -76,6 +76,7 @@
   font-size: 12px;
   line-height: 1.5;
 }
+.typeset-landing .landing-capture-link { display: none; }
 
 /* The FAQ changes the pace after pricing without discarding its answers. */
 .typeset-landing .faq-section {
@@ -131,6 +132,26 @@
   .typeset-landing .landing-preview-crm .landing-preview-media { grid-column: 1; grid-row: auto; }
   .typeset-landing .landing-story-chapter .landing-media-frame { padding: 5px; border-radius: 14px; }
   .typeset-landing .landing-story-chapter .landing-media-frame > :is(img, video) { border-radius: 8px; }
+  .typeset-landing .landing-story-chapter .landing-media-frame { position: relative; max-height: 740px; }
+  .typeset-landing .landing-story-chapter .landing-media-frame::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 90px;
+    background: linear-gradient(transparent, #111318);
+    pointer-events: none;
+  }
+  .typeset-landing .landing-capture-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    color: #f0f2f6;
+    font-size: 13px;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .typeset-landing .landing-capture-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .typeset-landing .faq-section { margin-top: 84px; padding-inline: 18px; }
   .typeset-landing .faq-inner { grid-template-columns: 1fr; gap: 28px; }
   .typeset-landing .faq-heading h2 { max-width: none; }
