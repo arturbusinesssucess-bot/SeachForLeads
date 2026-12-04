@@ -238,7 +238,7 @@
   }
 
   .landing-reveal-ready .landing-sharpen.is-revealed .reveal-text {
-    animation: reveal-heading-text 1200ms linear both;
+    animation: reveal-heading-text 1200ms steps(1, end) both;
   }
 
   .landing-reveal-ready .landing-media-up.is-revealed {
@@ -269,8 +269,10 @@
 }
 
 @keyframes reveal-heading-text {
-  0%, 89% { opacity: 0; }
-  90%, 100% { opacity: 1; }
+  /* Reveal the text while both bands still cover it. The blue layer then
+     uncovers the already-visible text as it slides away. */
+  0% { opacity: 0; }
+  48%, 100% { opacity: 1; }
 }
 
 @keyframes landing-media-up {
