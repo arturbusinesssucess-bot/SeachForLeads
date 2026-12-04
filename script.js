@@ -1,5 +1,13 @@
 const entranceBlocks = document.querySelectorAll(".animar");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const landingTopbar = document.querySelector('.site-shell > .topbar');
+const landingFooter = document.querySelector('#footer');
+if (landingTopbar && landingFooter && 'IntersectionObserver' in window) {
+  const footerObserver = new IntersectionObserver(([entry]) => {
+    landingTopbar.classList.toggle('is-at-footer', entry.isIntersecting);
+  }, { rootMargin: '0px 0px -70% 0px' });
+  footerObserver.observe(landingFooter);
+}
 
 const plans = document.querySelector("#landing-plans-pricing");
 if (plans) {
@@ -41,7 +49,7 @@ if (entranceBlocks.length && "IntersectionObserver" in window && !reduceMotion) 
       entry.target.classList.add("run");
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.18, rootMargin: "0px 0px -36px 0px" });
+  }, { threshold: 0.08, rootMargin: "0px 0px 64px 0px" });
 
   entranceBlocks.forEach((block) => entranceObserver.observe(block));
 }

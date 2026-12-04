@@ -1,5 +1,5 @@
 /* Landing-specific presentation; app controls keep their own design system. */
-.typeset-landing .site-shell { position:relative; isolation:isolate; }
+.typeset-landing .site-shell { position:relative; isolation:isolate; overflow:clip; }
 .typeset-landing .site-shell::before {
   content:""; position:absolute; z-index:-1; inset:0 0 auto; height:690px; pointer-events:none;
   background-color:#123a6b;
@@ -16,16 +16,19 @@
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.215'/%3E%3C/svg%3E");
 }
 .typeset-landing .site-shell .topbar {
-  display:flex; position:relative; inset:auto; width:fit-content; max-width:calc(100% - 24px);
+  display:flex; position:sticky; top:12px; z-index:50; width:fit-content; max-width:calc(100% - 24px);
   min-height:56px; margin:24px auto 0; padding:5px; gap:16px;
   border:1px solid #404040; border-radius:999px; background:#202020;
   box-shadow:0 10px 22px #0005, inset 0 1px 0 #ffffff16;
+  transition:opacity 220ms ease,transform 220ms cubic-bezier(.23,1,.32,1);
 }
+.typeset-landing .site-shell .topbar.is-at-footer { opacity:0; transform:translateY(-20px); pointer-events:none; }
 .typeset-landing .topbar .brand { display:flex; width:44px; height:44px; min-height:44px; justify-content:center; flex:none; }
 .typeset-landing .topbar .brand-logo { width:36px; height:36px; flex:none; border-radius:11px; }
 .typeset-landing .site-shell .topbar .topnav { display:flex; position:static; transform:none; border:0; padding:0; margin:0; gap:4px; }
 .typeset-landing .site-shell .topbar .topnav > a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border-radius:999px; color:#f5f5f5; font-size:12px; white-space:nowrap; transition:background 180ms,color 180ms,transform 150ms; }
-.typeset-landing .topbar .topnav > a::after { display:none; }
+.typeset-landing .topbar .topnav > a::after { display:block; left:12px; right:12px; bottom:7px; width:auto; height:2px; border-radius:999px; background:#fff; transform:scaleX(0); transform-origin:center; transition:transform 350ms cubic-bezier(.16,1,.3,1); }
+.typeset-landing .topbar .topnav > a:is(:hover,:focus-visible)::after { transform:scaleX(1); }
 .typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 16px; gap:8px; background:#f5f5f5; color:#171717; font-weight:550; transition:background 180ms,transform 150ms,box-shadow 180ms; }
 .typeset-landing .site-shell .topbar .login-link svg { display:block; width:15px; height:15px; transition:transform 180ms cubic-bezier(.23,1,.32,1); }
 .typeset-landing .hero { min-height:530px; padding:100px 24px 80px; }
@@ -60,9 +63,9 @@
 .typeset-landing .faq-heading h2,.typeset-landing .final-cta h2 { letter-spacing:-.035em; line-height:1.12; font-weight:550; }
 .typeset-landing .final-cta h2 { max-width:20ch; }
 .typeset-landing .final-cta p { max-width:48ch; color:#aeb4c0; line-height:1.65; }
-.typeset-landing :is(#como-funciona,#recursos,#planos,#duvidas) { scroll-margin-top:32px; }
+.typeset-landing :is(#como-funciona,#recursos,#planos,#duvidas) { scroll-margin-top:92px; }
 @media (hover:hover) {
-  .typeset-landing .site-shell .topbar .topnav > a:hover { background:#ffffff20; color:#fff; }
+  .typeset-landing .site-shell .topbar .topnav > a:hover { background:#ffffff12; color:#fff; }
   .typeset-landing .site-shell .topbar .login-link:hover { background:#dce8ff; color:#171717; box-shadow:0 4px 16px #80a8ff45; }
   .typeset-landing .site-shell .topbar .login-link:hover svg { transform:translateX(3px); }
   .typeset-landing .primary-button:hover { background:#dce8ff; color:#142447; box-shadow:0 8px 26px #7199ef55; transform:translateY(-2px); }
@@ -73,9 +76,10 @@
 .typeset-landing .site-shell .topbar :is(.topnav > a,.login-link):active,.typeset-landing .hero-more:active { transform:scale(.97); }
 @media(max-width:767px) {
   .typeset-landing .site-shell::before,.typeset-landing .site-shell::after { height:580px; }
-  .typeset-landing .site-shell .topbar { gap:2px; margin-top:16px; max-width:calc(100% - 16px); }
+  .typeset-landing .site-shell .topbar { top:8px; gap:2px; margin-top:16px; max-width:calc(100% - 16px); }
   .typeset-landing .site-shell .topbar .topnav { gap:0; }
   .typeset-landing .site-shell .topbar .topnav > a { padding:0 6px; font-size:10px; }
+  .typeset-landing .topbar .topnav > a::after { left:6px; right:6px; bottom:8px; }
   .typeset-landing .site-shell .topbar .login-link { min-width:56px; padding:0 9px; gap:4px; font-size:11px; }
   .typeset-landing .site-shell .topbar .login-link svg { width:12px; height:12px; }
   .typeset-landing .topbar .brand { width:38px; }
@@ -95,11 +99,14 @@
   .typeset-landing .site-shell .topbar { gap:0; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more,.typeset-landing .site-shell .topbar :is(.topnav > a,.login-link),.typeset-landing .site-shell .topbar .login-link svg { transition:none; }
+  .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more,.typeset-landing .site-shell .topbar,.typeset-landing .site-shell .topbar :is(.topnav > a,.login-link),.typeset-landing .site-shell .topbar .login-link svg,.typeset-landing .topbar .topnav > a::after { transition:none; }
   .typeset-landing .hero #hero-title .hero-search-word { animation:none; background-position:50% 50%; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .typeset-landing.landing-reveal-ready .landing-sharpen.is-revealed,
-  .landing-reveal-ready .typeset-landing .landing-sharpen.is-revealed { animation:landing-rise 400ms cubic-bezier(.23,1,.32,1) backwards; }
-  .landing-reveal-ready .typeset-landing .landing-media-up.is-revealed { animation-duration:450ms; }
+  .motion-ready .animar:not(.run).landing-rise,
+  .motion-ready .animar:not(.run) .landing-rise { opacity:0; transform:translateY(14px); }
+  .motion-ready .animar.run.landing-rise,
+  .motion-ready .animar.run .landing-rise { animation-duration:560ms; }
+  .landing-reveal-ready .landing-sharpen.is-revealed { animation-duration:1250ms; }
+  .landing-reveal-ready .landing-media-up.is-revealed { animation-duration:650ms; }
 }

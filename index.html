@@ -50,7 +50,7 @@
             target.classList.add("is-revealed");
             observer.unobserve(target);
           }
-        });
+        }, { threshold: 0.08, rootMargin: "0px 0px 48px 0px" });
         document.documentElement.classList.add("landing-reveal-ready");
         document.addEventListener("readystatechange", () => {
           document.querySelectorAll(".landing-sharpen, .landing-media-up").forEach((target) => observer.observe(target));
@@ -61,7 +61,7 @@
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=pricing-mist" />
     <link rel="stylesheet" href="/public/site-navigation.v1.css?v=mobile-nav-20261127" />
     <link rel="stylesheet" href="/public/typeset.v1.css" />
-    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=oceanic-hero" />
+    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=scroll-polish" />
   </head>
   <body class="typeset-landing">
     <div class="site-shell">
@@ -161,7 +161,7 @@
         <section class="landing-product landing-preview landing-preview-crm" id="painel-crm" aria-labelledby="landing-crm-title">
           <header class="landing-product-heading animar">
             <p class="landing-preview-label landing-rise">CRM</p>
-            <h2 class="landing-rise" style="--i:1" id="landing-crm-title">Conheça a tela inicial do CRM.</h2>
+            <h2 class="landing-sharpen" style="--i:1" id="landing-crm-title">Conheça a tela inicial do CRM.</h2>
             <p class="landing-rise" style="--i:2">Veja o resumo de empresas salvas, leads para contatar e negócios fechados.</p>
             <small class="landing-preview-note landing-rise" style="--i:3">Prévia com dados ilustrativos.</small>
           </header>
@@ -209,7 +209,7 @@
           <div class="faq-inner">
             <header class="faq-heading animar">
               <p class="faq-label landing-rise">FAQ</p>
-              <h2 class="landing-rise" id="faq-title" style="--i:1">Dúvidas frequentes</h2>
+              <h2 class="landing-sharpen" id="faq-title" style="--i:1">Dúvidas frequentes</h2>
               <p class="faq-description landing-rise" style="--i:2">Respostas para você entender como funciona a busca e o que acontece depois.</p>
             </header>
 
@@ -384,7 +384,7 @@
       <button class="privacy-notice-dismiss" id="privacy-notice-dismiss" type="button">Entendi</button>
     </aside>
 
-    <script type="module" src="script.js?v=landing-refresh"></script>
+    <script type="module" src="script.js?v=scroll-polish"></script>
   </body>
 </html>
 
