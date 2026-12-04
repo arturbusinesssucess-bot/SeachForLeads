@@ -62,6 +62,7 @@
     <link rel="stylesheet" href="/public/site-navigation.v1.css?v=mobile-nav-20261127" />
     <link rel="stylesheet" href="/public/typeset.v1.css" />
     <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=hero-black" />
+    <link rel="stylesheet" href="/public/landing-story.v1.css?v=story-redesign" />
   </head>
   <body class="typeset-landing">
     <div class="site-shell">
@@ -128,23 +129,20 @@
           </div>
         </section>
 
-        <section class="landing-product landing-process" id="como-funciona" aria-labelledby="steps-title">
+        <section class="landing-product landing-story-intro" id="como-funciona" aria-labelledby="steps-title">
           <header class="landing-product-heading animar">
             <h2 class="landing-sharpen" id="steps-title">Da busca ao próximo contato.</h2>
-            <p class="landing-rise" style="--i:1">Uma rotina de prospecção que você acompanha no mesmo painel.</p>
+            <p class="landing-rise" style="--i:1">Encontre empresas, organize os contatos e veja o que avançou. Tudo no mesmo fluxo.</p>
           </header>
-          <ol class="landing-process-list">
-            <li class="animar landing-rise"><h3>Defina o perfil da empresa</h3><p>Escolha o nicho e a região que fazem sentido para sua oferta.</p></li>
-            <li class="animar landing-rise"><h3>Organize os leads no CRM</h3><p>Configure as etapas do funil de acordo com seu processo comercial.</p></li>
-            <li class="animar landing-rise"><h3>Revise o que avançou</h3><p>Compare as etapas em Analytics e veja onde concentrar os próximos contatos.</p></li>
-          </ol>
+          <div class="landing-story-flow animar landing-rise" role="group" aria-label="Etapas da prospecção">
+            <span>Encontre</span><span aria-hidden="true">→</span><span>Organize</span><span aria-hidden="true">→</span><span>Acompanhe</span>
+          </div>
         </section>
 
-        <section class="landing-product landing-search-detail" id="recursos" aria-labelledby="resources-title">
+        <section class="landing-product landing-story-chapter landing-search-detail" id="recursos" aria-labelledby="resources-title">
           <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="resources-title">Como funciona a Busca</h2>
-            <p class="landing-rise" style="--i:1">Defina o tipo de empresa que quer encontrar, escolha o estado e, se quiser, a cidade. Em seguida, informe a quantidade de leads da busca.</p>
-            <p class="landing-rise" style="--i:2">Se a IA estiver disponível na sua conta, descreva sua oferta para receber sugestões de nichos.</p>
+            <h2 class="landing-sharpen" id="resources-title">Comece pelas empresas certas.</h2>
+            <p class="landing-rise" style="--i:1">Na Busca, escolha o tipo de empresa e a região. Você decide quantos resultados quer encontrar.</p>
           </header>
 
           <div class="landing-search-gallery">
@@ -153,49 +151,36 @@
                 <source media="(max-width: 600px)" srcset="/public/product-busca-mobile.webp?v=20261202" width="375" height="1084" />
                 <img src="/public/product-busca.webp?v=20261202" width="1280" height="1039" alt="Tela de busca com campos de segmento, estado, cidade e quantidade, sobre o fundo azul e roxo do formulário." loading="lazy" decoding="async" />
               </picture>
-              <figcaption>Formulário de busca</figcaption>
+              <figcaption>Prévia ilustrativa da Busca</figcaption>
             </figure>
           </div>
         </section>
 
-        <section class="landing-product landing-preview landing-preview-crm" id="painel-crm" aria-labelledby="landing-crm-title">
+        <section class="landing-product landing-story-chapter landing-preview landing-preview-crm" id="painel-crm" aria-labelledby="landing-crm-title">
           <header class="landing-product-heading animar">
-            <p class="landing-preview-label landing-rise">CRM</p>
-            <h2 class="landing-sharpen" style="--i:1" id="landing-crm-title">Conheça a tela inicial do CRM.</h2>
-            <p class="landing-rise" style="--i:2">Veja o resumo de empresas salvas, leads para contatar e negócios fechados.</p>
-            <small class="landing-preview-note landing-rise" style="--i:3">Prévia com dados ilustrativos.</small>
+            <h2 class="landing-sharpen" id="landing-crm-title">Cada lead no seu lugar.</h2>
+            <p class="landing-rise" style="--i:1">Salve empresas no CRM e acompanhe quem ainda precisa de contato, quem está em conversa e o que já foi fechado.</p>
           </header>
           <figure class="landing-preview-media">
             <picture class="landing-media-frame landing-media-up">
                 <source media="(max-width: 600px)" srcset="/public/product-crm-capture-mobile.webp?v=20261202" width="375" height="1697" />
                 <img src="/public/product-crm-capture.webp?v=20261202" width="1280" height="1020" alt="Tela do CRM com indicadores, busca por empresa e uma lista de leads ilustrativos em diferentes etapas." loading="lazy" decoding="async" />
               </picture>
+            <figcaption>Prévia ilustrativa do CRM</figcaption>
           </figure>
         </section>
 
-        <section class="landing-product landing-audiences" aria-labelledby="audience-title">
+        <section class="landing-product landing-story-chapter landing-preview landing-preview-analytics" id="painel-analytics" aria-labelledby="landing-analytics-title">
           <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="audience-title">Para quem faz prospecção.</h2>
-          </header>
-          <ul class="landing-audience-list">
-            <li class="animar landing-rise"><h3>Agências e consultorias</h3><p>Defina segmentos e regiões que combinam com o serviço que você oferece.</p></li>
-            <li class="animar landing-rise"><h3>Times comerciais</h3><p>Veja quais leads já foram contatados e quais continuam aguardando abordagem.</p></li>
-            <li class="animar landing-rise"><h3>Fundadores e freelancers</h3><p>Acompanhe as oportunidades em um funil ajustado à sua rotina de vendas.</p></li>
-          </ul>
-        </section>
-
-        <section class="landing-product landing-preview landing-preview-analytics" id="painel-analytics" aria-labelledby="landing-analytics-title">
-          <header class="landing-product-heading animar">
-            <p class="landing-preview-label landing-rise">Analytics</p>
-            <h2 class="landing-sharpen" style="--i:1" id="landing-analytics-title">Acompanhe o avanço dos leads.</h2>
-            <p class="landing-rise" style="--i:2">Filtre os indicadores por etapa ou localidade e veja quantos leads avançaram para o contato.</p>
-            <small class="landing-preview-note landing-rise" style="--i:3">Prévia com dados ilustrativos.</small>
+            <h2 class="landing-sharpen" id="landing-analytics-title">Veja o que avançou.</h2>
+            <p class="landing-rise" style="--i:1">No Analytics, compare as etapas do CRM e filtre por etapa ou localidade para decidir onde concentrar o próximo contato.</p>
           </header>
           <figure class="landing-preview-media">
             <picture class="landing-media-frame landing-media-up">
                 <source media="(max-width: 600px)" srcset="/public/product-analytics-capture-mobile.webp?v=20261202" width="375" height="2595" />
                 <img src="/public/product-analytics-capture.webp?v=20261202" width="1260" height="1374" alt="Painel de Analytics com indicadores, funil do CRM em faixas coloridas e gráfico de cobertura de contato." loading="lazy" decoding="async" />
               </picture>
+            <figcaption>Prévia ilustrativa do Analytics</figcaption>
           </figure>
         </section>
 
@@ -208,9 +193,8 @@
         <section class="faq-section" id="duvidas" aria-labelledby="faq-title">
           <div class="faq-inner">
             <header class="faq-heading animar">
-              <p class="faq-label landing-rise">FAQ</p>
               <h2 class="landing-sharpen" id="faq-title" style="--i:1">Dúvidas frequentes</h2>
-              <p class="faq-description landing-rise" style="--i:2">Respostas para você entender como funciona a busca e o que acontece depois.</p>
+              <p class="faq-description landing-rise" style="--i:2">O essencial para começar a usar a Busca e o CRM.</p>
             </header>
 
             <div class="faq-accordion animar landing-rise" aria-label="Perguntas frequentes">
@@ -244,11 +228,10 @@
 
         <section class="final-cta animar" aria-labelledby="final-cta-title">
           <div>
-            <div class="eyebrow"><span>06</span> seu próximo movimento</div>
-            <h2 class="landing-sharpen" id="final-cta-title" style="--i:0">Seu próximo cliente começa com uma busca.</h2>
-            <p class="landing-rise" style="--i:1">Explore a busca, organize seus leads e acompanhe cada próximo passo.</p>
+            <h2 class="landing-sharpen" id="final-cta-title" style="--i:0">Sua próxima busca começa aqui.</h2>
+            <p class="landing-rise" style="--i:1">Crie sua conta para conhecer a Busca, o CRM e o Analytics.</p>
           </div>
-          <a class="primary-button landing-rise" style="--i:2" href="/auth?mode=signup"><span class="cta-label">Começar agora</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="primary-button landing-rise" style="--i:2" href="/auth?mode=signup"><span class="cta-label">Criar conta</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </section>
 
       </main>
