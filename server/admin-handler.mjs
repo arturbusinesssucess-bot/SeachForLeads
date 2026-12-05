@@ -30,3 +30,4 @@ export function createAdminHandler({ services = adminServices, authenticate = au
   };
 }
 export const handleAdmin = createAdminHandler();
+
