@@ -411,8 +411,17 @@ if (isFirebaseConfigured) {
         adminLink.setAttribute('aria-busy', 'true');
         adminStatus.textContent = 'Confirmando acesso…';
         try {
-          const token = await auth.currentUser.getIdToken(true);
-          const response = await fetch('/api/admin-session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+          let tokenTimeout;
+          const token = await Promise.race([
+            auth.currentUser.getIdToken(),
+            new Promise((_, reject) => {
+              tokenTimeout = window.setTimeout(() => reject(new Error('A sessão do Firebase não respondeu. Recarregue o app e tente novamente.')), 10000);
+            }),
+          ]).finally(() => window.clearTimeout(tokenTimeout));
+          const response = await fetch('/api/admin-session', {
+            method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(15000),
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+          });
           if (!response.ok) {
             const failure = await response.json().catch(() => ({}));
             const messages = {
@@ -432,7 +441,9 @@ if (isFirebaseConfigured) {
             'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication.',
             'auth/cancelled-popup-request': 'Já existe uma janela do Google aberta. Termine essa confirmação e tente novamente.',
           };
-          adminStatus.textContent = authMessages[error?.code] || error?.message || 'Não foi possível confirmar o acesso admin.';
+          adminStatus.textContent = error?.name === 'TimeoutError'
+            ? 'A validação do servidor demorou demais. Recarregue e tente novamente.'
+            : authMessages[error?.code] || error?.message || 'Não foi possível confirmar o acesso admin.';
           adminLink.removeAttribute('aria-busy');
         }
       });
