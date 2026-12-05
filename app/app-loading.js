@@ -11,6 +11,7 @@ let showTimer;
 let hideTimer;
 const panels = new Map([...document.querySelectorAll('[data-view]')].map((panel) => [panel.dataset.view, panel]));
 const skeletons = new Map();
+const skeletonDelay = 600;
 const viewLabels = { home:'Home', crm:'CRM', search:'Busca', analytics:'Analytics', plans:'Planos', referrals:'Indique e ganhe', settings:'Configurações' };
 const skeletonLayouts = {
   home: '<div class="sk-line sk-title"></div><div class="sk-card sk-hero"></div><div class="sk-grid sk-grid-four">' + '<div class="sk-card"></div>'.repeat(4) + '</div><div class="sk-grid sk-grid-two"><div class="sk-card sk-tall"></div><div class="sk-card sk-tall"></div></div>',
@@ -99,7 +100,7 @@ function sync() {
     showTimer = window.setTimeout(() => {
       showTimer = undefined;
       if (!starting && isBusy() && activeView === requestedView) showSkeleton(requestedView);
-    }, 180);
+    }, skeletonDelay);
   }
 }
 
