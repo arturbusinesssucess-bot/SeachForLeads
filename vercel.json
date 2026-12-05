@@ -8,10 +8,10 @@
       "permanent": true
     }
   ],
-  "rewrites": [
-    { "source": "/admin", "destination": "/api/admin-page?asset=index.html" },
-    { "source": "/admin/", "destination": "/api/admin-page?asset=index.html" },
-    { "source": "/admin/:asset", "destination": "/api/admin-page?asset=:asset" }
+  "routes": [
+    { "src": "/admin/?$", "dest": "/api/admin-page?asset=index.html" },
+    { "src": "/admin/(.*)", "dest": "/api/admin-page?asset=$1" },
+    { "handle": "filesystem" }
   ],
   "cleanUrls": true,
   "headers": [
