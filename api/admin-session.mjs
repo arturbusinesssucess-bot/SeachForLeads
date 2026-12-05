@@ -13,10 +13,13 @@ export async function POST(request) {
     const responseHeaders = new Headers(headers);
     responseHeaders.append('Set-Cookie', `sfl_admin_session=${body.token}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`);
     responseHeaders.append('Set-Cookie', `sfl_admin_api=${body.token}; Max-Age=900; Path=/api; HttpOnly; Secure; SameSite=Strict`);
+    console.info(JSON.stringify({ event: 'admin.session.issued' }));
     return Response.json({ ok: true }, { headers: responseHeaders });
   } catch (error) {
     const status = error instanceof AdminError ? error.status : 503;
-    return Response.json({ error: error instanceof AdminError ? error.code : 'ADMIN_UNAVAILABLE' }, { status, headers });
+    const code = error instanceof AdminError ? error.code : 'ADMIN_UNAVAILABLE';
+    console.warn(JSON.stringify({ event: 'admin.session.rejected', code, status }));
+    return Response.json({ error: code }, { status, headers });
   }
 }
 export async function DELETE(request) {
