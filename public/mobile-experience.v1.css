@@ -1,0 +1,110 @@
+/* Mobile refinements for the existing web experience. */
+@media (max-width: 767px) {
+  /* Landing: preserve readable navigation and let it scroll instead of shrinking labels. */
+  .typeset-landing .site-shell .topbar {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
+  }
+  .typeset-landing .site-shell .topbar > .topnav {
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .typeset-landing .site-shell .topbar > .topnav::-webkit-scrollbar { display: none; }
+  .typeset-landing .site-shell .topbar > .topnav > a {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding-inline: 10px;
+    font-size: 12px;
+    scroll-snap-align: start;
+  }
+  .typeset-landing .hero { min-height: max(460px, 72svh); padding-bottom: max(52px, env(safe-area-inset-bottom, 0px)); }
+  .typeset-landing .hero-actions { flex-wrap: wrap; justify-content: center; }
+
+  /* App: respect safe areas, keep the tab bar clear of content and keyboard controls usable. */
+  .product-app.sidebar-ui { min-height: 100dvh; }
+  .product-app.sidebar-ui .sidebar-mobile-bar {
+    padding-top: max(env(safe-area-inset-top, 0px), 8px);
+  }
+  .product-app.sidebar-ui .app-main { padding-bottom: var(--mobile-tabs-clearance, 100px); }
+  .product-app.sidebar-ui .app-view { scroll-margin-top: calc(var(--app-mobile-header, 64px) + 12px); }
+  .product-app.sidebar-ui :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]), textarea, select) {
+    min-height: 48px;
+    font-size: 16px;
+    scroll-margin-bottom: 120px;
+  }
+  .product-app.sidebar-ui :is(button, a, [role="button"]) { -webkit-tap-highlight-color: transparent; }
+  .product-app.sidebar-ui :is(button, a, [role="button"]):active { transform: scale(.985); }
+  .product-app.sidebar-ui :is(button, a, [role="button"]):focus-visible { outline-offset: 3px; }
+
+  /* Admin: keep navigation available during long lists and charts. */
+  .product-app:not(.sidebar-ui) .dashboard > .sidebar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    background: rgb(13 15 20 / 96%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .product-app:not(.sidebar-ui) .gate {
+    min-height: 100dvh;
+    padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .product-app:not(.sidebar-ui) .sidebar nav {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .product-app:not(.sidebar-ui) .sidebar nav::-webkit-scrollbar { display: none; }
+  .product-app:not(.sidebar-ui) .sidebar nav button {
+    min-height: 48px;
+    scroll-snap-align: start;
+  }
+  .product-app:not(.sidebar-ui) main {
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+  }
+  .product-app:not(.sidebar-ui) .page-heading { gap: 12px; }
+  .product-app:not(.sidebar-ui) .page-heading > div { min-width: 0; }
+  .product-app:not(.sidebar-ui) .page-heading h1 { overflow-wrap: anywhere; }
+  .product-app:not(.sidebar-ui) .page-heading .secondary { min-height: 48px; }
+  .product-app:not(.sidebar-ui) .chart {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 28px 4px 8px;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #53627e transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .product-app:not(.sidebar-ui) .chart-column { flex: 0 0 42px; }
+  .product-app:not(.sidebar-ui) .table-wrap { overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
+  .product-app:not(.sidebar-ui) :is(input, textarea, select) { min-height: 48px; font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+  .typeset-landing .site-shell .topbar { padding-inline: 9px; }
+  .typeset-landing .site-shell .topbar > .topnav > a { min-height: 44px; padding-inline: 9px; }
+  .typeset-landing .hero { padding-inline: 14px; }
+  .typeset-landing .hero #hero-title { font-size: clamp(28px, 8vw, 38px); }
+  .product-app:not(.sidebar-ui) .metrics { grid-template-columns: 1fr; }
+  .product-app:not(.sidebar-ui) .page-heading .secondary { width: 100%; }
+}
+
+@media (hover: none) {
+  .product-app:not(.sidebar-ui) .sidebar nav button:hover { background: transparent; color: #9ba7ba; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-app.sidebar-ui :is(button, a, [role="button"]):active { transform: none; }
+  .product-app:not(.sidebar-ui) .sidebar nav,
+  .product-app:not(.sidebar-ui) .chart,
+  .product-app:not(.sidebar-ui) .table-wrap { scroll-behavior: auto; }
+}

@@ -32,7 +32,7 @@ export function summarizeUsers(users, now = new Date()) {
   return { total: users.length, active30, verified, disabled, months };
 }
 async function userSummary(sql) {
-  const users = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" ORDER BY "createdAt" ASC LIMIT 5000`;
+  const users = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" ORDER BY "createdAt" DESC LIMIT 5000`;
   let lastSeen = [];
   try {
     lastSeen = await sql`SELECT "userId" AS user_id, max("updatedAt") AS last_sign_in_at FROM neon_auth.session GROUP BY "userId"`;
