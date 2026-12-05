@@ -9,11 +9,22 @@ export async function POST(request) {
     if (typeof body.token !== 'string' || body.token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
     const services = adminServices();
     const authRequest = new Request(request.url, { headers: { authorization: `Bearer ${body.token}` } });
-    await authenticateAdmin(authRequest, services.auth);
-    headers['Set-Cookie'] = `sfl_admin_session=${body.token}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`;
-    return Response.json({ ok: true }, { headers });
+    await authenticateAdmin(authRequest, services.auth, Date.now(), { requireRecent: false });
+    const responseHeaders = new Headers(headers);
+    responseHeaders.append('Set-Cookie', `sfl_admin_session=${body.token}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`);
+    responseHeaders.append('Set-Cookie', `sfl_admin_api=${body.token}; Max-Age=900; Path=/api; HttpOnly; Secure; SameSite=Strict`);
+    return Response.json({ ok: true }, { headers: responseHeaders });
   } catch (error) {
     const status = error instanceof AdminError ? error.status : 503;
     return Response.json({ error: error instanceof AdminError ? error.code : 'ADMIN_UNAVAILABLE' }, { status, headers });
   }
 }
+export async function DELETE(request) {
+  const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' };
+  if (request.headers.get('origin') !== new URL(request.url).origin) return new Response(null, { status: 403, headers });
+  const responseHeaders = new Headers(headers);
+  responseHeaders.append('Set-Cookie', 'sfl_admin_session=; Max-Age=0; Path=/admin; HttpOnly; Secure; SameSite=Strict');
+  responseHeaders.append('Set-Cookie', 'sfl_admin_api=; Max-Age=0; Path=/api; HttpOnly; Secure; SameSite=Strict');
+  return new Response(null, { status: 204, headers: responseHeaders });
+}
+
