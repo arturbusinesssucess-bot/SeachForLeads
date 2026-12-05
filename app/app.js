@@ -5,7 +5,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
 }
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { firebaseConfig, isFirebaseConfigured } from "../firebase-config.js";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
@@ -411,9 +411,6 @@ if (isFirebaseConfigured) {
         adminLink.setAttribute('aria-busy', 'true');
         adminStatus.textContent = 'Confirmando acesso…';
         try {
-          const provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
-          await reauthenticateWithPopup(auth.currentUser, provider);
           const token = await auth.currentUser.getIdToken(true);
           const response = await fetch('/api/admin-session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
           if (!response.ok) {
