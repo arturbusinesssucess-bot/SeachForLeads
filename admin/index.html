@@ -14,11 +14,11 @@
       <img src="/public/brand-cat-v1-192.png" width="64" height="64" alt="SearchForLeads" />
       <p class="eyebrow">ACESSO RESTRITO</p><h1 id="gate-title">Seu centro de controle.</h1>
       <p id="gate-message" role="status">Entre com a conta Google autorizada para acessar a administração.</p>
-      <button id="sign-in" type="button" class="app-button app-button--primary">
+      <a id="sign-in" class="app-button app-button--primary" href="/app/#settings">
         <svg class="app-button-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="app-button-label">Entrar com Google</span>
-      </button>
-      <button id="gate-sign-out" class="quiet" type="button" hidden>Sair desta conta</button>
+        <span class="app-button-label">Abrir pelo app</span>
+      </a>
+      <button id="gate-sign-out" class="quiet" type="button" hidden>Encerrar sessão administrativa</button>
       <a href="/app/" class="back-link">Voltar ao app</a>
     </div>
   </section>
@@ -43,3 +43,4 @@
   <script type="module" src="/admin/admin.js"></script>
 </body>
 </html>
+
