@@ -1,5 +1,5 @@
 import { contactRingPath } from "./contact-ring.mjs";
-import { appLoading } from "./app-loading.js?v=siri-orb";
+import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { classifyStage, decorateRowStage, getAnalyticsStages, getStageColor, isCustomStage, resolveRowStage } from "./pipeline.js?v=mobile-sync-20261126";
 
 const unspecifiedCity = "Localização não informada";

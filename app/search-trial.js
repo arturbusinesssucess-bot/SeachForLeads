@@ -1,6 +1,6 @@
 import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
-import { appLoading } from "./app-loading.js?v=siri-orb";
+import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
 const limit = 10;
 const trialLoadingMs = 10000;

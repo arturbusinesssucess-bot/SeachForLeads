@@ -1,10 +1,11 @@
-const CACHE_NAME = "sfl-pwa-v29";
+const CACHE_NAME = "sfl-pwa-v30";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=sidebar-inset",
-  "/app/app.js?v=brand-cat",
-  "/app/app-loading.js?v=siri-orb",
+  "/app/app.js?v=view-skeletons",
+  "/app/app-loading.js?v=app-loading-skeleton-v2",
   "/public/app-loading.v1.css",
+  "/public/view-skeletons.v1.css",
   "/public/app-sidebar.v1.js?v=mobile-glass",
   "/public/app-mobile.v1.css?v=mobile-more-20261127",
   "/public/typeset.v1.css",

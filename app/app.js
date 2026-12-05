@@ -7,7 +7,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { firebaseConfig, isFirebaseConfigured } from "../firebase-config.js";
-import { appLoading } from "./app-loading.js?v=view-skeletons";
+import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
 import { initializeSettings } from "./settings.js?v=usage-20261127";
 import { initializeUsage } from "./usage.js?v=brand-cat";
