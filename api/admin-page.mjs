@@ -10,7 +10,7 @@ export async function GET(request) {
     const cookie = request.headers.get('cookie')?.match(/(?:^|;\s*)sfl_admin_session=([^;]+)/)?.[1];
     if (!cookie) return new Response('Not Found', { status: 404, headers });
     const { auth } = adminServices();
-    const claims = await auth.verifySessionCookie(cookie, true);
+    const claims = await auth.verifyIdToken(cookie, true);
     if (claims.uid !== ADMIN_OWNER.uid || claims.email !== ADMIN_OWNER.email || claims.email_verified !== true || claims.firebase?.sign_in_provider !== 'google.com') return new Response('Not Found', { status: 404, headers });
     const asset = new URL(request.url).searchParams.get('asset') || 'index.html';
     const file = files[asset];

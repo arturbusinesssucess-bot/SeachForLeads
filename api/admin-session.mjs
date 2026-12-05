@@ -10,8 +10,7 @@ export async function POST(request) {
     const services = adminServices();
     const authRequest = new Request(request.url, { headers: { authorization: `Bearer ${body.token}` } });
     await authenticateAdmin(authRequest, services.auth);
-    const cookie = await services.auth.createSessionCookie(body.token, { expiresIn: 15 * 60 * 1000 });
-    headers['Set-Cookie'] = `sfl_admin_session=${cookie}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`;
+    headers['Set-Cookie'] = `sfl_admin_session=${body.token}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`;
     return Response.json({ ok: true }, { headers });
   } catch (error) {
     const status = error instanceof AdminError ? error.status : 503;
