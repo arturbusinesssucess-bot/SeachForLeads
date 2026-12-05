@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ADMIN_OWNER, AdminError, bearerToken } from './admin-auth.mjs';
 import { createAdminHandler } from './admin-handler.mjs';
 import { publicUser, summarizeUsers, monthKey, loadAdminView } from './admin-data.mjs';
-import { GET as adminPage } from '../api/admin-page.mjs';
+import { GET as adminPage, createAdminPageHandler } from '../api/admin-page.mjs';
 
 const now = Date.parse('2026-12-04T15:00:00Z');
 const request = (url = '/api/admin', options = {}) => new Request(`https://example.test${url}`, { headers: { Authorization: 'Bearer signed-token' }, ...options });
@@ -85,3 +85,21 @@ test('unauthorized admin page returns to the prior app tab and never exposes the
   assert.equal(external.status, 303);
   assert.equal(external.headers.get('location'), '/');
 });
+
+test('admin page serves files only to the verified single owner and reports asset failures', async () => {
+  const owner = createAdminPageHandler({ verifyToken: async () => ({ email: ADMIN_OWNER.email, emailVerified: true, role: 'authenticated' }), readAsset: async () => '<h1>private admin</h1>' });
+  const authorized = await owner(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_admin_session=valid' } }));
+  assert.equal(authorized.status, 200);
+  assert.equal(await authorized.text(), '<h1>private admin</h1>');
+  assert.match(authorized.headers.get('cache-control'), /no-store/);
+
+  const secondAdmin = createAdminPageHandler({ verifyToken: async () => ({ email: 'other@example.com', emailVerified: true, role: 'authenticated' }), readAsset: async () => { throw new Error('must not read'); } });
+  const denied = await secondAdmin(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_admin_session=other' } }));
+  assert.equal(denied.status, 303);
+
+  const missingAsset = createAdminPageHandler({ verifyToken: async () => ({ email: ADMIN_OWNER.email, emailVerified: true, role: 'authenticated' }), readAsset: async () => { throw new Error('asset missing'); } });
+  const unavailable = await missingAsset(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_admin_session=valid' } }));
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.get('location'), null);
+});
+

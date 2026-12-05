@@ -1,5 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { AdminError } from './admin-auth.mjs';
+import { AdminError, ADMIN_OWNER } from './admin-auth.mjs';
 
 let remoteKeys;
 function neonAuthBase(env = process.env) {
@@ -31,9 +31,10 @@ export async function authenticateNeonAdmin(request) {
     || request.headers.get('cookie')?.match(/(?:^|;\s*)sfl_admin_api=([^;]+)/)?.[1];
   if (!token || token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
   const claims = await verifyNeonToken(token);
-  if (claims.email.toLowerCase() !== 'artur.business.sucess@gmail.com' || claims.emailVerified !== true || claims.role !== 'authenticated') {
+  if (claims.email.toLowerCase() !== ADMIN_OWNER.email || claims.emailVerified !== true || claims.role !== 'authenticated') {
     throw new AdminError(403, 'ACCESS_DENIED');
   }
   return { uid: claims.sub, email: claims.email, name: typeof claims.name === 'string' ? claims.name : 'Artur' };
 }
+
 
