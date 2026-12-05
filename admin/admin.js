@@ -1,8 +1,3 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, setPersistence, browserSessionPersistence, signInWithPopup, reauthenticateWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-import { firebaseConfig } from '../firebase-config.js';
-
-const auth = getAuth(initializeApp(firebaseConfig, 'sfl-admin'));
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
 const labels = { overview: ['Dashboard', 'Uma visão do seu produto, com dados reais da plataforma.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Acompanhe os pagamentos confirmados e a receita do produto.'], analytics: ['Analytics', 'Cadastros, acessos e uso do CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] };
@@ -11,7 +6,7 @@ const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
 function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; }
 function clear() { controller?.abort(); generation++; clearTimeout(expiryTimer); content.replaceChildren(); $('#owner-email').textContent = ''; $('#updated-at').textContent = ''; $('#dashboard').hidden = true; }
-function gate(message, reauth = false) { clear(); $('#gate').hidden = false; $('#gate-message').textContent = message; $('#gate-sign-out').hidden = !auth.currentUser; $('#sign-in .app-button-label').textContent = reauth ? 'Confirmar acesso com Google' : 'Entrar com Google'; }
+function gate(message) { clear(); $('#gate').hidden = false; $('#gate-message').textContent = message; $('#gate-sign-out').hidden = false; }
 function metric(label, value, note) { const node = el('article', 'metric'); node.append(el('p', 'metric-label', label), el('strong', 'metric-value', value), el('p', 'metric-note', note)); return node; }
 function panel(title, description) { const node = el('section', 'panel'); node.append(el('h2', '', title)); if (description) node.append(el('p', '', description)); return node; }
 function row(parent, label, value) { const node = el('div', 'detail-row'); node.append(el('span', '', label), el('strong', '', value)); parent.append(node); }
@@ -43,21 +38,20 @@ function renderLogs(data) {
   content.append(table(['Data e hora', 'Consulta', 'Resultado'], data.items.map(item => [date(item.createdAt), labels[item.action?.split('.')[1]]?.[0] || 'Consulta administrativa', item.outcome === 'success' ? 'Autorizada' : 'Falha'])));
 }
 async function loadView() {
-  if (!auth.currentUser) return gate('Entre com a conta Google autorizada.');
   controller?.abort(); controller = new AbortController(); const id = ++generation;
   $('#page-title').textContent = labels[view][0]; $('#page-description').textContent = labels[view][1]; $('#page-status').textContent = 'Consultando dados…'; $('#refresh').disabled = true; content.setAttribute('aria-busy', 'true');
   content.replaceChildren(el('div', 'skeleton'), el('div', 'skeleton skeleton-tall'));
+  $('#gate').hidden = true; $('#dashboard').hidden = false;
   document.querySelectorAll('[data-view]').forEach(button => { if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
   try {
-    const user = auth.currentUser; const token = await user.getIdTokenResult();
     const params = new URLSearchParams({ view }); if (view === 'users') { if (search) params.set('q', search); if (currentCursor) params.set('cursor', currentCursor); }
-    const response = await fetch(`/api/admin?${params}`, { headers: { Authorization: `Bearer ${token.token}` }, cache: 'no-store', signal: controller.signal });
+    const response = await fetch(`/api/admin?${params}`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
     if (id !== generation) return;
     if (!response.ok) {
       const failure = await response.json().catch(() => ({}));
-      const messages = { 401: 'Sua sessão expirou. Entre novamente.', 403: 'Esta conta não tem acesso à administração.', 428: 'Confirme novamente sua identidade para continuar.', 503: 'A administração ainda precisa da configuração de servidor do Firebase. O acesso permanece bloqueado.' };
+      const messages = { 401: 'Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.', 403: 'Esta conta não tem acesso à administração.', 503: 'A administração ainda precisa da configuração de servidor do Firebase. O acesso permanece bloqueado.' };
       if (response.status === 503 && failure.error !== 'ADMIN_NOT_CONFIGURED') messages[503] = 'A administração está temporariamente indisponível. Tente novamente em instantes.';
-      if ([401, 403, 428, 503].includes(response.status)) return gate(messages[response.status], response.status === 428);
+      if ([401, 403, 503].includes(response.status)) return gate(messages[response.status]);
       throw new Error('Não foi possível consultar os dados. Tente atualizar.');
     }
     const result = await response.json(); if (id !== generation) return;
@@ -67,28 +61,22 @@ async function loadView() {
     else if (view === 'logs') renderLogs(result.data);
     else content.append(empty('Pagamentos ainda não conectados', result.data.reason));
     $('#page-status').textContent = ''; $('#updated-at').textContent = `Atualizado em ${date(result.generatedAt)}`;
-    clearTimeout(expiryTimer); const remaining = Date.parse(token.authTime) + 15 * 60000 - Date.now();
-    expiryTimer = setTimeout(() => gate('Confirme novamente sua identidade para continuar.', true), Math.max(0, remaining));
+    clearTimeout(expiryTimer); expiryTimer = setTimeout(() => gate('Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.'), 15 * 60 * 1000);
   } catch (error) {
     if (error.name === 'AbortError' || id !== generation) return;
     if ($('#dashboard').hidden) gate('Não foi possível verificar o acesso. Tente novamente.');
     else { content.replaceChildren(empty('Não foi possível carregar', 'Atualize os dados para tentar novamente.')); $('#page-status').textContent = 'Falha na consulta.'; }
   } finally { if (id === generation) { content.setAttribute('aria-busy', 'false'); $('#refresh').disabled = false; } }
 }
-$('#sign-in').onclick = async () => {
-  $('#sign-in').disabled = true;
-  try {
-    const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
-    if (auth.currentUser) { await reauthenticateWithPopup(auth.currentUser, provider); await loadView(); }
-    else await signInWithPopup(auth, provider);
-  } catch { $('#gate-message').textContent = 'O login não foi concluído. Permita a janela do Google e tente novamente.'; }
-  finally { $('#sign-in').disabled = false; }
-};
-async function exit() { gate('Entre com a conta Google autorizada para acessar a administração.'); await signOut(auth); }
+async function exit() {
+  try { await fetch('/api/admin-session', { method: 'DELETE', credentials: 'same-origin' }); } catch { /* The browser still returns to the app if sign-out cannot reach the server. */ }
+  window.location.replace('/app/#settings');
+}
 $('#sign-out').onclick = exit; $('#gate-sign-out').onclick = exit; $('#refresh').onclick = loadView;
 document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => { view = button.dataset.view; search = ''; currentCursor = ''; loadView(); });
 window.addEventListener('pagehide', clear);
 window.addEventListener('pageshow', event => { if (event.persisted) loadView(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else if (auth.currentUser) loadView(); });
-try { await setPersistence(auth, browserSessionPersistence); onAuthStateChanged(auth, user => { clear(); if (user) { $('#gate-message').textContent = 'Verificando sua permissão…'; loadView(); } else gate('Entre com a conta Google autorizada para acessar a administração.'); }); }
-catch { gate('Não foi possível iniciar o login. Verifique a conexão e atualize a página.'); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else loadView(); });
+$('#gate-message').textContent = 'Verificando a sessão segura…';
+loadView();
+
