@@ -6,9 +6,9 @@ URL: `/admin/`. Interface com Dashboard, Usuários (50 por página, busca por e-
 
 O servidor fixa o UID `6vObXtFcSkaQV0Qts5geKTqns3w1` da conta Google verificada `artur.business.sucess@gmail.com`. O endereço com ponto antes do @ informado no pedido não é o endereço cadastrado no Firebase. Não há cadastro público de administradores ou papel editável no navegador.
 
-Cada consulta valida o ID token com Firebase Admin `verifyIdToken(token, true)` (assinatura, projeto, validade, revogação e conta desativada), exige provedor Google, UID e email exatos, email verificado e autenticação nos últimos 15 minutos. O UserRecord atual também é conferido. Token ausente ou inválido: 401; outra identidade: 403; reautenticação necessária: 428. Falta de credencial: 503, sem dados.
+O app emite uma sessão de 15 minutos só depois de enviar o ID token da conta proprietária. O servidor confere assinatura, projeto, validade, revogação, provedor Google, UID e email exatos, email verificado e estado atual da conta. A página e a API exigem cookies HttpOnly, Secure e SameSite=Strict; abrir a URL sem a sessão retorna 404. O painel não faz uma segunda autenticação no navegador. Token ausente ou inválido: 401; outra identidade: 403; falta de credencial de servidor: 503, sem dados.
 
-O frontend usa sessão Firebase separada (`sfl-admin`), apaga dados da tela ao sair ou ocultar a página e não salva respostas em localStorage. O service worker ignora /admin e /api. O código HTML da tela de entrada é público; os dados e todas as consultas são protegidos no servidor.
+O frontend administrativo usa a sessão HttpOnly emitida pelo app, apaga dados da tela ao sair ou ocultar a página e não salva respostas em localStorage. O service worker ignora /admin e /api. O código HTML da tela de entrada é público; os dados e todas as consultas são protegidos no servidor.
 
 ## Ativação obrigatória na Vercel
 
@@ -32,4 +32,5 @@ SDK fixado em firebase-admin 13.10.0: a versão 14.5.1 falhou no runtime Node da
 
 `node --test server/admin.test.mjs service-worker.test.mjs`
 
-Após ativar: entrar com a conta proprietária, conferir os dados reais, tentar outra conta (403), reautenticar após 15 min (428), verificar logs e ausência de cache. A ativação e consulta real dependem da credencial de servidor.
+Após ativar: entrar com a conta proprietária, conferir os dados reais, confirmar que a URL direta sem sessão retorna 404, encerrar a sessão e verificar logs e ausência de cache. A ativação e consulta real dependem da credencial de servidor.
+
