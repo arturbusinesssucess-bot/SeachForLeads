@@ -542,3 +542,10 @@
   .crm-lead-card::before { display: none; }
   .crm-lead-card:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
+
+/* Official social and map brand marks used by CRM contact actions and search results. */
+.product-app .brand-icon{display:block;width:16px;height:16px;flex:0 0 16px;fill:currentColor;stroke:none;stroke-width:0}
+.product-app .app-button .app-button-icon.brand-icon{fill:currentColor;stroke:none;stroke-width:0}
+.product-app .brand-icon--whatsapp{color:#25D366}
+.product-app .brand-icon--google-maps{color:#4285F4}
+.product-app .brand-icon--instagram{color:#E4405F}
