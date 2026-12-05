@@ -17,50 +17,57 @@ function svgElement(tag, attributes = {}) {
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
   return node;
 }
-function chart(months) {
-  if (!months.some(item => item.count > 0)) return el('p', 'chart-empty', 'Nenhum cadastro nos últimos 12 meses.');
-  const scroll = el('div', 'analytics-chart-scroll');
-  scroll.tabIndex = 0;
-  scroll.setAttribute('role', 'region');
-  scroll.setAttribute('aria-label', 'Gráfico de cadastros mensais. Deslize horizontalmente para percorrer os meses.');
-  const svg = svgElement('svg', { class: 'analytics-line-chart', viewBox: '0 0 720 260', role: 'img', 'aria-label': 'Cadastros por mês' });
-  const title = svgElement('title'); title.textContent = 'Cadastros nos últimos 12 meses'; svg.append(title);
-  const description = svgElement('desc');
-  description.textContent = months.map(item => `${item.month.slice(5)}/${item.month.slice(2, 4)}: ${fmt(item.count)} ${item.count === 1 ? 'cadastro' : 'cadastros'}`).join('. ');
-  svg.append(description);
-  const left = 48, right = 704, top = 22, bottom = 210;
-  const max = Math.max(1, ...months.map(item => item.count));
-  for (const fraction of [0, .5, 1]) {
-    const y = bottom - (bottom - top) * fraction;
-    svg.append(svgElement('line', { x1: left, x2: right, y1: y, y2: y, class: 'analytics-chart-gridline' }));
-    const tick = svgElement('text', { x: left - 9, y: y + 4, 'text-anchor': 'end', class: 'analytics-chart-tick' });
-    tick.textContent = fmt(Math.round(max * fraction)); svg.append(tick);
-  }
-  const defs = svgElement('defs');
-  const gradient = svgElement('linearGradient', { id: 'analytics-area-fill', x1: '0', x2: '0', y1: '0', y2: '1' });
-  gradient.append(svgElement('stop', { offset: '0%', 'stop-color': '#8293ff', 'stop-opacity': '.34' }));
-  gradient.append(svgElement('stop', { offset: '100%', 'stop-color': '#8293ff', 'stop-opacity': '.015' }));
-  defs.append(gradient); svg.append(defs);
-  const points = months.map((item, index) => ({
-    x: left + (months.length <= 1 ? 0 : index / (months.length - 1) * (right - left)),
-    y: bottom - item.count / max * (bottom - top),
-    item,
-  }));
-  const linePath = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' ');
-  const area = svgElement('path', { d: `${linePath} L${right},${bottom} L${left},${bottom} Z`, class: 'analytics-chart-area' });
-  svg.append(area, svgElement('path', { d: linePath, class: 'analytics-chart-line' }));
-  for (const point of points) {
-    svg.append(svgElement('circle', { cx: point.x, cy: point.y, r: 3.5, class: 'analytics-chart-point' }));
-    const label = svgElement('text', { x: point.x, y: 238, 'text-anchor': 'middle', class: 'analytics-chart-month' });
-    label.textContent = `${point.item.month.slice(5)}/${point.item.month.slice(2, 4)}`; svg.append(label);
-  }
-  scroll.append(svg);
-  return scroll;
+function financeGradient(name) {
+  const colors = {
+    blue: ['#b9a6ff', '#2e43ff', '#6d7dff', '#05082a'],
+    graph: ['#9a9aa8', '#3a3a44', '#55555f', '#060608'],
+    pink: ['#ffb3d6', '#ff2a85', '#ff6aa8', '#3a031c'],
+    copper: ['#f6bf96', '#c2683a', '#dc8a5c', '#1d0b05'],
+    green: ['#a6e8c8', '#36956f', '#58b58c', '#061d15'],
+    lime: ['#f4ffb8', '#a3c400', '#c9e03a', '#121700'],
+  }[name];
+  return `<div class="g" style="background:linear-gradient(180deg,${colors[0]} 0%,${colors[1]} 36%,${colors[1]} 74%,${colors[2]} 100%)"></div><div class="core" style="background:${colors[3]}"></div>`;
 }
-function analyticsStat(label, value, note, tone = 'blue') {
-  const card = el('article', `analytics-stat analytics-stat--${tone}`);
-  card.append(el('span', 'analytics-stat-label', label), el('strong', 'analytics-stat-value', value), el('span', 'analytics-stat-note', note));
-  return card;
+function financeInside(card, contentHtml) {
+  card.insertAdjacentHTML('beforeend', `<div class="in-c">${contentHtml}</div><div class="rim"></div>`);
+}
+function financeMonth(value) {
+  const [year, month] = value.split('-').map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+}
+function financeLineChart(months, className, stroke = '#fff') {
+  const gradientId = `finance-wave-${className}`;
+  const svg = svgElement('svg', { class: className, viewBox: '0 0 800 220', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Cadastros mensais' });
+  const title = svgElement('title'); title.textContent = 'Novos cadastros por mês'; svg.append(title);
+  if (!months.length || !months.some(item => item.count > 0)) {
+    const label = svgElement('text', { x: 400, y: 112, 'text-anchor': 'middle', fill: 'rgba(255,255,255,.62)', 'font-size': 13 });
+    label.textContent = 'Sem cadastros neste período'; svg.append(label); return svg;
+  }
+  const left = 16, right = 784, top = 28, bottom = 172;
+  const max = Math.max(1, ...months.map(item => item.count));
+  const points = months.map((item, index) => ({
+    x: left + (months.length < 2 ? (right - left) / 2 : index / (months.length - 1) * (right - left)),
+    y: bottom - item.count / max * (bottom - top), item,
+  }));
+  for (const fraction of [.25, .5, .75]) {
+    const y = bottom - (bottom - top) * fraction;
+    svg.append(svgElement('line', { x1: left, x2: right, y1: y, y2: y, stroke: 'rgba(255,255,255,.14)', 'stroke-width': 1 }));
+  }
+  const line = points.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
+  svg.append(svgElement('path', { d: `${line} L${right},${bottom} L${left},${bottom} Z`, fill: `url(#${gradientId})` }));
+  svg.append(svgElement('path', { d: line, fill: 'none', stroke, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  points.forEach((point, index) => {
+    if (index % Math.max(1, Math.ceil(points.length / 6)) === 0 || index === points.length - 1) {
+      svg.append(svgElement('circle', { cx: point.x, cy: point.y, r: 3.5, fill: '#fff', stroke: 'rgba(0,0,0,.3)', 'stroke-width': 2 }));
+      const label = svgElement('text', { x: point.x, y: 205, 'text-anchor': 'middle', fill: 'rgba(255,255,255,.68)', 'font-size': 11, 'font-family': 'Geist Mono,monospace' });
+      label.textContent = financeMonth(point.item.month); svg.append(label);
+    }
+  });
+  const defs = svgElement('defs');
+  const gradient = svgElement('linearGradient', { id: gradientId, x1: '0', x2: '0', y1: '0', y2: '1' });
+  gradient.append(svgElement('stop', { offset: '0', 'stop-color': stroke, 'stop-opacity': '.34' }), svgElement('stop', { offset: '1', 'stop-color': stroke, 'stop-opacity': '0' }));
+  defs.append(gradient); svg.prepend(defs);
+  return svg;
 }
 function renderDashboard(data) {
   const metrics = el('div', 'metrics');
@@ -85,105 +92,115 @@ function renderDashboard(data) {
   content.append(health);
 }
 function renderAnalytics(data) {
-  const monthsTotal = data.users.months.reduce((total, item) => total + item.count, 0);
-  const usersScope = data.users.partial ? 'na amostra de até 5.000 contas' : 'na base cadastrada';
-  const workspaceScope = data.workspace.partial ? `nos ${fmt(data.workspace.sampled)} espaços atualizados mais recentemente` : `em ${fmt(data.workspace.sampled)} espaços`;
   const stages = data.workspace.stages;
-  const leadsTotal = stages.reduce((total, item) => total + item.count, 0);
-  const contactedPercent = leadsTotal ? Math.round(data.workspace.contacted / leadsTotal * 100) : 0;
+  const leadsTotal = Math.max(stages.reduce((total, item) => total + item.count, 0), data.workspace.leads || 0);
+  const contacted = Math.min(data.workspace.contacted || 0, leadsTotal);
+  const contactedPercent = leadsTotal ? Math.round(contacted / leadsTotal * 100) : 0;
   const verifiedPercent = data.users.total ? Math.round(data.users.verified / data.users.total * 100) : 0;
+  const pending = Math.max(0, data.users.total - data.users.verified - data.users.disabled);
   const stageNames = { new: 'Novo', qualified: 'Qualificado', contacted: 'Primeiro contato', responded: 'Em conversa', won: 'Fechado', lost: 'Perdido' };
   const stageOrder = ['new', 'qualified', 'contacted', 'responded', 'won', 'lost'];
   const stageMap = new Map(stages.map(item => [item.key, item.count]));
-  const orderedStages = [
-    ...stageOrder.filter(key => stageMap.has(key)).map(key => ({ key, count: stageMap.get(key) })),
-    ...stages.filter(item => !stageOrder.includes(item.key)),
-  ];
-  const palette = ['#8293ff', '#a78bfa', '#59b5e8', '#f0a76b', '#71c9a3', '#ef8298'];
-
-  const bento = el('div', 'analytics-bento');
-  const registrations = el('section', 'analytics-card analytics-card--trend');
-  registrations.setAttribute('aria-labelledby', 'analytics-trend-title');
-  const trendHead = el('div', 'analytics-card-head');
-  const trendTitle = el('div');
-  trendTitle.append(el('h2', '', 'Crescimento da base'), el('p', '', `Cadastros mensais · últimos 12 meses · horário de Brasília${data.users.partial ? ' · amostra de até 5.000 contas' : ''}`));
-  trendHead.append(trendTitle, el('span', 'analytics-period-chip', '12 meses'));
-  const heading = trendTitle.querySelector('h2'); heading.id = 'analytics-trend-title';
-  registrations.append(trendHead, chart(data.users.months));
-  const scope = el('p', 'analytics-card-footnote', `${fmt(monthsTotal)} novos cadastros ${usersScope} no período.`);
-  registrations.append(scope);
-
-  const verification = el('section', 'analytics-card analytics-card--verification');
-  verification.setAttribute('aria-labelledby', 'analytics-verification-title');
-  verification.append(el('h2', '', 'Verificação de contas'));
-  verification.lastElementChild.id = 'analytics-verification-title';
-  verification.append(el('p', 'analytics-card-caption', data.users.partial ? 'Indicadores da amostra de até 5.000 contas.' : 'Situação dos e-mails na base cadastrada.'));
-  const verifiedRing = el('div', 'analytics-verification-ring');
-  verifiedRing.style.setProperty('--verified-share', `${verifiedPercent}%`);
-  verifiedRing.setAttribute('role', 'img');
-  verifiedRing.setAttribute('aria-label', `${verifiedPercent}% dos e-mails verificados; ${fmt(data.users.verified)} verificados e ${fmt(Math.max(0, data.users.total - data.users.verified))} pendentes.`);
-  verifiedRing.append(el('strong', '', `${verifiedPercent}%`), el('span', '', 'verificados'));
-  const verificationRows = el('div', 'analytics-verification-rows');
-  row(verificationRows, 'Verificados', fmt(data.users.verified));
-  row(verificationRows, 'Pendentes', fmt(Math.max(0, data.users.total - data.users.verified)));
-  verification.append(verifiedRing, verificationRows);
-
-  const stats = el('div', 'analytics-stats');
-  stats.append(
-    analyticsStat('Novos cadastros · 12m', fmt(monthsTotal), usersScope, 'violet'),
-    analyticsStat('Ativos · últimos 30 dias', fmt(data.users.active30), 'Contas com sessão recente', 'blue'),
-    analyticsStat('Leads salvos no CRM', fmt(data.workspace.leads), workspaceScope, 'cyan'),
-  );
-
-  const pipeline = el('section', 'analytics-card analytics-card--pipeline');
-  pipeline.setAttribute('aria-labelledby', 'analytics-pipeline-title');
-  const pipelineHeader = el('div', 'analytics-card-head');
-  const pipelineTitle = el('div');
-  pipelineTitle.append(el('h2', '', 'Etapas do CRM'), el('p', '', `Distribuição dos leads ${workspaceScope}.`));
-  pipelineTitle.querySelector('h2').id = 'analytics-pipeline-title';
-  pipelineHeader.append(pipelineTitle, el('span', 'analytics-period-chip', `${fmt(leadsTotal)} leads`));
-  pipeline.append(pipelineHeader);
-  if (!orderedStages.length || !leadsTotal) {
-    pipeline.append(el('p', 'chart-empty', 'Nenhum lead salvo nos espaços consultados.'));
-  } else {
-    const stageList = el('div', 'analytics-stage-list');
-    orderedStages.forEach((item, index) => {
-      const stage = el('div', 'analytics-stage');
-      const label = el('div', 'analytics-stage-label');
-      label.append(el('span', '', stageNames[item.key] || item.key), el('strong', '', fmt(item.count)));
-      const track = el('div', 'analytics-stage-track');
-      const fill = el('span', 'analytics-stage-fill');
-      const percent = Math.round(item.count / leadsTotal * 100);
-      fill.style.width = `${percent}%`;
-      fill.style.setProperty('--stage-color', palette[index % palette.length]);
-      track.setAttribute('role', 'progressbar');
-      track.setAttribute('aria-label', `${stageNames[item.key] || item.key}: ${fmt(item.count)} leads`);
-      track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100'); track.setAttribute('aria-valuenow', String(percent));
-      track.append(fill);
-      stage.append(label, track);
-      stageList.append(stage);
-    });
-    pipeline.append(stageList);
+  const orderedStages = [...stageOrder.filter(key => stageMap.has(key)).map(key => ({ key, count: stageMap.get(key) })), ...stages.filter(item => !stageOrder.includes(item.key))];
+  const palette = ['#FFFFFF', '#A9B2FF', '#FFB37A', '#FF6A9E', '#6ED6A1', '#D8E05A'];
+  const locale = new Intl.NumberFormat('pt-BR');
+  const scope = data.users.partial ? 'Amostra de até 5.000 contas' : 'Base total do SearchForLeads';
+  const periodLabels = { '1M': 'último mês', '3M': 'últimos 3 meses', '1Y': 'últimos 12 meses', All: 'período disponível' };
+  let period = '1Y';
+  let primary = 'accounts';
+  const base = el('div', 'fpb');
+  base.innerHTML = `<div class="fpb-c canvas">
+    <div class="top"><h1>Analytics<span>${scope}</span></h1>
+      <div class="ctrls"><div class="seg" data-period role="group" aria-label="Período do gráfico"></div><div class="seg" data-primary role="group" aria-label="Indicador principal"></div></div>
+    </div>
+    <div class="grid" data-grid>
+      <section class="card h1" id="nw" aria-label="Crescimento dos cadastros"></section><section class="card h1" id="alloc" aria-label="Composição das contas"></section>
+      <section class="card h2 kpi" id="ret" aria-label="Novos cadastros"></section><section class="card glass h2 kpi" id="cash" aria-label="Contas ativas"></section>
+      <section class="card glass h2 kpi" id="pay" aria-label="Leads no CRM"></section><section class="card glass h2 kpi" id="goals" aria-label="Verificação de contas"></section>
+      <section class="card h3" id="flow" aria-label="Cadastros mensais"></section><section class="card h3" id="crypto" aria-label="Etapas do CRM"></section><section class="card h3" id="stocks" aria-label="Atividade do CRM"></section>
+    </div></div><div class="vbrow"><a class="vb-badge" href="https://vasnev.art" target="_blank" rel="noopener" aria-label="Finance Bento por vasnev.art"><span class="vb-mark" aria-hidden="true"></span><span><span class="vb-by">by</span> vasnev.art</span><svg class="vb-arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>`;
+  const $ = selector => base.querySelector(selector);
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const grid = $('[data-grid]');
+  const nw = $('#nw'), alloc = $('#alloc'), ret = $('#ret'), cash = $('#cash'), pay = $('#pay'), goals = $('#goals'), flow = $('#flow'), crypto = $('#crypto'), stocks = $('#stocks');
+  const rangeMonths = () => {
+    const count = period === '1M' ? 1 : period === '3M' ? 3 : period === 'All' ? data.users.months.length : 12;
+    return data.users.months.slice(-count);
+  };
+  const historySummary = months => months.reduce((total, item) => total + item.count, 0);
+  const makeBarRows = (items, total, colors = palette) => items.map((item, index) => {
+    const percent = total ? Math.round(item.count / total * 100) : 0;
+    return `<div class="fpb-row"><div class="fpb-row-label"><span>${escapeHtml(item.name)}</span><strong>${locale.format(item.count)}</strong></div><div class="fpb-track"><i style="--fpb-color:${colors[index % colors.length]};--fpb-size:${percent}%"></i></div></div>`;
+  }).join('');
+  function updatePrimary() {
+    const months = rangeMonths();
+    const total = historySummary(months);
+    const title = primary === 'accounts' ? 'Crescimento de cadastros' : 'Distribuição do CRM';
+    const value = primary === 'accounts' ? total : leadsTotal;
+    const note = primary === 'accounts' ? `Novos cadastros · ${periodLabels[period]}` : 'Leads distribuídos nas etapas do CRM';
+    nw.setAttribute('aria-label', primary === 'accounts' ? 'Crescimento dos cadastros' : 'Distribuição dos leads por etapa no CRM');
+    nw.innerHTML = financeGradient('blue');
+    financeInside(nw, `<div class="row hrow" style="justify-content:space-between"><div class="ttl">${title}</div><div class="legend"><span><i style="background:#fff"></i>${primary === 'accounts' ? 'Cadastros' : 'Leads'}</span></div></div>
+      <div class="row nrow" style="margin-top:16px;align-items:flex-end;gap:16px"><strong class="big">${locale.format(value)}</strong><div style="padding-bottom:6px"><div class="delta">${primary === 'accounts' ? locale.format(months.at(-1)?.count || 0) + ' no último mês' : `${orderedStages.length} etapas`}</div><div class="muted" style="margin-top:3px">${note}</div></div></div>
+      <div class="fpb-main-chart">${primary === 'accounts' ? '' : `<div class="fpb-stage-chart">${makeBarRows(orderedStages.map(item => ({ name: stageNames[item.key] || item.key, count: item.count })), leadsTotal)}</div>`}</div>`);
+    if (primary === 'accounts') $('.fpb-main-chart').append(financeLineChart(months, 'fpb-main-svg'));
   }
-
-  const activity = el('section', 'analytics-card analytics-card--activity');
-  activity.setAttribute('aria-labelledby', 'analytics-activity-title');
-  const activityTitle = el('h2', '', 'Atividade no CRM'); activityTitle.id = 'analytics-activity-title';
-  activity.append(activityTitle, el('p', 'analytics-card-caption', `Acompanhamento dos leads ${workspaceScope}.`));
-  const contactRate = el('div', 'analytics-contact-rate');
-  contactRate.append(el('strong', '', leadsTotal ? `${contactedPercent}%` : '—'), el('span', '', 'dos leads marcados como contatados'));
-  const contactTrack = el('div', 'analytics-contact-track');
-  const contactFill = el('span', 'analytics-contact-fill'); contactFill.style.width = `${contactedPercent}%`;
-  contactTrack.setAttribute('role', 'progressbar'); contactTrack.setAttribute('aria-label', 'Leads marcados como contatados');
-  contactTrack.setAttribute('aria-valuemin', '0'); contactTrack.setAttribute('aria-valuemax', '100'); contactTrack.setAttribute('aria-valuenow', String(leadsTotal ? contactedPercent : 0));
-  contactTrack.append(contactFill);
-  const activityDetails = el('div', 'analytics-activity-details');
-  row(activityDetails, 'Espaços de trabalho', `${fmt(data.workspace.workspaces)}${data.workspace.partial ? ` · ${fmt(data.workspace.sampled)} na amostra` : ''}`);
-  row(activityDetails, 'Leads contatados', `${fmt(data.workspace.contacted)} de ${fmt(leadsTotal)}`);
-  activity.append(contactRate, contactTrack, activityDetails);
-
-  bento.append(registrations, verification, stats, pipeline, activity);
-  content.append(bento);
+  alloc.innerHTML = financeGradient('graph');
+  financeInside(alloc, `<div class="row" style="justify-content:space-between"><div class="ttl">Contas verificadas</div><span class="chip">${locale.format(data.users.total)} contas</span></div>
+    <div class="fpb-gauge" role="img" aria-label="${verifiedPercent}% das contas verificadas"><div class="fpb-gauge-number">${verifiedPercent}<small>%</small></div><div class="muted">e-mail confirmado</div></div>
+    <div class="fpb-legend-list"><div><i style="background:#fff"></i><span>Verificadas</span><b>${locale.format(data.users.verified)}</b></div><div><i style="background:#A9B2FF"></i><span>Pendentes</span><b>${locale.format(pending)}</b></div><div><i style="background:#FFB37A"></i><span>Desativadas</span><b>${locale.format(data.users.disabled)}</b></div></div>`);
+  alloc.querySelector('.fpb-gauge').style.setProperty('--fpb-angle', `${verifiedPercent * 1.8}deg`);
+  const newUsers = historySummary(data.users.months);
+  const activePercent = data.users.total ? Math.min(100, Math.round(data.users.active30 / data.users.total * 100)) : 0;
+  ret.classList.add('solid');
+  ret.insertAdjacentHTML('afterbegin', financeGradient('lime'));
+  financeInside(ret, `<div class="row" style="justify-content:space-between"><div class="cap">Novos cadastros</div><span class="chip">12 meses</span></div><div class="fpb-kpi-bottom"><span class="big">${locale.format(newUsers)}</span><span class="fpb-kpi-note">${data.users.partial ? 'Contas na amostra disponível' : 'Novas contas no último ano'}</span></div>`);
+  financeInside(cash, `<div class="row" style="justify-content:space-between"><div class="cap">Ativos · 30 dias</div><span class="muted">${activePercent}% da base</span></div><div class="big fpb-kpi-number">${locale.format(data.users.active30)}</div><div class="fpb-ticks" style="--fpb-progress:${activePercent}%" aria-hidden="true"></div>`);
+  financeInside(pay, `<div class="row" style="justify-content:space-between"><div class="cap">Leads no CRM</div><span class="mono muted">${locale.format(data.workspace.workspaces)} espaços</span></div><div class="big fpb-kpi-number">${locale.format(data.workspace.leads)}</div><div class="muted fpb-kpi-note">${data.workspace.partial ? `${locale.format(data.workspace.sampled)} espaços na amostra` : 'Total dos espaços consultados'}</div>`);
+  const goalsContent = `<div class="row" style="justify-content:space-between"><div class="cap">E-mails verificados</div><span class="muted">${verifiedPercent}%</span></div><div class="big fpb-kpi-number">${locale.format(data.users.verified)}</div><div class="fpb-ticks" style="--fpb-progress:${verifiedPercent}%" aria-hidden="true"></div>`;
+  financeInside(goals, goalsContent);
+  flow.insertAdjacentHTML('afterbegin', financeGradient('pink'));
+  financeInside(flow, `<div class="row" style="justify-content:space-between"><div><div class="ttl">Novos cadastros</div><div class="muted" style="margin-top:4px">${locale.format(newUsers)} no período</div></div><div class="legend"><span><i style="background:#fff"></i>Contas</span></div></div><div class="fpb-flow-chart"></div>`);
+  flow.querySelector('.fpb-flow-chart').append(financeLineChart(data.users.months, 'fpb-flow-svg'));
+  const topStages = orderedStages.slice(0, 6).map(item => ({ name: stageNames[item.key] || item.key, count: item.count }));
+  crypto.insertAdjacentHTML('afterbegin', financeGradient('copper'));
+  financeInside(crypto, `<div class="row" style="justify-content:space-between"><div class="ttl">Etapas do CRM</div><span class="muted">${locale.format(leadsTotal)} leads</span></div><div class="fpb-stage-chart fpb-stage-chart--bottom">${topStages.length ? makeBarRows(topStages, leadsTotal) : '<p class="muted">Ainda não há leads nas etapas do CRM.</p>'}</div>`);
+  const notContacted = Math.max(0, leadsTotal - contacted);
+  const contactBars = [{ name: 'Contatados', count: contacted }, { name: 'Sem contato', count: notContacted }];
+  const contactSvg = svgElement('svg', { class: 'fpb-contact-svg', viewBox: '0 0 300 150', role: 'img', 'aria-label': `${locale.format(contacted)} leads contatados e ${locale.format(notContacted)} ainda sem contato` });
+  const maxContact = Math.max(1, contacted, notContacted);
+  contactBars.forEach((item, index) => {
+    const x = 58 + index * 112, height = item.count / maxContact * 92, y = 112 - height;
+    contactSvg.append(svgElement('rect', { x, y, width: 38, height: Math.max(height, 3), rx: 19, fill: index === 0 ? '#fff' : 'rgba(255,255,255,.36)' }));
+    const valueText = svgElement('text', { x: x + 19, y: y - 8, 'text-anchor': 'middle', fill: '#fff', 'font-size': 11, 'font-family': 'Geist Mono,monospace' }); valueText.textContent = locale.format(item.count); contactSvg.append(valueText);
+    const label = svgElement('text', { x: x + 19, y: 139, 'text-anchor': 'middle', fill: 'rgba(255,255,255,.6)', 'font-size': 11 }); label.textContent = index === 0 ? 'Contatados' : 'Sem contato'; contactSvg.append(label);
+  });
+  stocks.insertAdjacentHTML('afterbegin', financeGradient('green'));
+  financeInside(stocks, `<div class="ttl">Atividade do CRM</div><div class="big fpb-contact-value">${leadsTotal ? `${contactedPercent}%` : '—'}</div><div class="muted">dos leads já foram contatados</div><div class="fpb-contact-chart"></div><div class="muted fpb-workspaces">${locale.format(data.workspace.workspaces)} espaços de trabalho</div>`);
+  stocks.querySelector('.fpb-contact-chart').append(contactSvg);
+  updatePrimary();
+  const periods = $('[data-period]'), primaryControls = $('[data-primary]');
+  const addControls = (host, choices, selected, onSelect) => choices.forEach(choice => {
+    const button = el('button', '', choice.label); button.type = 'button'; button.setAttribute('aria-pressed', String(choice.value === selected));
+    button.disabled = primary === 'crm' && host === periods;
+    button.addEventListener('click', () => onSelect(choice.value)); host.append(button);
+  });
+  const refreshControls = () => {
+    periods.replaceChildren(); primaryControls.replaceChildren();
+    addControls(periods, [{ label: '1M', value: '1M' }, { label: '3M', value: '3M' }, { label: '1Y', value: '1Y' }, { label: 'All', value: 'All' }], period, value => { period = value; refreshControls(); updatePrimary(); });
+    addControls(primaryControls, [{ label: 'Contas', value: 'accounts' }, { label: 'CRM', value: 'crm' }], primary, value => { primary = value; refreshControls(); updatePrimary(); });
+  };
+  refreshControls();
+  const mark = $('.vb-mark');
+  const activeDots = new Set(['0,0', '4,0', '1,1', '3,1', '2,2']);
+  for (let index = 0; index < 15; index++) {
+    const x = index % 5, y = Math.floor(index / 5), dot = document.createElement('i');
+    if (activeDots.has(`${x},${y}`)) dot.className = 'on';
+    dot.style.setProperty('--x', x); mark.append(dot);
+  }
+  grid.querySelectorAll('.card').forEach((card, index) => { card.style.transitionDelay = `${index * 60}ms`; });
+  requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.add('in')));
+  content.append(base);
 }
 function table(headers, rows) { const wrap = el('div', 'table-wrap'), t = el('table'), head = el('thead'), tr = el('tr'), body = el('tbody'); headers.forEach(h => { const th = el('th', '', h); th.scope = 'col'; tr.append(th); }); head.append(tr); for (const cells of rows) { const r = el('tr'); for (const cell of cells) { const td = el('td'); if (cell instanceof Node) td.append(cell); else td.textContent = cell; r.append(td); } body.append(r); } t.append(head, body); wrap.append(t); return wrap; }
 function renderUsers(data) {
@@ -222,15 +239,14 @@ function showLoadingState() {
     const details = el('section', 'panel'); details.setAttribute('aria-hidden', 'true'); details.append(skeleton('skeleton--table'));
     content.replaceChildren(metrics, skeleton('skeleton--billing'), details);
   } else if (view === 'analytics') {
-    const bento = el('div', 'analytics-bento analytics-bento--loading'); bento.setAttribute('aria-hidden', 'true');
-    const registrations = el('section', 'analytics-card analytics-card--trend'); registrations.append(skeleton('skeleton--chart'));
-    const verification = el('section', 'analytics-card analytics-card--verification'); verification.append(skeleton('skeleton--metric'));
-    const stats = el('div', 'analytics-stats');
-    for (let index = 0; index < 3; index++) stats.append(skeleton('skeleton--metric'));
-    const pipeline = el('section', 'analytics-card analytics-card--pipeline'); pipeline.append(skeleton('skeleton--chart'));
-    const activity = el('section', 'analytics-card analytics-card--activity'); activity.append(skeleton('skeleton--metric'));
-    bento.append(registrations, verification, stats, pipeline, activity);
-    content.replaceChildren(bento);
+    const bento = el('div', 'fpb fpb-loading'); bento.setAttribute('aria-hidden', 'true');
+    const canvas = el('div', 'fpb-c canvas');
+    const head = el('div', 'top'); head.append(skeleton('fpb-skeleton fpb-skeleton--heading'), skeleton('fpb-skeleton fpb-skeleton--controls'));
+    const grid = el('div', 'grid');
+    for (const classes of ['h1', 'h1', 'h2 kpi', 'glass h2 kpi', 'glass h2 kpi', 'glass h2 kpi', 'h3', 'h3', 'h3']) {
+      const card = el('section', `card ${classes}`); card.append(skeleton('fpb-skeleton fpb-skeleton--card')); grid.append(card);
+    }
+    canvas.append(head, grid); bento.append(canvas); content.replaceChildren(bento);
   } else if (view === 'users') {
     content.replaceChildren(skeleton('skeleton--toolbar'), skeleton('skeleton--table'));
   } else {
@@ -291,4 +307,5 @@ window.addEventListener('pageshow', event => { if (event.persisted) loadView(); 
 document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else loadView(); });
 $('#gate-message').textContent = 'Verificando a sessão segura…';
 loadView();
+
 
