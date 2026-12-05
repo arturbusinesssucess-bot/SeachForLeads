@@ -16,7 +16,7 @@ O modelo padrão é `google/gemini-2.5-flash`; `OPENROUTER_MODEL` permite alter�
 
 ## Controles e limites
 
-Os tokens são verificados com as chaves públicas do Firebase para o projeto `seachforleads`. O acesso inicial usa uma lista explícita de contas verificadas. Essa verificação não consulta revogação de tokens; o token de login tem validade curta. Para abrir o recurso a todos os cadastros, adicione cotas distribuídas por usuário antes de remover a lista.
+Os tokens são JWTs EdDSA do Neon Auth e são verificados com o JWKS público do projeto, conferindo emissor e audiência. O acesso usa uma lista explícita de contas verificadas em `AI_ALLOWED_EMAILS`. Os JWTs duram 15 minutos; para abrir o recurso a todos os cadastros, adicione cotas por usuário antes de remover a lista.
 
 Cada requisição aceita no máximo 16 KiB, uma oferta de 2.000 caracteres e cinco leads. As respostas são validadas pelo servidor, têm limite de tamanho e timeout; erros não retornam chaves ou respostas internas do provedor. A chave nunca é enviada ao navegador.
 

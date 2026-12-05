@@ -147,7 +147,7 @@ async function connectPipeline(uid, localStages, revision) {
     window.dispatchEvent(new CustomEvent('sfl:pipeline-sync-error', { detail: { uid } }));
   };
   try {
-    const sync = await import('./workspace-sync.js?v=mobile-sync-20261126');
+    const sync = await import('./workspace-sync.js?v=neon-auth-20261205');
     if (revision !== syncRevision) return;
     const defaults = getDefaultPipeline();
     if (JSON.stringify(defaults) !== JSON.stringify(localStages)) {

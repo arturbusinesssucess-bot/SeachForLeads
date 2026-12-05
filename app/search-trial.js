@@ -551,7 +551,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         : "Não foi possível sincronizar o CRM. Recarregue a página para tentar novamente.";
     };
     try {
-      const sync = await import("./workspace-sync.js?v=mobile-sync-20261126");
+      const sync = await import("./workspace-sync.js?v=neon-auth-20261205");
       if (current !== revision) { finishLoading(); return; }
       const backup = legacyLeads;
       if (backup.length) {

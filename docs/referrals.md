@@ -17,7 +17,7 @@ A aba Indique e ganhe oferece um link para a landing com `?ref=`, que pode ser c
 
 ## Dependências pendentes
 
-- Backend de assinaturas, trial e permissões no Firebase/Vercel.
+- Backend de assinaturas, trial e permissões no Neon/Vercel.
 - Autenticação de servidor, segredo do webhook e credenciais Cakto próprias da aplicação.
 - Fonte de leads real e limites dos planos pagos.
 - Testes com replay, concorrência de resgate e falha de cancelamento antes de habilitar o programa.

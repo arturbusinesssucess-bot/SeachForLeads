@@ -4,20 +4,19 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
   }, { once: true });
 }
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { firebaseConfig, isFirebaseConfigured } from "../firebase-config.js";
+import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
+import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
-import { initializeSettings } from "./settings.js?v=usage-20261127";
+import { initializeSettings } from "./settings.js?v=neon-auth-20261205";
 import { initializeUsage } from "./usage.js?v=brand-cat";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 
-import { initializeAIWorkspace } from "./ai-workspace.js?v=usage-20261127";
+import { initializeAIWorkspace } from "./ai-workspace.js?v=neon-auth-20261205";
 
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
-import { initializeSearchTrial } from "./search-trial.js?v=restored-results";
+import { initializeSearchTrial } from "./search-trial.js?v=neon-auth-20261205";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
@@ -381,7 +380,7 @@ renderCRM();
 
 async function signOutAccount() {
   if (!auth) return;
-  await signOut(auth);
+  await auth.signOut();
   window.location.replace("/");
 }
 
@@ -395,55 +394,67 @@ document.querySelector("#sign-out").addEventListener("click", async () => {
 });
 
 let auth = null;
-if (isFirebaseConfigured) {
-  auth = getAuth(initializeApp(firebaseConfig));
-  onAuthStateChanged(auth, (user) => {
+let activeUser = null;
+let lastAuthUid = undefined;
+let authRefreshPending = false;
+const isAdminAccount = (user) => user?.email?.toLowerCase() === 'artur.business.sucess@gmail.com'
+  && user.emailVerified === true;
+async function connectAdminSession(user) {
+  const adminStatus = document.querySelector('#settings-admin-status');
+  const session = await auth.getSession();
+  const token = session?.data?.session?.token;
+  if (!token) throw new Error('AUTH_INVALID');
+  const response = await fetch('/api/admin-session', {
+    method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(15000),
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+  });
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({}));
+    const messages = {
+      NEON_AUTH_NOT_CONFIGURED: 'O Neon Auth ainda não está configurado no Vercel.',
+      NEON_DATABASE_NOT_CONFIGURED: 'A conexão do Neon ainda não está configurada no Vercel.',
+      ADMIN_UNAVAILABLE: 'O Neon não respondeu. Tente novamente em instantes.',
+      AUTH_INVALID: 'A sessão não foi validada. Saia e entre novamente.',
+      ACCESS_DENIED: 'Esta conta não tem acesso à administração.',
+    };
+    throw new Error(messages[failure.error] || `Falha ao ativar o acesso (HTTP ${response.status}).`);
+  }
+  if (adminStatus) adminStatus.textContent = 'Acesso admin ativado para esta conta.';
+  return true;
+}
+async function applyAuthUser(user) {
+    const nextUid = user?.uid || null;
+    if (nextUid === lastAuthUid) return;
+    lastAuthUid = nextUid;
+    activeUser = user || null;
     const adminAccess = document.querySelector('#settings-admin-access');
     const adminLink = document.querySelector('#settings-admin-link');
     const adminStatus = document.querySelector('#settings-admin-status');
-    const isAdminOwner = user?.uid === '6vObXtFcSkaQV0Qts5geKTqns3w1' && user.email === 'artur.business.sucess@gmail.com';
+    const isAdminOwner = isAdminAccount(user);
     if (adminAccess) adminAccess.hidden = !isAdminOwner;
+    if (isAdminOwner && adminStatus) {
+      adminStatus.textContent = 'Ativando o acesso exclusivo desta conta…';
+      connectAdminSession(user).catch((error) => {
+        adminStatus.textContent = error?.name === 'TimeoutError'
+          ? 'A ativação demorou. Tente abrir a área admin novamente.'
+          : error?.message || 'Não foi possível ativar o acesso admin.';
+      });
+    }
     if (adminLink && !adminLink.dataset.bound) {
       adminLink.dataset.bound = 'true';
       adminLink.addEventListener('click', async (event) => {
         event.preventDefault();
-        if (!auth.currentUser || !isAdminOwner) return;
+        const currentUser = activeUser;
+        if (!isAdminAccount(currentUser)) return;
         adminLink.setAttribute('aria-busy', 'true');
-        adminStatus.textContent = 'Confirmando acesso…';
+        adminStatus.textContent = 'Abrindo a área admin…';
         try {
-          let tokenTimeout;
-          const token = await Promise.race([
-            auth.currentUser.getIdToken(),
-            new Promise((_, reject) => {
-              tokenTimeout = window.setTimeout(() => reject(new Error('A sessão do Firebase não respondeu. Recarregue o app e tente novamente.')), 10000);
-            }),
-          ]).finally(() => window.clearTimeout(tokenTimeout));
-          const response = await fetch('/api/admin-session', {
-            method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(15000),
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
-          });
-          if (!response.ok) {
-            const failure = await response.json().catch(() => ({}));
-            const messages = {
-              ADMIN_NOT_CONFIGURED: 'A configuração segura do admin está incompleta no Vercel.',
-              ADMIN_UNAVAILABLE: 'O Firebase Admin não respondeu. Confira a chave e as permissões da conta de serviço.',
-              AUTH_INVALID: 'O Firebase não validou a sessão. Saia e entre novamente na conta proprietária.',
-              ACCESS_DENIED: 'A conta autenticada não corresponde à conta proprietária do admin.',
-              REAUTH_REQUIRED: 'Confirme novamente a conta Google e tente abrir o admin.',
-            };
-            throw new Error(messages[failure.error] || `Falha ao validar o acesso (HTTP ${response.status}).`);
-          }
+          await connectAdminSession(currentUser);
           window.location.assign('/admin/');
         } catch (error) {
-          const authMessages = {
-            'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.',
-            'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de confirmar a conta.',
-            'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication.',
-            'auth/cancelled-popup-request': 'Já existe uma janela do Google aberta. Termine essa confirmação e tente novamente.',
-          };
           adminStatus.textContent = error?.name === 'TimeoutError'
-            ? 'A validação do servidor demorou demais. Recarregue e tente novamente.'
-            : authMessages[error?.code] || error?.message || 'Não foi possível confirmar o acesso admin.';
+            ? 'A conexão demorou demais. Tente novamente.'
+            : error?.message || 'Não foi possível abrir o admin.';
           adminLink.removeAttribute('aria-busy');
         }
       });
@@ -473,14 +484,31 @@ if (isFirebaseConfigured) {
     document.querySelector("#account-avatar").textContent = Array.from(name)[0]?.toLocaleUpperCase("pt-BR") || "S";
     authView.dataset.auth = "ready";
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
+    // Copy old data before modules can seed Neon with their default values.
+    // A failed import leaves the Firebase workspace intact for recovery.
+    await migrateLegacyWorkspace(auth, user);
+    if (user.uid !== activeUser?.uid) return;
     setPipelineUser(user.uid);
     settingsWorkspace?.setUser(user);
     aiWorkspace?.setUser(user);
     const finishSearchLoading = appLoading.begin('search');
     searchTrial.setUser(user).finally(finishSearchLoading);
     appLoading.finishStartup();
-  }, () => appLoading.failStartup());
-} else {
-  window.location.replace("/auth?mode=login");
 }
 
+async function refreshAuthState() {
+  if (!auth || authRefreshPending) return;
+  authRefreshPending = true;
+  try { await applyAuthUser(await readNeonSession(auth)); }
+  catch { if (lastAuthUid === undefined) appLoading.failStartup(); }
+  finally { authRefreshPending = false; }
+}
+
+try {
+  auth = await getNeonAuth();
+  await refreshAuthState();
+  window.setInterval(refreshAuthState, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAuthState(); });
+} catch {
+  appLoading.failStartup();
+}

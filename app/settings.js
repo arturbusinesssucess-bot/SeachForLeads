@@ -1,4 +1,4 @@
-import { updateProfile, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getNeonAuth } from "../public/neon-auth-client.v1.js";
 import { createCustomStage, getPipeline, getDefaultPipeline, isCustomStage, isOpenStage, MAX_PIPELINE_STAGES, MAX_STAGE_NAME_LENGTH, savePipeline, STAGE_COLOR_OPTIONS, validatePipeline, validateStageName } from "./pipeline.js?v=mobile-sync-20261126";
 
 const SECTIONS = new Set(["general", "profile", "security", "account", "usage", "pipeline"]);
@@ -156,7 +156,8 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     profileStatus.textContent = "Salvando seu nome…";
     refreshProfileButtons();
     try {
-      await updateProfile(user, { displayName });
+      const auth = await getNeonAuth();
+      await auth.updateUser({ name: displayName });
       if (revision !== userRevision || user !== currentUser) return;
       savedName = displayName;
       nameInput.value = displayName;
@@ -171,13 +172,13 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   });
 
   function canResetPassword() {
-    return Boolean(currentUser?.email && currentUser.providerData?.some(({ providerId }) => providerId === "password"));
+    return Boolean(currentUser?.email);
   }
 
   function refreshSecurity() {
     const providers = currentUser?.providerData || [];
     const names = [...new Set(providers.map((provider) => provider.providerId === "google.com" ? "Google" : provider.providerId === "password" ? "E-mail e senha" : "Outro provedor"))];
-    signInMethod.textContent = currentUser ? names.join(", ") || "Sua conta" : "Entre na sua conta para continuar.";
+    signInMethod.textContent = currentUser ? names.join(", ") || "Neon Auth" : "Entre na sua conta para continuar.";
     const canReset = canResetPassword();
     const usesGoogle = providers.some(({ providerId }) => providerId === "google.com");
     resetButton.hidden = !canReset;
@@ -188,25 +189,25 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     if (label) label.textContent = passwordBusy ? "Enviando…" : resetSent ? "E-mail enviado" : "Enviar e-mail para redefinir senha";
     const instructions = [];
     if (canReset) instructions.push("Enviaremos um link para redefinir sua senha do SearchForLeads ao e-mail da conta.");
-    if (usesGoogle) instructions.push("Para mudar a senha do Google, abra as configurações da sua Conta Google.");
     const fallback = currentUser ? "A redefinição de senha está indisponível para o método de acesso da sua conta." : "Entre na sua conta para ver as opções de acesso.";
     passwordHelp.textContent = instructions.join(" ") || fallback;
   }
   resetButton.addEventListener("click", async () => {
     if (!canResetPassword() || passwordBusy || resetSent) return;
-    const auth = getAuthInstance();
-    if (!auth) { securityStatus.textContent = "Não foi possível confirmar sua sessão. Entre novamente."; return; }
+    let auth;
+    try { auth = await getNeonAuth(); }
+    catch { securityStatus.textContent = "Não foi possível confirmar sua sessão. Entre novamente."; return; }
     const user = currentUser, revision = userRevision;
     passwordBusy = true;
     securityStatus.textContent = "Enviando o e-mail de redefinição…";
     refreshSecurity();
     try {
-      await sendPasswordResetEmail(auth, user.email);
+      await auth.requestPasswordReset({ email: user.email, redirectTo: `${window.location.origin}/auth?mode=login` });
       if (revision !== userRevision || user !== currentUser) return;
       resetSent = true;
       securityStatus.textContent = "E-mail enviado. Confira sua caixa de entrada e a pasta de spam.";
     } catch (error) {
-      if (revision === userRevision) securityStatus.textContent = error?.code === "auth/too-many-requests" ? "Muitas tentativas em pouco tempo. Aguarde antes de solicitar outro e-mail." : "Não foi possível enviar o e-mail. Tente novamente.";
+      if (revision === userRevision) securityStatus.textContent = error?.code === "TOO_MANY_REQUESTS" ? "Muitas tentativas em pouco tempo. Aguarde antes de solicitar outro e-mail." : "Não foi possível enviar o e-mail. Tente novamente.";
     } finally {
       if (revision === userRevision) { passwordBusy = false; refreshSecurity(); }
     }

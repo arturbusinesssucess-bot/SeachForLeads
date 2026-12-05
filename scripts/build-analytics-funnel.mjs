@@ -11,6 +11,7 @@ await build({
     "app-referrals.v1": "app/referrals.js",
     "search-flux-loader.v1": "app/search-flux-loader.tsx",
     "landing-faq.v1": "app/landing-faq.tsx",
+    "neon-auth-client.v1": "app/neon-auth-client.js",
   },
   outdir: "public",
   format: "esm",

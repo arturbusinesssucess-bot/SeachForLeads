@@ -1,5 +1,5 @@
-import { authenticateAdmin, AdminError } from '../server/admin-auth.mjs';
-import { adminServices } from '../server/admin-firebase.mjs';
+import { AdminError, ADMIN_OWNER } from '../server/admin-auth.mjs';
+import { verifyNeonToken } from '../server/neon-auth.mjs';
 
 export async function POST(request) {
   const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' };
@@ -7,9 +7,8 @@ export async function POST(request) {
     if (request.headers.get('origin') !== new URL(request.url).origin) throw new AdminError(403, 'ACCESS_DENIED');
     const body = await request.json();
     if (typeof body.token !== 'string' || body.token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
-    const services = adminServices();
-    const authRequest = new Request(request.url, { headers: { authorization: `Bearer ${body.token}` } });
-    await authenticateAdmin(authRequest, services.auth, Date.now(), { requireRecent: false });
+    const claims = await verifyNeonToken(body.token);
+    if (claims.email?.toLowerCase() !== ADMIN_OWNER.email || claims.emailVerified !== true || claims.role !== 'authenticated') throw new AdminError(403, 'ACCESS_DENIED');
     const responseHeaders = new Headers(headers);
     responseHeaders.append('Set-Cookie', `sfl_admin_session=${body.token}; Max-Age=900; Path=/admin; HttpOnly; Secure; SameSite=Strict`);
     responseHeaders.append('Set-Cookie', `sfl_admin_api=${body.token}; Max-Age=900; Path=/api; HttpOnly; Secure; SameSite=Strict`);
@@ -30,4 +29,3 @@ export async function DELETE(request) {
   responseHeaders.append('Set-Cookie', 'sfl_admin_api=; Max-Age=0; Path=/api; HttpOnly; Secure; SameSite=Strict');
   return new Response(null, { status: 204, headers: responseHeaders });
 }
-
