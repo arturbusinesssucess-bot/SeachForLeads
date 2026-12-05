@@ -40,6 +40,11 @@ const tabBarHost = document.querySelector("#mobile-tab-bar");
 let activeView = viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
 let mobileNavigation;
 
+function rememberAppLocation() {
+  const returnPath = `${location.pathname}${location.search}${location.hash}`;
+  document.cookie = `sfl_return_to=${encodeURIComponent(returnPath)}; Max-Age=900; Path=/admin; Secure; SameSite=Strict`;
+}
+
 async function syncMobileNavigation() {
   if (!mobileViewport.matches) {
     mobileNavigation?.unmount();
@@ -115,6 +120,7 @@ function showView(name, updateUrl = true) {
   if (view === "plans") showPlansPricing();
   if (view === "referrals") showReferrals();
   if (updateUrl && location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
+  rememberAppLocation();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
