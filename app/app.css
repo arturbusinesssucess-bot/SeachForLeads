@@ -652,7 +652,7 @@
   gap: 11px;
   min-height: 44px;
   padding: 0 11px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 12px;
   color: var(--app-muted);
   font-size: 14px;
@@ -661,15 +661,21 @@
 }
 
 .sidebar-ui .app-nav a[aria-current="page"] {
-  background: #245eff;
-  box-shadow: 0 5px 18px rgba(36,94,255,.24);
-  color: #fff;
+  border-color: rgba(94, 151, 255, .48);
+  background: rgba(67, 136, 255, .12);
+  box-shadow: inset 0 0 0 1px rgba(67, 136, 255, .05), 0 0 16px rgba(36, 94, 255, .09);
+  color: #a8c9ff;
   font-weight: 650;
 }
-.sidebar-ui .app-nav a[aria-current="page"] svg { color: #fff; }
+.sidebar-ui .app-nav a[aria-current="page"] svg { color: var(--app-blue-light); }
 @media (hover: hover) {
   .sidebar-ui .app-nav a:hover { background: #2356df; color: #fff; border-radius: 12px; }
-  .sidebar-ui .app-nav a[aria-current="page"]:hover { background: #3972ff; }
+  .sidebar-ui .app-nav a[aria-current="page"]:hover {
+    border-color: rgba(130, 176, 255, .65);
+    background: rgba(67, 136, 255, .2);
+    box-shadow: inset 0 0 0 1px rgba(67, 136, 255, .08), 0 0 20px rgba(36, 94, 255, .14);
+    color: #c1d8ff;
+  }
 }
 .sidebar-ui .app-nav a:active { transform: scale(.98); }
 .sidebar-ui .app-nav a:focus-visible { outline: 2px solid #93b1ff; outline-offset: 2px; }
