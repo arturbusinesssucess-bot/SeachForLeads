@@ -5,7 +5,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
 }
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, reauthenticateWithPopup } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { firebaseConfig, isFirebaseConfigured } from "../firebase-config.js";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
@@ -398,6 +398,32 @@ let auth = null;
 if (isFirebaseConfigured) {
   auth = getAuth(initializeApp(firebaseConfig));
   onAuthStateChanged(auth, (user) => {
+    const adminAccess = document.querySelector('#settings-admin-access');
+    const adminLink = document.querySelector('#settings-admin-link');
+    const adminStatus = document.querySelector('#settings-admin-status');
+    const isAdminOwner = user?.uid === '6vObXtFcSkaQV0Qts5geKTqns3w1' && user.email === 'artur.business.sucess@gmail.com';
+    if (adminAccess) adminAccess.hidden = !isAdminOwner;
+    if (adminLink && !adminLink.dataset.bound) {
+      adminLink.dataset.bound = 'true';
+      adminLink.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (!auth.currentUser || !isAdminOwner) return;
+        adminLink.setAttribute('aria-busy', 'true');
+        adminStatus.textContent = 'Confirmando acesso…';
+        try {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await reauthenticateWithPopup(auth.currentUser, provider);
+          const token = await auth.currentUser.getIdToken(true);
+          const response = await fetch('/api/admin-session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+          if (!response.ok) throw new Error();
+          window.location.assign('/admin/');
+        } catch {
+          adminStatus.textContent = 'Não foi possível confirmar o acesso admin. Tente novamente.';
+          adminLink.removeAttribute('aria-busy');
+        }
+      });
+    }
     referralUser = user;
     if (!user) {
       appLoading.restartStartup();

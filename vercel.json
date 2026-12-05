@@ -8,6 +8,11 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/api/admin-page?asset=index.html" },
+    { "source": "/admin/", "destination": "/api/admin-page?asset=index.html" },
+    { "source": "/admin/:asset", "destination": "/api/admin-page?asset=:asset" }
+  ],
   "cleanUrls": true,
   "headers": [
     {
@@ -25,6 +30,8 @@
   ],
   "functions": {
     "api/admin.mjs": { "maxDuration": 60 },
+    "api/admin-page.mjs": { "maxDuration": 15 },
+    "api/admin-session.mjs": { "maxDuration": 15 },
     "api/ai.mjs": {
       "maxDuration": 30
     },
