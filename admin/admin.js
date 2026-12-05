@@ -1,7 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
 const labels = { overview: ['Dashboard', 'Uma visão do produto, com dados reais e status das integrações.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Acompanhe pagamentos confirmados quando a integração estiver conectada.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] };
-let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '';
+let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '', userStatusFilter = 'all', logsSearch = '', logsOutcomeFilter = 'all', logsAreaFilter = 'all';
 const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
 function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; }
@@ -72,24 +72,69 @@ function financeLineChart(months, className, stroke = '#fff') {
 function renderDashboard(data) {
   const metrics = el('div', 'metrics');
   metrics.append(
-    metric('Contas cadastradas', fmt(data.users.total), data.users.partial ? 'Amostra de até 5.000 contas' : 'Total de usuários no Neon Auth'),
-    metric('Atividade nos últimos 30 dias', fmt(data.users.active30), 'Contas com sessão recente registrada'),
-    metric('Leads salvos no CRM', fmt(data.workspace.leads), data.workspace.partial ? `Amostra dos últimos ${fmt(data.workspace.sampled)} espaços` : `Em ${fmt(data.workspace.sampled)} espaços consultados`),
+    metric('Contas cadastradas', fmt(data.users.total), data.users.partial ? 'Amostra de até 5.000 contas' : 'Na base do Neon Auth'),
+    metric('Ativos · 30 dias', fmt(data.users.active30), 'Com sessão recente registrada'),
+    metric('Leads no CRM', fmt(data.workspace.leads), data.workspace.partial ? `Amostra de ${fmt(data.workspace.sampled)} espaços` : `Em ${fmt(data.workspace.sampled)} espaços`),
   );
-  content.append(metrics);
+  const overview = el('div', 'admin-overview');
+  const grid = el('div', 'admin-overview-grid');
+  const accounts = panel('Base de usuários', data.users.partial ? 'Indicadores calculados sobre uma amostra de até 5.000 contas.' : 'Distribuição das contas cadastradas.');
+  accounts.classList.add('admin-overview-card');
+  const accountSummary = el('div', 'admin-summary-line');
+  accountSummary.append(el('strong', '', `${fmt(data.users.total)} contas`), el('span', 'admin-status admin-status--neutral', data.users.partial ? 'Amostra' : 'Base completa'));
+  accounts.append(accountSummary);
+  const verifiedPercent = data.users.total ? Math.round(data.users.verified / data.users.total * 100) : 0;
+  const verification = el('div', 'admin-progress-row');
+  const verificationLabel = el('div', 'admin-progress-label');
+  verificationLabel.append(el('span', '', 'E-mails verificados'), el('strong', '', `${fmt(data.users.verified)} · ${verifiedPercent}%`));
+  const verificationTrack = el('div', 'admin-progress-track');
+  verificationTrack.setAttribute('role', 'progressbar'); verificationTrack.setAttribute('aria-label', 'E-mails verificados');
+  verificationTrack.setAttribute('aria-valuemin', '0'); verificationTrack.setAttribute('aria-valuemax', '100'); verificationTrack.setAttribute('aria-valuenow', String(verifiedPercent));
+  const verificationFill = el('span', 'admin-progress-fill'); verificationFill.style.width = `${verifiedPercent}%`; verificationTrack.append(verificationFill);
+  verification.append(verificationLabel, verificationTrack);
+  accounts.append(verification);
+  const accountFacts = el('div', 'admin-fact-grid');
+  accountFacts.append(
+    fact('Ativos nos últimos 30 dias', fmt(data.users.active30)),
+    fact('Contas desativadas', fmt(data.users.disabled)),
+  );
+  accounts.append(accountFacts);
 
-  const billing = el('section', 'billing-status');
-  const billingCopy = el('div', 'billing-status-copy');
-  billingCopy.append(el('h2', '', 'Pagamentos'), el('p', '', data.billing.reason));
-  billing.append(billingCopy, el('span', 'billing-status-badge', 'Ainda não sincronizados'));
-  content.append(billing);
+  const crm = panel('Espaços de trabalho', data.workspace.partial ? `Leads calculados nos ${fmt(data.workspace.sampled)} espaços mais recentes.` : 'Atividade e volume da base do CRM.');
+  crm.classList.add('admin-overview-card');
+  const crmFacts = el('div', 'admin-fact-grid admin-fact-grid--crm');
+  crmFacts.append(
+    fact('Espaços', fmt(data.workspace.workspaces)),
+    fact('Leads', fmt(data.workspace.leads)),
+    fact('Contatados', fmt(data.workspace.contacted)),
+  );
+  crm.append(crmFacts);
+  const contactPercent = data.workspace.leads ? Math.round(data.workspace.contacted / data.workspace.leads * 100) : 0;
+  const contact = el('div', 'admin-progress-row');
+  const contactLabel = el('div', 'admin-progress-label');
+  contactLabel.append(el('span', '', 'Leads contatados'), el('strong', '', `${contactPercent}%`));
+  const contactTrack = el('div', 'admin-progress-track');
+  contactTrack.setAttribute('role', 'progressbar'); contactTrack.setAttribute('aria-label', 'Leads contatados');
+  contactTrack.setAttribute('aria-valuemin', '0'); contactTrack.setAttribute('aria-valuemax', '100'); contactTrack.setAttribute('aria-valuenow', String(contactPercent));
+  const contactFill = el('span', 'admin-progress-fill admin-progress-fill--violet'); contactFill.style.width = `${contactPercent}%`; contactTrack.append(contactFill);
+  contact.append(contactLabel, contactTrack); crm.append(contact);
 
-  const health = panel('Estado da base', `Contas e espaços de trabalho disponíveis no Neon${data.users.partial ? ' · valores de usuários calculados sobre uma amostra de até 5.000 contas' : ''}.`);
-  row(health, 'E-mails verificados', fmt(data.users.verified));
-  row(health, 'Contas desativadas', fmt(data.users.disabled));
-  row(health, 'Espaços de trabalho', `${fmt(data.workspace.workspaces)}${data.workspace.partial ? ` · ${fmt(data.workspace.sampled)} consultados` : ''}`);
-  row(health, 'Leads marcados como contatados', fmt(data.workspace.contacted));
-  content.append(health);
+  const integrations = panel('Integrações', 'Estado das conexões usadas pelo painel.');
+  integrations.classList.add('admin-overview-card', 'admin-integrations');
+  const neonStatus = el('div', 'admin-integration-row');
+  neonStatus.append(el('span', 'admin-status-dot admin-status-dot--ready'), el('span', '', 'Neon'), el('strong', 'admin-status admin-status--ready', 'Conectado'));
+  const caktoStatus = el('div', 'admin-integration-row');
+  caktoStatus.append(el('span', 'admin-status-dot admin-status-dot--pending'), el('span', '', 'Cakto'), el('strong', 'admin-status admin-status--pending', 'Pendente'));
+  integrations.append(neonStatus, caktoStatus, el('p', 'admin-integration-note', data.billing.reason));
+
+  grid.append(accounts, crm, integrations);
+  overview.append(metrics, grid);
+  content.append(overview);
+}
+function fact(label, value) {
+  const node = el('div', 'admin-fact');
+  node.append(el('span', '', label), el('strong', '', value));
+  return node;
 }
 function renderAnalytics(data) {
   const stages = data.workspace.stages;
@@ -202,15 +247,69 @@ function renderAnalytics(data) {
   requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.add('in')));
   content.append(base);
 }
-function table(headers, rows) { const wrap = el('div', 'table-wrap'), t = el('table'), head = el('thead'), tr = el('tr'), body = el('tbody'); headers.forEach(h => { const th = el('th', '', h); th.scope = 'col'; tr.append(th); }); head.append(tr); for (const cells of rows) { const r = el('tr'); for (const cell of cells) { const td = el('td'); if (cell instanceof Node) td.append(cell); else td.textContent = cell; r.append(td); } body.append(r); } t.append(head, body); wrap.append(t); return wrap; }
+function sortableTable(headers, rows, initialColumn = 0, initialDirection = -1) {
+  const wrap = el('div', 'table-wrap admin-table-wrap'), t = el('table', 'admin-table'), head = el('thead'), tr = el('tr'), body = el('tbody');
+  let sortColumn = initialColumn, direction = initialDirection;
+  const sortButtons = [];
+  headers.forEach((label, index) => {
+    const th = el('th'); th.scope = 'col';
+    const button = el('button', 'admin-sort', label); button.type = 'button'; button.setAttribute('aria-label', `Ordenar por ${label}`);
+    const icon = el('span', 'admin-sort-icon', '↕'); icon.setAttribute('aria-hidden', 'true'); button.append(icon);
+    button.onclick = () => {
+      if (sortColumn === index) direction *= -1;
+      else { sortColumn = index; direction = -1; }
+      renderRows();
+    };
+    sortButtons.push({ th, button, icon }); th.append(button); tr.append(th);
+  });
+  head.append(tr); t.append(head, body); wrap.append(t);
+  function renderRows() {
+    sortButtons.forEach(({ th, icon }, index) => {
+      th.setAttribute('aria-sort', index === sortColumn ? (direction === 1 ? 'ascending' : 'descending') : 'none');
+      icon.textContent = index === sortColumn ? (direction === 1 ? '↑' : '↓') : '↕';
+    });
+    const sorted = [...rows].sort((left, right) => {
+      const a = left.values[sortColumn] ?? '', b = right.values[sortColumn] ?? '';
+      const compared = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
+      return compared * direction;
+    });
+    body.replaceChildren(...sorted.map(item => {
+      const rowNode = el('tr');
+      item.cells.forEach(cell => { const td = el('td'); if (cell instanceof Node) td.append(cell); else td.textContent = cell; rowNode.append(td); });
+      return rowNode;
+    }));
+  }
+  renderRows();
+  return wrap;
+}
 function renderUsers(data) {
-  const form = el('form', 'toolbar'), input = el('input'); input.type = 'email'; input.placeholder = 'Buscar pelo e-mail completo'; input.setAttribute('aria-label', 'E-mail completo do usuário'); input.autocomplete = 'email'; input.value = search; input.maxLength = 254;
-  const button = el('button', 'secondary', 'Buscar'); button.type = 'submit'; const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { search = ''; currentCursor = ''; previousCursors = []; loadView(); };
+  const form = el('form', 'toolbar admin-toolbar'), input = el('input'); input.type = 'email'; input.placeholder = 'E-mail exato do usuário'; input.setAttribute('aria-label', 'Buscar pelo e-mail exato do usuário'); input.autocomplete = 'email'; input.value = search; input.maxLength = 254;
+  const statusFilter = el('select', 'admin-select'); statusFilter.setAttribute('aria-label', 'Filtrar situação nesta página');
+  [['all', 'Todas as situações'], ['verified', 'Verificado'], ['pending', 'E-mail pendente'], ['disabled', 'Desativado']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; statusFilter.append(option); });
+  statusFilter.value = userStatusFilter;
+  const button = el('button', 'secondary', 'Buscar'); button.type = 'submit'; const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { search = ''; userStatusFilter = 'all'; statusFilter.value = 'all'; currentCursor = ''; previousCursors = []; loadView(); };
   form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Buscar usuários');
-  form.append(input, button, reset); form.onsubmit = event => { event.preventDefault(); search = input.value.trim(); currentCursor = ''; previousCursors = []; loadView(); }; content.append(form);
-  content.append(el('p', 'table-context', 'Busca pelo e-mail completo · cadastros mais recentes primeiro · 50 por página.'));
-  if (!data.items.length) content.append(empty('Nenhum usuário encontrado', 'Confira o endereço completo ou limpe a busca.'));
-  else content.append(table(['Usuário', 'Situação', 'Cadastro', 'Último login'], data.items.map(user => { const name = el('span', '', user.name || 'Sem nome'); name.append(el('small', '', user.email)); const status = el('span', `badge${user.disabled ? ' muted' : ''}`, user.disabled ? 'Desativado' : user.verified ? 'Verificado' : 'E-mail pendente'); return [name, status, date(user.createdAt), date(user.lastSignInAt)]; })));
+  form.append(input, statusFilter, button, reset); form.onsubmit = event => { event.preventDefault(); search = input.value.trim(); currentCursor = ''; previousCursors = []; loadView(); };
+  const results = el('section', 'admin-results');
+  const updateRows = () => {
+    const filtered = data.items.filter(user => userStatusFilter === 'all' || (userStatusFilter === 'disabled' ? user.disabled : userStatusFilter === 'verified' ? !user.disabled && user.verified : !user.disabled && !user.verified));
+    results.replaceChildren();
+    const count = el('p', 'table-context admin-result-count'); count.setAttribute('aria-live', 'polite');
+    count.textContent = `${fmt(filtered.length)} de ${fmt(data.items.length)} nesta página${search ? ' · busca por e-mail exato' : ''}`;
+    results.append(count);
+    if (!filtered.length) results.append(empty(data.items.length ? 'Nenhum usuário nesta situação' : 'Nenhum usuário encontrado', data.items.length ? 'Troque o filtro de situação ou selecione todas.' : 'Confira o e-mail exato ou limpe a busca.'));
+    else {
+      const rows = filtered.map(user => {
+        const name = el('span', 'admin-user-name', user.name || 'Sem nome'); name.append(el('small', '', user.email));
+        const state = user.disabled ? 'disabled' : user.verified ? 'verified' : 'pending';
+        const status = el('span', `badge ${state === 'verified' ? 'admin-badge--verified' : state === 'pending' ? 'admin-badge--pending' : 'muted'}`, user.disabled ? 'Desativado' : user.verified ? 'Verificado' : 'E-mail pendente');
+        return { cells: [name, status, date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0] };
+      });
+      results.append(sortableTable(['Usuário', 'Situação', 'Cadastro', 'Último acesso'], rows, 2, -1));
+    }
+  };
+  statusFilter.onchange = () => { userStatusFilter = statusFilter.value; updateRows(); };
+  content.append(form, results); updateRows();
   nextCursor = data.nextCursor;
   const pages = el('nav', 'pagination'); pages.setAttribute('aria-label', 'Paginação de usuários');
   const indicator = el('span', 'page-indicator', `Página ${previousCursors.length + 1}`); indicator.tabIndex = -1; pages.append(indicator);
@@ -227,9 +326,44 @@ function renderUsers(data) {
   content.append(pages);
 }
 function renderLogs(data) {
-  content.append(el('div', 'notice', 'Últimas 100 consultas autorizadas. Tentativas negadas e falhas são registradas nos logs de execução da Vercel.'));
-  if (!data.items.length) return content.append(empty('Nenhum registro ainda', 'As consultas ao painel passarão a aparecer aqui.'));
-  content.append(table(['Data e hora', 'Consulta', 'Resultado'], data.items.map(item => [date(item.createdAt), labels[item.action?.split('.')[1]]?.[0] || 'Consulta administrativa', item.outcome === 'success' ? 'Autorizada' : 'Falha'])));
+  const form = el('form', 'toolbar admin-toolbar admin-logs-toolbar');
+  const input = el('input'); input.type = 'search'; input.placeholder = 'Buscar área ou identificador'; input.setAttribute('aria-label', 'Buscar área ou identificador do operador'); input.value = logsSearch;
+  const outcome = el('select', 'admin-select'); outcome.setAttribute('aria-label', 'Filtrar resultado');
+  [['all', 'Todos os resultados'], ['success', 'Autorizados'], ['failure', 'Falhas']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; outcome.append(option); }); outcome.value = logsOutcomeFilter;
+  const area = el('select', 'admin-select'); area.setAttribute('aria-label', 'Filtrar área');
+  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
+  const submit = el('button', 'secondary', 'Buscar'); submit.type = 'submit';
+  const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; input.value = ''; outcome.value = 'all'; area.value = 'all'; updateRows(); };
+  form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Filtrar logs de acesso'); form.append(input, outcome, area, submit, reset);
+  const results = el('section', 'admin-results');
+  const updateRows = () => {
+    const matching = data.items.filter(item => {
+      const areaKey = item.action?.split('.')[1] || '';
+      const matchesText = !logsSearch || `${item.action || ''} ${item.actor || ''} ${item.outcome || ''}`.toLocaleLowerCase('pt-BR').includes(logsSearch.toLocaleLowerCase('pt-BR'));
+      return matchesText && (logsOutcomeFilter === 'all' || item.outcome === logsOutcomeFilter) && (logsAreaFilter === 'all' || areaKey === logsAreaFilter);
+    });
+    results.replaceChildren();
+    const count = el('p', 'table-context admin-result-count'); count.setAttribute('aria-live', 'polite');
+    count.textContent = `${fmt(matching.length)} de ${fmt(data.items.length)} eventos · últimos ${fmt(data.limit || 100)} registros`;
+    results.append(count);
+    if (!matching.length) results.append(empty(data.items.length ? 'Nenhum evento corresponde aos filtros' : 'Nenhum registro ainda', data.items.length ? 'Altere os filtros para ver outros eventos.' : 'As consultas ao painel aparecerão aqui.'));
+    else {
+      const rows = matching.map(item => {
+        const areaKey = item.action?.split('.')[1] || '';
+        const action = labels[areaKey]?.[0] || 'Consulta administrativa';
+        const outcomeLabel = item.outcome === 'success' ? 'Autorizado' : 'Falha';
+        const outcomeBadge = el('span', `badge ${item.outcome === 'success' ? 'admin-badge--verified' : 'admin-badge--pending'}`, outcomeLabel);
+        const actor = el('code', 'admin-actor', item.actor || '—');
+        return { cells: [date(item.createdAt), action, actor, outcomeBadge], values: [item.createdAt ? Date.parse(item.createdAt) : 0, action, item.actor || '', item.outcome || ''] };
+      });
+      results.append(sortableTable(['Data e hora', 'Área', 'Identificador', 'Resultado'], rows, 0, -1));
+    }
+  };
+  form.onsubmit = event => { event.preventDefault(); logsSearch = input.value.trim(); updateRows(); };
+  outcome.onchange = () => { logsOutcomeFilter = outcome.value; updateRows(); };
+  area.onchange = () => { logsAreaFilter = area.value; updateRows(); };
+  content.append(form, results, el('p', 'admin-log-footnote', 'O painel registra leituras autorizadas. Tentativas negadas e falhas de execução ficam nos logs da Vercel.'));
+  updateRows();
 }
 function skeleton(className = '') { const node = el('div', `skeleton ${className}`.trim()); node.setAttribute('aria-hidden', 'true'); return node; }
 function showLoadingState() {
@@ -301,7 +435,7 @@ async function exit() {
   window.location.replace('/app/#settings');
 }
 $('#sign-out').onclick = exit; $('#gate-sign-out').onclick = exit; $('#refresh').onclick = () => loadView();
-document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => { view = button.dataset.view; search = ''; currentCursor = ''; previousCursors = []; loadView({ focusHeading: true }); });
+document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => { view = button.dataset.view; search = ''; userStatusFilter = 'all'; logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; currentCursor = ''; previousCursors = []; loadView({ focusHeading: true }); });
 window.addEventListener('pagehide', clear);
 window.addEventListener('pageshow', event => { if (event.persisted) loadView(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else loadView(); });
