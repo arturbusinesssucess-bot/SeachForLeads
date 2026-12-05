@@ -416,10 +416,26 @@ if (isFirebaseConfigured) {
           await reauthenticateWithPopup(auth.currentUser, provider);
           const token = await auth.currentUser.getIdToken(true);
           const response = await fetch('/api/admin-session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
-          if (!response.ok) throw new Error();
+          if (!response.ok) {
+            const failure = await response.json().catch(() => ({}));
+            const messages = {
+              ADMIN_NOT_CONFIGURED: 'A configuração segura do admin está incompleta no Vercel.',
+              ADMIN_UNAVAILABLE: 'O Firebase Admin não respondeu. Confira a chave e as permissões da conta de serviço.',
+              AUTH_INVALID: 'O Firebase não validou a sessão. Saia e entre novamente na conta proprietária.',
+              ACCESS_DENIED: 'A conta autenticada não corresponde à conta proprietária do admin.',
+              REAUTH_REQUIRED: 'Confirme novamente a conta Google e tente abrir o admin.',
+            };
+            throw new Error(messages[failure.error] || `Falha ao validar o acesso (HTTP ${response.status}).`);
+          }
           window.location.assign('/admin/');
-        } catch {
-          adminStatus.textContent = 'Não foi possível confirmar o acesso admin. Tente novamente.';
+        } catch (error) {
+          const authMessages = {
+            'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.',
+            'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de confirmar a conta.',
+            'auth/unauthorized-domain': 'Este domínio ainda não está autorizado no Firebase Authentication.',
+            'auth/cancelled-popup-request': 'Já existe uma janela do Google aberta. Termine essa confirmação e tente novamente.',
+          };
+          adminStatus.textContent = authMessages[error?.code] || error?.message || 'Não foi possível confirmar o acesso admin.';
           adminLink.removeAttribute('aria-busy');
         }
       });
@@ -459,3 +475,4 @@ if (isFirebaseConfigured) {
 } else {
   window.location.replace("/auth?mode=login");
 }
+
