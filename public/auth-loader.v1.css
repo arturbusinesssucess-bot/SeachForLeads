@@ -1,0 +1,28 @@
+/* Full-screen login progress using the supplied Loader 15 SVG. */
+.auth-page .auth-progress:not([hidden]) {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; min-height: 100dvh; padding: 24px;
+  background: #06080d; color: rgba(255,255,255,.78);
+  font-size: 14px; letter-spacing: .01em;
+}
+.auth-progress[hidden] { display: none; }
+.auth-page #auth-loader-root { display: block; width: 200px; height: 200px; }
+.auth-orbit-loader { position: relative; display: inline-grid; width: 200px; height: 200px; place-items: center; }
+.auth-orbit-loader-filter { position: absolute; width: 0; height: 0; }
+.auth-orbit-loader-main, .auth-orbit-loader-shadow { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.auth-orbit-loader-main { filter: url(#auth-loader-gegga); }
+.auth-orbit-loader-shadow { transform: translate(5px,5px); filter: blur(7px); opacity: .32; }
+.auth-loader-stop-start { stop-color: #389fff; }
+.auth-loader-stop-end { stop-color: #8147ff; }
+.auth-orbit-loader-long, .auth-orbit-loader-short { fill: none; stroke: url(#auth-loader-gradient); stroke-width: 23; stroke-linecap: round; }
+.auth-orbit-loader-long { stroke-dasharray: 180 800; animation: auth-orbit 10s linear infinite; }
+.auth-orbit-loader-short { stroke-dasharray: 26 54; animation: auth-orbit 3s linear infinite; }
+@keyframes auth-orbit { to { stroke-dashoffset: -403px; } }
+@media (max-width: 480px) {
+  .auth-page #auth-loader-root, .auth-page .auth-orbit-loader { width: 168px; height: 168px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbit-loader-long, .auth-orbit-loader-short { animation: none; }
+}
+

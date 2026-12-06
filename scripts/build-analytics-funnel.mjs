@@ -12,6 +12,7 @@ await build({
     "search-flux-loader.v1": "app/search-flux-loader.tsx",
     "landing-faq.v1": "app/landing-faq.tsx",
     "neon-auth-client.v1": "app/neon-auth-client.js",
+    "auth-loader.v1": "app/auth-loader.tsx",
   },
   outdir: "public",
   format: "esm",
@@ -20,3 +21,4 @@ await build({
   jsx: "automatic",
   target: "es2020",
 });
+
