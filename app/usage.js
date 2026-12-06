@@ -8,8 +8,8 @@ function element(tag, className, text) {
   return node;
 }
 
-const cardScopes = { crm: 'Total da conta', search: 'Por busca', pipeline: 'Total do funil', ai: 'Por análise' };
-const cardViews = { crm: 'crm', search: 'search', pipeline: 'analytics', ai: 'search' };
+const cardScopes = { crm: 'Total da conta', search: 'Por busca', pipeline: 'Total do funil' };
+const cardViews = { crm: 'crm', search: 'search', pipeline: 'analytics' };
 
 function usageIcon(key) {
   const source = document.querySelector(`[data-view-link="${cardViews[key]}"] svg`);
@@ -47,7 +47,7 @@ export function initializeUsage() {
     const list = element('ul');
     for (const [label, description] of [
       ['Leads no CRM', 'Todos os leads salvos contam, em qualquer etapa do funil.'],
-      ['Buscas e análises', 'O limite vale a cada busca ou análise com IA, sem cota mensal.'],
+      ['Buscas', 'O limite vale para cada busca.'],
       ['Etapas do funil', 'Fechado e Perdido também fazem parte do total de etapas.'],
     ]) {
       const item = element('li');
@@ -152,11 +152,6 @@ export function initializeUsage() {
     setSearch(search) {
       if (!uid) return;
       state.search = search ? { count: search.count } : null;
-      render();
-    },
-    setAI(ai) {
-      if (!uid) return;
-      state.ai = ai;
       render();
     },
   };

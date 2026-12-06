@@ -1,4 +1,4 @@
-export const USAGE_LIMITS = Object.freeze({ crm: 10, search: 10, pipeline: 15, ai: 5 });
+export const USAGE_LIMITS = Object.freeze({ crm: 10, search: 10, pipeline: 15 });
 
 export function remainingCapacity(used, limit) {
   if (!Number.isInteger(used) || used < 0 || !Number.isInteger(limit) || limit < 0) return null;
@@ -19,7 +19,7 @@ function capacityCard(key, label, used, limit, unit, confirmed = true) {
   };
 }
 
-export function buildUsageCards({ signedIn = false, access = null, crmCount = null, crmConfirmed = false, search = null, pipelineCount = null, ai = null } = {}) {
+export function buildUsageCards({ signedIn = false, access = null, crmCount = null, crmConfirmed = false, search = null, pipelineCount = null } = {}) {
   const plan = !signedIn ? 'Entre na sua conta' : access === null ? 'Verificando acesso'
     : !access.available ? 'Acesso indisponível' : access.mode === 'live' ? 'Acesso antecipado' : 'Acesso de teste';
   const lastSearch = Number.isInteger(search?.count) && search.count >= 0 ? search.count : null;
@@ -30,8 +30,5 @@ export function buildUsageCards({ signedIn = false, access = null, crmCount = nu
       detail: !signedIn || lastSearch === null ? 'Nenhuma busca recente neste aparelho.' : `Última busca neste aparelho: ${lastSearch} ${lastSearch === 1 ? 'lead encontrado' : 'leads encontrados'}.`,
       note: 'O limite vale para cada busca.', state: 'ready' },
     capacityCard('pipeline', 'Etapas do funil', signedIn ? pipelineCount : null, USAGE_LIMITS.pipeline, 'etapas'),
-    { key: 'ai', label: 'Análise com IA', value: String(USAGE_LIMITS.ai), suffix: 'leads por análise',
-      detail: !signedIn ? 'Entre para conferir a disponibilidade.' : ai === null ? 'Verificando disponibilidade.' : ai.available ? 'Disponível para sua conta.' : 'Indisponível para sua conta no momento.',
-      note: 'O limite vale para cada análise.', state: 'ready' },
   ];
 }

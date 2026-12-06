@@ -108,3 +108,14 @@
   .product-app:not(.sidebar-ui) .chart,
   .product-app:not(.sidebar-ui) .table-wrap { scroll-behavior: auto; }
 }
+
+@media (max-width: 767px) {
+  .typeset-app {
+    --typeset-size: 1rem;
+    --typeset-detail: .9375rem;
+    --typeset-flow: .875rem;
+  }
+  .typeset-app .app-view :is(.search-field label, .search-field-help, .crm-empty p, .analytics-card header > p) {
+    line-height: 1.55;
+  }
+}

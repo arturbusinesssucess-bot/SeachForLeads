@@ -12,9 +12,6 @@ import { initializeSettings } from "./settings.js?v=neon-auth-20261205";
 import { initializeUsage } from "./usage.js?v=brand-cat";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
-
-import { initializeAIWorkspace } from "./ai-workspace.js?v=neon-auth-20261205";
-
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
 import { initializeSearchTrial } from "./search-trial.js?v=neon-auth-20261205";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
@@ -286,10 +283,7 @@ const crmFilter = document.querySelector("#crm-filter");
 const crmStage = document.querySelector("#crm-search-stage");
 const crmRows = document.querySelector("#crm-rows");
 let crmReady = false;
-const leadDetails = initializeLeadDetails({
-  analyze: (...args) => aiWorkspace.analyzeLead(...args),
-  getOffer: () => document.querySelector("#ai-crm-offer").value,
-});
+const leadDetails = initializeLeadDetails();
 const searchTrial = initializeSearchTrial({
   form: searchForm,
   criteria: searchCriteria,
@@ -306,7 +300,6 @@ const searchTrial = initializeSearchTrial({
     renderCRM();
   },
 });
-const aiWorkspace = initializeAIWorkspace({ crmRows, onAvailability: usageWorkspace.setAI });
 const settingsWorkspace = initializeSettings({
   getAuthInstance: () => auth,
   isStageInUse: (key) => [...crmRows.rows].some((row) => resolveRowStage(row) === key),
@@ -477,7 +470,6 @@ async function applyAuthUser(user) {
     if (!user) {
       setPipelineUser(null);
       settingsWorkspace?.setUser(null);
-      aiWorkspace?.setUser(null);
       searchTrial.setUser(null);
       window.location.replace("/auth?mode=login");
       return;
@@ -496,7 +488,6 @@ async function applyAuthUser(user) {
     if (user.uid !== activeUser?.uid) return;
     setPipelineUser(user.uid);
     settingsWorkspace?.setUser(user);
-    aiWorkspace?.setUser(user);
     const finishSearchLoading = appLoading.begin('search');
     searchTrial.setUser(user).finally(finishSearchLoading);
     appLoading.finishStartup();

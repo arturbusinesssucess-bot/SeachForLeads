@@ -31,11 +31,7 @@
   "functions": {
     "api/admin.mjs": { "maxDuration": 60 },
     "api/admin-page.mjs": { "maxDuration": 15, "includeFiles": "admin/**" },
-    "api/admin-session.mjs": { "maxDuration": 15 },
-    "api/ai.mjs": {
-      "maxDuration": 30
-    },
-    "api/search-trial.mjs": {
+    "api/admin-session.mjs": { "maxDuration": 15 },    "api/search-trial.mjs": {
       "maxDuration": 60
     }
   }

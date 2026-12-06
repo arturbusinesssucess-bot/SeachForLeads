@@ -278,3 +278,14 @@
 @media(max-width:760px){.admin-overview .metrics{grid-template-columns:1fr;gap:10px}.admin-overview .metric{padding:16px 18px}.admin-overview .metric-label{margin-bottom:7px}.admin-overview .metric-note{margin-top:5px}.admin-overview-grid{grid-template-columns:1fr;gap:10px}.admin-integrations{grid-column:auto}.admin-overview-card{padding:18px}.admin-overview-card>p{min-height:0;margin-bottom:14px}.admin-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.admin-toolbar input{grid-column:1/-1;min-width:0;width:100%;flex:auto}.admin-select{min-width:0;width:100%;max-width:none}.admin-toolbar .secondary{width:100%;padding-inline:10px}.admin-table-wrap{max-height:62vh}.admin-table{min-width:640px}.admin-table td{padding:11px 12px}.admin-sort{min-height:42px;padding-inline:12px}.admin-log-footnote{font-size:10px}}
 @media(max-width:420px){.admin-fact-grid--crm{gap:6px}.admin-fact-grid--crm .admin-fact{padding:9px 7px}.admin-fact-grid--crm .admin-fact span{font-size:9px}.admin-fact-grid--crm .admin-fact strong{font-size:15px}.admin-logs-toolbar{grid-template-columns:1fr}.admin-logs-toolbar input{grid-column:auto}}
 
+
+/* Responsive reading refinements for the existing admin screens. */
+@media (min-width: 421px) and (max-width: 760px) {
+  .admin-overview .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .admin-overview .metric-label { font-size: 13px; line-height: 1.4; }
+  .admin-overview .metric-note { font-size: 12px; line-height: 1.5; }
+  .admin-fact-grid--crm .admin-fact span { font-size: 11px; line-height: 1.35; }
+  .admin-log-footnote { font-size: 11px; line-height: 1.5; }
+}

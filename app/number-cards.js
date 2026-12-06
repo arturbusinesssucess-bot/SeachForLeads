@@ -4,7 +4,6 @@ const numberSelector = [
   '.account-usage-amount > .account-usage-value',
   '.referral-balance-value > strong',
   '.referral-summary article > strong',
-  '.ai-result-score > strong',
   '#analytics-contact-rate',
 ].join(', ');
 

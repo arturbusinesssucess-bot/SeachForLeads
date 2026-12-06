@@ -22,13 +22,13 @@
 }
 
 .typeset-app {
-  --typeset-size: .9375rem;
+  --typeset-size: 1rem;
   --typeset-leading: 1.6;
   --typeset-flow: .75rem;
   --typeset-page: clamp(1.75rem, 1.45rem + .75vw, 2.375rem);
   --typeset-section: clamp(1.375rem, 1.2rem + .6vw, 1.75rem);
   --typeset-subheading: 1.0625rem;
-  --typeset-detail: .875rem;
+  --typeset-detail: .9375rem;
 }
 
 .typeset-landing .hero #hero-title {
@@ -136,7 +136,6 @@
   .panel-heading h2,
   .analytics-card h2,
   .settings-card h3,
-  .ai-result-heading,
   .referral-invite h2
 ) {
   font-size: var(--typeset-subheading);
@@ -184,17 +183,6 @@
 ) {
   font-size: var(--typeset-detail);
   line-height: var(--typeset-leading);
-}
-
-/* Text content inside analysis results keeps the surrounding controls' sizing. */
-.typeset-app :is(.ai-result-summary, .ai-result-card > p, .ai-result-list) {
-  font-size: var(--typeset-size);
-  line-height: var(--typeset-leading);
-}
-
-.typeset-app .ai-result-card > h5 {
-  margin-block: var(--typeset-flow) calc(var(--typeset-flow) / 3);
-  font-size: var(--typeset-detail);
 }
 
 :is(.typeset-landing, .typeset-app) .plans-pricing-heading p {

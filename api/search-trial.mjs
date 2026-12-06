@@ -1,5 +1,5 @@
 import { readLeadContact } from '../shared/lead-contact.mjs';
-import { verifyAIUser } from '../server/ai-auth.mjs';
+import { verifySearchUser } from '../server/user-auth.mjs';
 
 const limit = 10;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
@@ -64,7 +64,7 @@ async function fetchVPSResults(criteria, env, fetchSearch) {
   return [...results.values()];
 }
 
-export function createSearchTrialHandler({ authenticate = verifyAIUser, env = process.env, fetchSearch = fetch } = {}) {
+export function createSearchTrialHandler({ authenticate = verifySearchUser, env = process.env, fetchSearch = fetch } = {}) {
   return async function searchTrial(request) {
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
     try {
