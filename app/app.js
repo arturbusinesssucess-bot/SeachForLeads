@@ -109,6 +109,7 @@ function showView(name, updateUrl = true) {
     showSearchScreen("results", false);
   }
   views.forEach((panel) => { panel.hidden = panel.dataset.view !== view; });
+  if (view === "search") ensureDimensionalField();
   viewLinks.forEach((link) => {
     if (link.dataset.viewLink === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -131,6 +132,7 @@ document.querySelectorAll("[data-open-view]").forEach((button) => {
 window.addEventListener("hashchange", () => showView(location.hash.slice(1), false));
 const searchIntro = document.querySelector("#search-intro");
 const searchEditor = document.querySelector("#search-editor");
+const searchView = document.querySelector('.search-view[data-view="search"]');
 const openSearchForm = document.querySelector("#open-search-form");
 const closeSearchForm = document.querySelector("#close-search-form");
 const searchScreens = {
@@ -150,10 +152,10 @@ let searchScreen = "restoring";
 let searchFormReturn = "intro";
 let dimensionalFieldLoad = null;
 function ensureDimensionalField() {
-  if (dimensionalFieldLoad || !searchEditor.querySelector(".search-dimensional-canvas")) return;
+  if (dimensionalFieldLoad || !searchView.querySelector(".search-dimensional-canvas")) return;
   dimensionalFieldLoad = import("../public/dimensional-field.v1.js")
-    .then(({ mountDimensionalField }) => mountDimensionalField(searchEditor))
-    .catch(() => { searchEditor.dataset.fieldState = "fallback"; });
+    .then(({ mountDimensionalField }) => mountDimensionalField(searchView))
+    .catch(() => { searchView.dataset.fieldState = "fallback"; });
 }
 
 
