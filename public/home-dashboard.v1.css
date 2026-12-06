@@ -138,7 +138,7 @@
   border-radius: 14px;
   background: #101722;
 }
-.product-app [data-view="home"] .pwa-install-mark img { width: 72%; height: 72%; object-fit: contain; }
+.product-app [data-view="home"] .pwa-install-mark img { width: 92%; height: 92%; object-fit: contain; }
 .product-app [data-view="home"] .pwa-install-copy h2 { padding: 0; font-size: clamp(18px, 1.7vw, 22px); font-weight: 650; }
 .product-app [data-view="home"] .pwa-install-copy > p:not(.panel-overline) { margin: 6px 0 0; color: #dce5f8; font-size: 13px; line-height: 1.55; }
 .product-app [data-view="home"] .pwa-install-copy .pwa-install-help:not([hidden]) { margin-top: 10px; color: #dce5f8; }
