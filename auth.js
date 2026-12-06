@@ -11,27 +11,11 @@ const passwordToggle = document.querySelector('#auth-password-toggle');
 const googleButton = document.querySelector('#auth-google');
 const modeToggle = document.querySelector('#auth-mode-toggle');
 const modeCaption = document.querySelector('#auth-mode-caption');
-const progress = document.querySelector('#auth-progress');
-const progressLabel = document.querySelector('#auth-progress-label');
 const tabs = [...document.querySelectorAll('.auth-tab[data-auth-mode]')];
 const signupFields = [...document.querySelectorAll('[data-signup-only]')];
 const loginFields = [...document.querySelectorAll('[data-login-only]')];
 let mode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login';
 let auth = null;
-let progressTimer = 0;
-
-function showProgress(text) {
-  window.clearTimeout(progressTimer);
-  progressTimer = window.setTimeout(() => {
-    progressLabel.textContent = text;
-    progress.hidden = false;
-  }, 220);
-}
-function hideProgress() {
-  window.clearTimeout(progressTimer);
-  progress.hidden = true;
-  progressLabel.textContent = '';
-}
 
 function setMessage(text = '', type = '') {
   message.textContent = text;
@@ -81,13 +65,10 @@ modeToggle.addEventListener('click', () => setMode(mode === 'login' ? 'signup' :
 setMode(mode);
 
 try {
-  showProgress('Verificando sua sessão…');
   auth = await getNeonAuth();
   const current = await auth.getSession();
-  hideProgress();
   if (current?.data?.session && current?.data?.user) window.location.replace('/app/');
 } catch (error) {
-  hideProgress();
   setMessage(authErrorMessage(error), 'error');
 }
 
@@ -101,12 +82,10 @@ passwordToggle.addEventListener('click', () => {
 googleButton.addEventListener('click', async () => {
   if (!auth) { setMessage('O Neon Auth não está conectado. Tente novamente mais tarde.', 'error'); return; }
   googleButton.disabled = true;
-  showProgress('Conectando com o Google…');
   setMessage('Conectando com o Google…');
   try {
     await auth.signIn.social({ provider: 'google', callbackURL: `${window.location.origin}/app/` });
   } catch (error) {
-    hideProgress();
     setMessage(authErrorMessage(error), 'error');
     googleButton.disabled = false;
   }
@@ -121,21 +100,15 @@ form.addEventListener('submit', async (event) => {
   const confirmation = document.querySelector('#auth-confirm').value;
   if (mode === 'signup' && password !== confirmation) { setMessage('As senhas não conferem.', 'error'); return; }
   submit.disabled = true;
-  showProgress('Verificando seu acesso…');
   setMessage('Verificando seu acesso…');
   try {
     if (mode === 'signup') await auth.signUp.email({ email, password, name: name || email.split('@')[0] });
     else await auth.signIn.email({ email, password, rememberMe: true });
     setMessage('Acesso liberado. Abrindo seu radar…', 'success');
-    window.clearTimeout(progressTimer);
-    progressLabel.textContent = 'Acesso liberado. Abrindo seu radar…';
-    progress.hidden = false;
     window.setTimeout(() => { window.location.href = '/app/'; }, 350);
   } catch (error) {
-    hideProgress();
     setMessage(authErrorMessage(error), 'error');
   } finally {
     submit.disabled = false;
   }
 });
-
