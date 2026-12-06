@@ -527,7 +527,7 @@
 .search-beacon { display: grid; width: 88px; height: 88px; place-items: center; margin-bottom: 30px; }
 .search-beacon-logo { display: block; width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(104,112,255,.22)); }
 .search-intro > #open-search-form { margin-top: 28px; }
-.search-view .search-intro h2 { max-width: 640px; margin: 0; font-size: clamp(23px,2.5vw,27px); font-weight: 650; line-height: 1.2; letter-spacing: -.04em; color: var(--app-text); }
+.search-view .search-intro h2 { max-width: 720px; margin: 0; font-size: clamp(32px,3.4vw,40px); font-weight: 650; line-height: 1.12; letter-spacing: -.045em; color: var(--app-text); }
 .search-intro-accent { background: linear-gradient(110deg, #63c4ff 0%, #7b8cff 35%, #a16eff 58%, #4d9cff 80%, #63c4ff 100%); background-size: 240% 100%; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: app-brand-gradient 4s linear infinite; }
 .search-intro > p { max-width: 420px; margin: 12px 0 24px; color: var(--app-muted); font-size: 14px; line-height: 1.65; }
 .search-primary { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 44px; padding: 0 20px; border: 1px solid #5798fa; border-radius: 10px; background: #347bed; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 160ms ease, transform 160ms ease; }

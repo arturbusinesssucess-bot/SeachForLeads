@@ -67,7 +67,7 @@
   .product-app .recent-lead-stage { font-size: 12px; }
   .product-app .search-page-header { margin-bottom: 20px; }
   .product-app .search-intro { min-height: min(440px, calc(100svh - var(--app-mobile-header) - 100px)); padding: 32px 16px; }
-  .product-app .search-intro > h2 { font-size: 26px; }
+  .product-app .search-intro > h2 { font-size: 32px; line-height: 1.12; letter-spacing: -.045em; }
   .product-app .search-view .search-editor-dimensional { min-height: 0; padding: 16px 8px; }
   .product-app .search-glass-card { padding: 20px 16px 24px; }
   .product-app .search-glass-card .search-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; font-size: 14px; }
