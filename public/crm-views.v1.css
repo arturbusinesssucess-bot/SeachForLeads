@@ -233,7 +233,7 @@
 .crm-lead-board:not([hidden]) {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: clamp(224px, 30vw, 278px);
+  grid-auto-columns: minmax(176px, 1fr);
   align-items: stretch;
   gap: 12px;
   padding: 2px 2px 12px;
