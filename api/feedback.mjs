@@ -1,6 +1,7 @@
 import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema } from '../server/neon-db.mjs';
+import { readJsonLimited } from '../server/request-body.mjs';
 
 const headers = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -16,17 +17,14 @@ export async function POST(request) {
       throw new AdminError(403, 'ACCESS_DENIED');
     }
 
-    const token = request.headers.get('authorization')?.match(/^Bearer ([^\\s]+)$/)?.[1];
+    const authorization = request.headers.get('authorization') || '';
+    const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
     if (!token || token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
     const claims = await verifyNeonToken(token);
     if (claims.role !== 'authenticated') throw new AdminError(403, 'ACCESS_DENIED');
 
-    const length = Number(request.headers.get('content-length') || 0);
-    if (length > 12_000) throw new AdminError(413, 'PAYLOAD_TOO_LARGE');
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, 'utf8') > 12_000) throw new AdminError(413, 'PAYLOAD_TOO_LARGE');
-    let body;
-    try { body = JSON.parse(raw); } catch { throw new AdminError(400, 'INVALID_JSON'); }
+    if (!token || token.length > 8192 || token.trim() !== token || token.includes(' ')) throw new AdminError(401, 'AUTH_REQUIRED');
+    const body = await readJsonLimited(request, 12_000);
     const kind = body?.kind;
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
     if (!['like', 'suggestion', 'bug'].includes(kind) || message.length > 2000

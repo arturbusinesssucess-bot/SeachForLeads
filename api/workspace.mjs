@@ -1,6 +1,7 @@
 import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
+import { readJsonLimited } from '../server/request-body.mjs';
 
 const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
 const emptyWorkspace = { leads: [], pipeline: undefined };
@@ -37,7 +38,7 @@ export async function PATCH(request) {
   try {
     const claims = await authenticate(request);
     const sql = await ensureNeonSchema();
-    const body = await request.json();
+    const body = await readJsonLimited(request, 400_000);
     const patch = body?.patch;
     const version = body?.version;
     if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Number.isSafeInteger(version) || version < 0

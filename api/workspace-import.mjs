@@ -1,6 +1,7 @@
 import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema } from '../server/neon-db.mjs';
+import { readJsonLimited } from '../server/request-body.mjs';
 
 export async function POST(request) {
   const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' };
@@ -10,8 +11,8 @@ export async function POST(request) {
     if (!token || token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
     const claims = await verifyNeonToken(token);
     if (claims.role !== 'authenticated') throw new AdminError(403, 'ACCESS_DENIED');
-    const body = await request.json();
-    if (typeof body.email !== 'string' || body.email.trim().toLowerCase() !== claims.email.toLowerCase()) throw new AdminError(403, 'ACCESS_DENIED');
+    const body = await readJsonLimited(request, 400_000);
+    if (typeof body?.email !== 'string' || body.email.trim().toLowerCase() !== claims.email.toLowerCase()) throw new AdminError(403, 'ACCESS_DENIED');
     const source = body.workspace;
     if (!source || typeof source !== 'object' || Array.isArray(source)) throw new AdminError(400, 'INVALID_WORKSPACE');
     const workspace = {};

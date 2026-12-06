@@ -1,5 +1,7 @@
 import { readLeadContact } from '../shared/lead-contact.mjs';
 import { verifySearchUser } from '../server/user-auth.mjs';
+import { AdminError } from '../server/admin-auth.mjs';
+import { readJsonLimited } from '../server/request-body.mjs';
 
 const limit = 10;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
@@ -71,7 +73,7 @@ export function createSearchTrialHandler({ authenticate = verifySearchUser, env 
       await authenticate(request, { allowedEmails: env.SEARCH_TRIAL_ALLOWED_EMAILS });
       const mode = env.LEAD_SEARCH_URL ? 'live' : 'trial';
       if (request.method === 'GET') return Response.json({ available: true, mode }, { headers });
-      const criteria = readCriteria(await request.json().catch(() => null));
+      const criteria = readCriteria(await readJsonLimited(request, 4_000));
       if (!criteria) return Response.json({ error: 'invalid-search' }, { status: 400, headers });
       if (mode === 'trial') return Response.json({ mode, leads: makeResults(criteria) }, { headers });
       try {
@@ -80,8 +82,8 @@ export function createSearchTrialHandler({ authenticate = verifySearchUser, env 
         return Response.json({ error: 'search-unavailable' }, { status: 502, headers });
       }
     } catch (error) {
-      const status = [401, 403, 503].includes(error?.status) ? error.status : 500;
-      return Response.json({ available: false }, { status, headers });
+      const status = error instanceof AdminError ? error.status : [401, 403, 503].includes(error?.status) ? error.status : 500;
+      return Response.json({ error: error instanceof AdminError ? error.code : 'REQUEST_FAILED' }, { status, headers });
     }
   };
 }
