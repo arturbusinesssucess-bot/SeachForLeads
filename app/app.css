@@ -903,3 +903,15 @@
 .search-city-retry:focus-visible { outline: 2px solid #8b9fff; outline-offset: 4px; }
 .search-clean-submit:disabled { opacity: .55; cursor: wait; transform: none; }
 @media (max-width: 600px) { .search-location-fields { grid-template-columns: minmax(0,1fr); gap: 22px; } .search-glass-card .search-field select { font-size: 16px; } }
+
+/* Search intro copy and action spacing. */
+.product-app .search-view .search-intro > .search-intro-copy {
+  max-width: 460px;
+  margin: 14px 0 0;
+  color: var(--app-muted, #a6a8b2);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.product-app .search-view .search-intro > #open-search-form {
+  margin-top: 20px;
+}
