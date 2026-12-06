@@ -63,3 +63,82 @@
 @media(max-width:1100px){.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-integrations{grid-column:span 2}}
 @media(max-width:760px){.admin-overview .metrics{grid-template-columns:1fr;gap:10px}.admin-overview .metric{padding:16px 18px}.admin-overview .metric-label{margin-bottom:7px}.admin-overview .metric-note{margin-top:5px}.admin-overview-grid{grid-template-columns:1fr;gap:10px}.admin-integrations{grid-column:auto}.admin-overview-card{padding:18px}.admin-overview-card>p{min-height:0;margin-bottom:14px}.admin-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.admin-toolbar input{grid-column:1/-1;min-width:0;width:100%;flex:auto}.admin-select{min-width:0;width:100%;max-width:none}.admin-toolbar .secondary{width:100%;padding-inline:10px}.admin-table-wrap{max-height:62vh}.admin-table{min-width:640px}.admin-table td{padding:11px 12px}.admin-sort{min-height:42px;padding-inline:12px}.admin-log-footnote{font-size:10px}}
 @media(max-width:420px){.admin-fact-grid--crm{gap:6px}.admin-fact-grid--crm .admin-fact{padding:9px 7px}.admin-fact-grid--crm .admin-fact span{font-size:9px}.admin-fact-grid--crm .admin-fact strong{font-size:15px}.admin-logs-toolbar{grid-template-columns:1fr}.admin-logs-toolbar input{grid-column:auto}}
+
+/* Web3 Bento admin overview, adapted to real SearchForLeads data. */
+.admin-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:8px}
+.admin-bento-tile{min-width:0;min-height:190px;overflow:hidden;padding:22px;border:1px solid #272c37;border-radius:24px;background:linear-gradient(145deg,#15171d,#101116 76%);box-shadow:inset 0 1px 0 #ffffff08;opacity:0;transform:translateY(10px);transition:opacity .48s ease,transform .58s cubic-bezier(.22,1,.36,1)}
+.admin-bento-tile.is-visible{opacity:1;transform:translateY(0)}
+.admin-bento-heading{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:5px 14px;margin-bottom:18px}
+.admin-bento-heading h2{margin:0;color:#e9edf5;font-size:13px;font-weight:550;letter-spacing:-.01em}
+.admin-bento-heading p{flex-basis:100%;margin:0;color:#7f899e;font-size:11px;line-height:1.5}
+.admin-bento-hero{grid-column:span 8;min-height:320px;background:radial-gradient(ellipse at 14% 0%,#2942762b,transparent 58%),linear-gradient(145deg,#161a22,#101116 74%)}
+.admin-bento-sales{grid-column:span 4;min-height:320px;display:flex;flex-direction:column}
+.admin-bento-crm{grid-column:span 5;min-height:230px}
+.admin-bento-verified{grid-column:span 3;min-height:230px}
+.admin-bento-integrations{grid-column:span 4;min-height:230px}
+.admin-bento-hero-value{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.admin-bento-hero-copy,.admin-bento-stat{display:grid;gap:7px;min-width:0}
+.admin-bento-hero-copy>span{color:#92a2bd;font-size:10px;font-weight:600;letter-spacing:.11em}
+.admin-bento-hero-copy>strong{color:#f3f5fa;font-size:clamp(42px,5vw,60px);font-weight:600;line-height:.98;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.admin-bento-hero-copy>small,.admin-bento-stat>small{color:#8490a4;font-size:11px;line-height:1.45}
+.admin-bento-live{display:flex;align-items:center;gap:8px;padding-bottom:5px;color:#aeb8ca;font-size:11px;white-space:nowrap}
+.admin-bento-live i,.admin-bento-connection-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#86a8ff;box-shadow:0 0 12px #789cff65}
+.admin-bento-chart-caption{display:flex;justify-content:space-between;gap:12px;margin-top:28px;color:#8e9ab0;font-size:10px}
+.admin-bento-user-chart{height:155px;margin:0 -6px -6px}
+.admin-bento-user-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.admin-bento-stat{padding:0 0 15px}
+.admin-bento-stat>span{color:#97a2b6;font-size:11px}
+.admin-bento-stat>strong{color:#f0f2f7;font-size:clamp(22px,2.5vw,31px);font-weight:600;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin-bento-stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin-top:auto;padding-top:18px;border-top:1px solid #ffffff12}
+.admin-bento-stat-row .admin-bento-stat{padding:10px 0 0}
+.admin-bento-stat-row .admin-bento-stat>strong{font-size:20px}
+.admin-bento-progress{display:grid;gap:8px;margin:15px 0 0}
+.admin-bento-progress-label{display:flex;justify-content:space-between;gap:10px;color:#96a1b4;font-size:10px}
+.admin-bento-progress-label strong{color:#e9edf5;font-variant-numeric:tabular-nums}
+.admin-bento-progress .admin-progress-track{height:6px;background:#252b37}
+.admin-bento-progress .admin-progress-fill{background:linear-gradient(90deg,#568eff,#8d68ff)}
+.admin-bento-footnote{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin-top:16px;color:#8a95a8;font-size:10px;line-height:1.55}
+.admin-bento-footnote strong{color:#e9edf5;font-size:12px;font-variant-numeric:tabular-nums}
+.admin-bento-connection{display:flex;align-items:center;gap:10px;min-height:42px;border-top:1px solid #ffffff12;color:#b9c2d2;font-size:12px}
+.admin-bento-connection strong{margin-left:auto;color:#8f9bb0;font-size:10px;font-weight:500;text-align:right}
+.admin-bento-connection-dot.is-ready{background:#79c49c;box-shadow:0 0 10px #79c49c55}
+.admin-bento-connection-dot.is-pending{background:#d1a360;box-shadow:0 0 10px #d1a36045}
+@media(max-width:1000px){.admin-bento-hero{grid-column:span 7}.admin-bento-sales{grid-column:span 5}.admin-bento-crm{grid-column:span 6}.admin-bento-verified{grid-column:span 6}.admin-bento-integrations{grid-column:span 12;min-height:auto}}
+@media(max-width:700px){.admin-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-bento-tile{grid-column:span 1!important;min-height:200px;padding:17px;border-radius:19px}.admin-bento-hero,.admin-bento-sales,.admin-bento-integrations{grid-column:1/-1!important}.admin-bento-hero{min-height:285px}.admin-bento-sales{min-height:250px}.admin-bento-integrations{min-height:175px}.admin-bento-user-chart{height:130px}.admin-bento-hero-copy>strong{font-size:48px}.admin-bento-live{white-space:normal;text-align:right}.admin-bento-stat>strong{font-size:23px}}
+@media(max-width:420px){.admin-bento{grid-template-columns:1fr}.admin-bento-tile{grid-column:1!important;min-height:0}.admin-bento-hero{min-height:280px}.admin-bento-sales{min-height:230px}.admin-bento-hero-value{align-items:flex-start;flex-direction:column;gap:13px}.admin-bento-live{padding:0;text-align:left}.admin-bento-user-chart{height:120px}.admin-bento-stat-row .admin-bento-stat>strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.admin-bento-tile,.admin-bento-tile.is-visible{opacity:1;transform:none;transition:none}}
+.admin-fact-grid--crm .admin-fact{padding:11px 9px}
+.admin-fact-grid--crm .admin-fact strong{font-size:16px}
+.admin-integrations{display:flex;flex-direction:column}
+.admin-integrations>p{min-height:0;margin:14px 0 0;padding-top:13px;border-top:1px solid #252c39}
+.admin-integration-row{display:flex;align-items:center;gap:9px;min-height:42px;border-bottom:1px solid #252c39;color:#dce3ef;font-size:12px}
+.admin-integration-row>strong{margin-left:auto}
+.admin-status-dot{width:7px;height:7px;flex:0 0 auto;border-radius:50%}
+.admin-status-dot--ready{background:#78c29b;box-shadow:0 0 10px #78c29b55}
+.admin-status-dot--pending{background:#d4a95e;box-shadow:0 0 10px #d4a95e44}
+.admin-toolbar{align-items:center;padding:12px;border:1px solid #242a35;border-radius:14px;background:#10141b;margin-bottom:12px}
+.admin-toolbar input{flex:1 1 250px;background:#0b0e13;border-color:#2a3342}
+.admin-toolbar .secondary{min-width:84px}
+.admin-select{min-height:44px;min-width:150px;max-width:220px;padding:9px 34px 9px 12px;border:1px solid #30394b;border-radius:10px;background-color:#11151d;color:#d7e1f2;font-size:12px}
+.admin-select:focus-visible{outline:2px solid #a6c8ff;outline-offset:3px}
+.admin-result-count{margin:0 0 10px;color:#8794a9;font-size:11px}
+.admin-table-wrap{max-height:min(68vh,720px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#44516a #10141b}
+.admin-table{min-width:700px}
+.admin-table thead{position:sticky;top:0;z-index:1}
+.admin-table th{padding:0;background:#151b25}
+.admin-table td{padding:12px 16px}
+.admin-table tbody tr:hover{background:#151a23}
+.admin-sort{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:42px;padding:9px 16px;border:0;background:transparent;color:#aab7cc;text-align:left;font-size:10px;font-weight:650;letter-spacing:.04em;white-space:nowrap}
+.admin-sort:hover{color:#f4f6fb;background:#1a2230}
+.admin-sort-icon{color:#75839a;font-size:12px}
+.admin-sort[aria-pressed="true"] .admin-sort-icon{color:#aabaff}
+.admin-user-name{display:block;color:#e5eaf3;font-weight:550}
+.admin-user-name small{overflow-wrap:anywhere;white-space:normal}
+.admin-badge--verified{background:#173025;color:#a9d8bd}
+.admin-badge--pending{background:#352d20;color:#ebc994}
+.admin-actor{display:inline-block;max-width:250px;overflow-wrap:anywhere;white-space:normal;color:#aebbd1;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.admin-log-footnote{margin:12px 2px;color:#75839a;font-size:11px;line-height:1.6}
+.admin-results .empty{border:1px solid #242a35;border-radius:14px;background:#10141b}
+@media(max-width:1100px){.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-integrations{grid-column:span 2}}
+@media(max-width:760px){.admin-overview .metrics{grid-template-columns:1fr;gap:10px}.admin-overview .metric{padding:16px 18px}.admin-overview .metric-label{margin-bottom:7px}.admin-overview .metric-note{margin-top:5px}.admin-overview-grid{grid-template-columns:1fr;gap:10px}.admin-integrations{grid-column:auto}.admin-overview-card{padding:18px}.admin-overview-card>p{min-height:0;margin-bottom:14px}.admin-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}.admin-toolbar input{grid-column:1/-1;min-width:0;width:100%;flex:auto}.admin-select{min-width:0;width:100%;max-width:none}.admin-toolbar .secondary{width:100%;padding-inline:10px}.admin-table-wrap{max-height:62vh}.admin-table{min-width:640px}.admin-table td{padding:11px 12px}.admin-sort{min-height:42px;padding-inline:12px}.admin-log-footnote{font-size:10px}}
+@media(max-width:420px){.admin-fact-grid--crm{gap:6px}.admin-fact-grid--crm .admin-fact{padding:9px 7px}.admin-fact-grid--crm .admin-fact span{font-size:9px}.admin-fact-grid--crm .admin-fact strong{font-size:15px}.admin-logs-toolbar{grid-template-columns:1fr}.admin-logs-toolbar input{grid-column:auto}}
