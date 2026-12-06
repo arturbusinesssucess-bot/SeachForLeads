@@ -134,9 +134,9 @@
   height: auto;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid #28384d;
-  border-radius: 14px;
-  background: #101722;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .product-app [data-view="home"] .pwa-install-mark img { width: 92%; height: 92%; object-fit: contain; }
 .product-app [data-view="home"] .pwa-install-copy h2 { padding: 0; font-size: clamp(18px, 1.7vw, 22px); font-weight: 650; }
