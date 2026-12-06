@@ -147,6 +147,15 @@ export async function loadAdminView(view, params, { sql }) {
     const rows = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" ORDER BY "createdAt" DESC LIMIT 50 OFFSET ${offset}`;
     return { items: rows.map(publicUser), nextCursor: rows.length === 50 ? String(offset + rows.length) : null };
   }
+  if (view === 'feedback') {
+    const rows = await sql`SELECT f.id, f.kind, f.message, f.created_at, u.name AS user_name
+      FROM sfl_user_feedback f
+      LEFT JOIN neon_auth."user" u ON u.id = f.user_id
+      ORDER BY f.created_at DESC
+      LIMIT 200`;
+    return { items: rows.map(row => ({ id: String(row.id), kind: row.kind, message: row.message,
+      userName: row.user_name || 'Usuário do app', createdAt: asIso(row.created_at) })), limit: 200 };
+  }
   if (view === 'sales') return salesView(sql);
   if (view === 'logs') {
     const rows = await sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 100`;

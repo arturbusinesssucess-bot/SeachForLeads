@@ -1,7 +1,7 @@
 import { getNeonAuth } from "../public/neon-auth-client.v1.js";
 import { createCustomStage, getPipeline, getDefaultPipeline, isCustomStage, isOpenStage, MAX_PIPELINE_STAGES, MAX_STAGE_NAME_LENGTH, savePipeline, STAGE_COLOR_OPTIONS, validatePipeline, validateStageName } from "./pipeline.js?v=mobile-sync-20261126";
 
-const SECTIONS = new Set(["general", "profile", "security", "account", "usage", "pipeline"]);
+const SECTIONS = new Set(["general", "profile", "security", "account", "usage", "pipeline", "feedback"]);
 const RIGHT_ARROW = "M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z";
 const copyStages = (stages) => stages.map(({ key, label, color }) => ({ key, label, color }));
 const equalStages = (left, right) => JSON.stringify(left) === JSON.stringify(right);
@@ -50,7 +50,12 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   const pipelineCancel = root.querySelector("#settings-pipeline-cancel");
   const pipelineDefault = root.querySelector("#settings-pipeline-default");
   const pipelineStatus = root.querySelector("#settings-pipeline-status");
-  if (!tablist || !profileForm || !nameInput || !emailInput || !profileSave || !profileCancel || !profileStatus || !signInMethod || !passwordHelp || !resetButton || !googlePasswordLink || !securityStatus || !pipelineList || !pipelineAdd || !pipelineCount || !pipelineSave || !pipelineCancel || !pipelineDefault || !pipelineStatus || tabs.length !== SECTIONS.size || panels.length !== SECTIONS.size) return null;
+  const feedbackForm = root.querySelector("#settings-feedback-form");
+  const feedbackKind = root.querySelector("#settings-feedback-kind");
+  const feedbackMessage = root.querySelector("#settings-feedback-message");
+  const feedbackSubmit = root.querySelector("#settings-feedback-submit");
+  const feedbackStatus = root.querySelector("#settings-feedback-status");
+  if (!tablist || !profileForm || !nameInput || !emailInput || !profileSave || !profileCancel || !profileStatus || !signInMethod || !passwordHelp || !resetButton || !googlePasswordLink || !securityStatus || !pipelineList || !pipelineAdd || !pipelineCount || !pipelineSave || !pipelineCancel || !pipelineDefault || !pipelineStatus || !feedbackForm || !feedbackKind || !feedbackMessage || !feedbackSubmit || !feedbackStatus || tabs.length !== SECTIONS.size || panels.length !== SECTIONS.size) return null;
 
   const mobile = window.matchMedia("(max-width: 767px)");
   const coarsePointer = window.matchMedia("(pointer: coarse)");
@@ -519,6 +524,58 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     if (event.detail?.uid === currentUser?.uid) pipelineStatus.textContent = "Não foi possível sincronizar o funil. Verifique sua conexão e recarregue a página.";
   });
 
+  let feedbackBusy = false;
+  feedbackForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!currentUser || feedbackBusy) return;
+    const kind = feedbackKind.value;
+    const message = feedbackMessage.value.trim();
+    if (!["like", "suggestion", "bug"].includes(kind)) {
+      feedbackStatus.textContent = "Selecione uma opção antes de enviar.";
+      feedbackKind.focus();
+      return;
+    }
+    if (kind !== "like" && message.length < 10) {
+      feedbackStatus.textContent = "Escreva pelo menos 10 caracteres para explicar sua sugestão ou o bug.";
+      feedbackMessage.focus();
+      return;
+    }
+    const revision = userRevision;
+    feedbackBusy = true;
+    feedbackSubmit.disabled = true;
+    feedbackStatus.textContent = "Enviando…";
+    try {
+      const auth = await getNeonAuth();
+      const session = await auth.getSession();
+      const token = session?.data?.session?.token;
+      if (!token) throw new Error("AUTH_REQUIRED");
+      const response = await fetch("/api/feedback", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ kind, message }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 429) throw new Error("RATE_LIMIT");
+        throw new Error(result.error || "SEND_FAILED");
+      }
+      if (revision !== userRevision) return;
+      feedbackForm.reset();
+      feedbackStatus.textContent = "Obrigado! Seu feedback foi enviado.";
+    } catch (error) {
+      if (revision !== userRevision) return;
+      feedbackStatus.textContent = error.message === "RATE_LIMIT"
+        ? "Você já enviou vários feedbacks recentemente. Tente novamente mais tarde."
+        : error.message === "AUTH_REQUIRED"
+          ? "Sua sessão expirou. Entre novamente para enviar."
+          : "Não foi possível enviar agora. Verifique sua conexão e tente de novo.";
+    } finally {
+      if (revision === userRevision) {
+        feedbackBusy = false;
+        feedbackSubmit.disabled = !currentUser;
+      }
+    }
+  });
   showSection("general");
   return {
     open(section = "general") { showSection(section); },
@@ -535,6 +592,9 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       profileStatus.textContent = "";
       securityStatus.textContent = "";
       pipelineStatus.textContent = "";
+      feedbackStatus.textContent = "";
+      feedbackForm.reset();
+      feedbackSubmit.disabled = !currentUser;
       renderIdentity();
       refreshProfileButtons();
       refreshSecurity();

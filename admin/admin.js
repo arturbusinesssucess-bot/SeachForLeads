@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
-const labels = { overview: ['Dashboard', 'Uma visão do produto, com dados reais e status das integrações.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Acompanhe pagamentos confirmados quando a integração estiver conectada.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] };
+const labels = { overview: ['Dashboard', 'Uma visão do produto, com dados reais e status das integrações.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Acompanhe pagamentos confirmados quando a integração estiver conectada.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados nas Configurações do app.']};
 let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '', userStatusFilter = 'all', logsSearch = '', logsOutcomeFilter = 'all', logsAreaFilter = 'all';
 const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
@@ -431,13 +431,47 @@ function renderUsers(data) {
   }
   content.append(pages);
 }
+function renderFeedback(data) {
+  const filter = el('select', 'admin-select');
+  filter.setAttribute('aria-label', 'Filtrar tipo de feedback');
+  [['all', 'Todos os feedbacks'], ['like', 'Gostei do app'], ['suggestion', 'Sugestões'], ['bug', 'Bugs']].forEach(([value, label]) => {
+    const option = el('option', '', label); option.value = value; filter.append(option);
+  });
+  const results = el('section', 'admin-results');
+  const list = el('div', 'admin-feedback-list');
+  const render = () => {
+    const items = data.items.filter(item => filter.value === 'all' || item.kind === filter.value);
+    list.replaceChildren();
+    if (!items.length) {
+      list.append(empty(data.items.length ? 'Nenhum feedback desse tipo' : 'Ainda não há feedback', data.items.length ? 'Escolha outro tipo para ver os relatos.' : 'As respostas enviadas nas Configurações aparecerão aqui.'));
+    } else {
+      for (const item of items) {
+        const card = el('article', 'panel admin-feedback-item');
+        const head = el('header', 'admin-feedback-head');
+        const type = item.kind === 'bug' ? 'Relato de bug' : item.kind === 'suggestion' ? 'Sugestão' : 'Gostou do app';
+        head.style.display = 'flex'; head.style.alignItems = 'center'; head.style.justifyContent = 'space-between'; head.style.gap = '12px';
+        head.append(el('strong', '', type), el('time', '', date(item.createdAt)));
+        const body = el('p', 'admin-feedback-message', item.message || 'O usuário marcou que gostou do app.');
+        body.style.whiteSpace = 'pre-wrap';
+        body.style.overflowWrap = 'anywhere';
+        card.append(head, body, el('p', 'admin-feedback-user', item.userName || 'Usuário do app'));
+        list.append(card);
+      }
+    }
+    results.setAttribute('aria-label', `${fmt(items.length)} feedbacks exibidos`);
+  };
+  filter.onchange = render;
+  results.append(list);
+  content.append(filter, results);
+  render();
+}
 function renderLogs(data) {
   const form = el('form', 'toolbar admin-toolbar admin-logs-toolbar');
   const input = el('input'); input.type = 'search'; input.placeholder = 'Buscar área ou identificador'; input.setAttribute('aria-label', 'Buscar área ou identificador do operador'); input.value = logsSearch;
   const outcome = el('select', 'admin-select'); outcome.setAttribute('aria-label', 'Filtrar resultado');
   [['all', 'Todos os resultados'], ['success', 'Autorizados'], ['failure', 'Falhas']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; outcome.append(option); }); outcome.value = logsOutcomeFilter;
   const area = el('select', 'admin-select'); area.setAttribute('aria-label', 'Filtrar área');
-  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
+  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs'], ['feedback', 'Feedback']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
   const submit = el('button', 'secondary', 'Buscar'); submit.type = 'submit';
   const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; input.value = ''; outcome.value = 'all'; area.value = 'all'; updateRows(); };
   form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Filtrar logs de acesso'); form.append(input, outcome, area, submit, reset);
@@ -521,6 +555,7 @@ async function loadView({ focusHeading = false } = {}) {
     else if (view === 'users') renderUsers(result.data);
     else if (view === 'logs') renderLogs(result.data);
     else if (view === 'sales') renderSales(result.data);
+    else if (view === 'feedback') renderFeedback(result.data);
     if (focusHeading) $('#page-title').focus();
     else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
     else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });

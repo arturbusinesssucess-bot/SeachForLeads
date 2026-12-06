@@ -26,6 +26,15 @@ export async function ensureNeonSchema(sql = neonSql()) {
         created_at timestamptz NOT NULL DEFAULT now()
       )`;
       await sql`CREATE INDEX IF NOT EXISTS sfl_admin_logs_created_idx ON sfl_admin_logs (created_at DESC)`;
+      await sql`CREATE TABLE IF NOT EXISTS sfl_user_feedback (
+        id bigserial PRIMARY KEY,
+        user_id text NOT NULL,
+        kind text NOT NULL CHECK (kind IN ('like', 'suggestion', 'bug')),
+        message text NOT NULL DEFAULT '',
+        created_at timestamptz NOT NULL DEFAULT now()
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS sfl_user_feedback_user_created_idx ON sfl_user_feedback (user_id, created_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS sfl_user_feedback_created_idx ON sfl_user_feedback (created_at DESC)`;
     })().catch((error) => { schemaReady = undefined; throw error; });
   }
   await schemaReady;

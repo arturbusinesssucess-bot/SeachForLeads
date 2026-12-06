@@ -8,7 +8,7 @@ import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
-import { initializeSettings } from "./settings.js?v=neon-auth-20261205";
+import { initializeSettings } from "./settings.js?v=feedback-20261206";
 import { initializeUsage } from "./usage.js?v=brand-cat";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";

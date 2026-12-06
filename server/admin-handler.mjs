@@ -3,7 +3,7 @@ import { authenticateNeonAdmin } from './neon-auth.mjs';
 import { ensureNeonSchema } from './neon-db.mjs';
 import { loadAdminView } from './admin-data.mjs';
 
-const views = new Set(['overview', 'users', 'sales', 'analytics', 'logs']);
+const views = new Set(['overview', 'users', 'sales', 'analytics', 'logs', 'feedback']);
 export function createAdminHandler({ services = () => ({ sql: null }), authenticate = authenticateNeonAdmin, load = loadAdminView } = {}) {
   return async request => {
     const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'Vary': 'Authorization',
