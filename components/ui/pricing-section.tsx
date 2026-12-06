@@ -1,7 +1,7 @@
 import NumberFlow from "@number-flow/react";
 import { Briefcase, CheckCheck, Database } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const plans = [
   {
@@ -35,8 +35,17 @@ const included = ["CRM em lista e quadro", "Funil personalizável", "Analytics"]
 
 export default function PricingSection({ surface = "app" }: { surface?: "app" | "landing" }) {
   const [yearly, setYearly] = useState(false);
+  const [checkoutConfig, setCheckoutConfig] = useState<{ enabled: boolean; checkouts: Record<string, Record<string, string | null>> } | null>(null);
   const reduceMotion = useReducedMotion();
   const onLanding = surface === "landing";
+  useEffect(() => {
+    let active = true;
+    fetch("/api/billing-config", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((config) => { if (active && config?.checkouts) setCheckoutConfig(config); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
   const Title = onLanding ? motion.h2 : motion.h1;
   const reveal = (index: number) => {
     if (reduceMotion) return { initial: false as const };
@@ -58,7 +67,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
         <motion.p {...reveal(2)}>Compare quantas empresas você pode encontrar e quantos leads pode salvar no CRM.</motion.p>
       </header> : <header className="plans-app-heading">
         <h1 id="plans-title">Planos</h1>
-        <p id="plans-availability">Compare os limites. As assinaturas estarão disponíveis em breve.</p>
+        <p id="plans-availability">Compare os limites e escolha a cobrança mensal ou anual.</p>
       </header>}
 
       <motion.div className="plans-period-wrap" {...reveal(3)}>
@@ -84,6 +93,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
         {plans.map((plan, index) => {
           const cents = yearly ? Math.round(plan.monthly * 12 * (100 - annualDiscount) / 10000) * 100 : plan.monthly;
           const price = cents / 100;
+          const checkout = checkoutConfig?.checkouts?.[plan.name]?.[yearly ? "annual" : "monthly"] || null;
           const displayFormat = yearly ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : priceFormat;
           const priceText = `R$ ${price.toLocaleString("pt-BR", displayFormat)}`;
           return (
@@ -106,12 +116,16 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
 
               <div className="plans-card-body">
                 <button type="button" className={`plans-cta app-button${plan.featured ? " app-button--primary" : ""}`}
-                  disabled aria-describedby="plans-availability" aria-label={onLanding ? undefined : `${plan.name}: assinaturas em breve`}>
+                  disabled={!checkout} aria-describedby="plans-availability"
+                  aria-label={onLanding ? undefined : `${plan.name}: ${checkout ? "ir para o checkout" : "assinaturas indisponíveis"}`}
+                  onClick={() => { if (checkout) window.location.assign(checkout); }}>
                   {onLanding && <svg className="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m4.5 12.75 6 6 9-13.5" />
                   </svg>}
-                  <span className="app-button-label">{onLanding ? (plan.featured ? "Testar por 14 dias" : `Assinar ${plan.name}`) : "Assinaturas em breve"}</span>
+                  <span className="app-button-label">{checkout
+                    ? (plan.name === "Reach" ? "Começar 14 dias grátis" : `Assinar ${plan.name}`)
+                    : "Checkout em configuração"}</span>
                 </button>
                 <ul className="plans-card-quotas">
                   <li><Briefcase size={20} aria-hidden="true" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
@@ -130,7 +144,8 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           );
         })}
       </div>
-      {onLanding && <p id="plans-availability" className="plans-availability">Assinaturas e teste grátis em breve.</p>}
+      {onLanding && <p id="plans-availability" className="plans-availability">{checkoutConfig?.enabled ? "Checkout seguro pela Cakto. O teste Reach dura 14 dias." : "Os checkouts estarão disponíveis após finalizar a configuração da Cakto."}</p>}
     </div>
   );
 }
+

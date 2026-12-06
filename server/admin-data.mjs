@@ -1,4 +1,5 @@
 import { AdminError } from './admin-auth.mjs';
+import { ensureCaktoSchema } from './cakto-billing.mjs';
 
 export function publicUser(user) {
   return { uid: String(user.id ?? user.uid ?? ''), email: user.email || '', name: user.name || user.displayName || '',
@@ -59,10 +60,59 @@ async function workspaceSummary(sql) {
   return { workspaces, sampled: rows.length, partial: workspaces > rows.length, leads, contacted,
     stages: [...stages].map(([key, count]) => ({ key, count })) };
 }
+async function billingSummary(sql) {
+  await ensureCaktoSchema(sql);
+  const [sales, subscriptions, events] = await Promise.all([
+    sql`SELECT count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue FROM sfl_cakto_orders WHERE status = 'paid'`,
+    sql`SELECT status, count(*)::integer AS count FROM sfl_cakto_subscriptions GROUP BY status`,
+    sql`SELECT count(*)::integer AS count FROM sfl_cakto_events`,
+  ]);
+  const byStatus = Object.fromEntries(subscriptions.map(row => [row.status, Number(row.count)]));
+  return {
+    available: true,
+    reason: 'Pagamentos recebidos pela Cakto e sincronizados pelo webhook.',
+    paidOrders: Number(sales[0]?.count || 0),
+    revenue: Number(sales[0]?.revenue || 0),
+    activeSubscriptions: Number(byStatus.active || 0),
+    trials: Number(byStatus.trialing || 0),
+    webhookEvents: Number(events[0]?.count || 0),
+  };
+}
+async function salesView(sql) {
+  await ensureCaktoSchema(sql);
+  const [monthly, totals, orders] = await Promise.all([
+    sql`SELECT to_char(date_trunc('month', paid_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM') AS month,
+               count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue
+        FROM sfl_cakto_orders
+        WHERE status = 'paid' AND paid_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '11 months'
+        GROUP BY 1 ORDER BY 1`,
+    sql`SELECT count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue FROM sfl_cakto_orders WHERE status = 'paid'`,
+    sql`SELECT id, plan, billing_period, amount, currency, paid_at, status
+        FROM sfl_cakto_orders ORDER BY paid_at DESC NULLS LAST LIMIT 100`,
+  ]);
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(); date.setDate(1); date.setMonth(date.getMonth() - 11 + index);
+    const key = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(date);
+    return { month: key, count: 0, revenue: 0 };
+  });
+  const byMonth = new Map(monthly.map(row => [row.month, row]));
+  for (const month of months) {
+    const item = byMonth.get(month.month);
+    if (item) { month.count = Number(item.count); month.revenue = Number(item.revenue); }
+  }
+  return {
+    available: true,
+    reason: 'Valores em BRL calculados a partir das vendas aprovadas recebidas no webhook.',
+    totals: { count: Number(totals[0]?.count || 0), revenue: Number(totals[0]?.revenue || 0) },
+    months,
+    items: orders.map(row => ({ id: row.id, plan: row.plan, period: row.billing_period, amount: Number(row.amount), currency: row.currency, paidAt: asIso(row.paid_at), status: row.status })),
+    partial: orders.length === 100,
+  };
+}
 export async function loadAdminView(view, params, { sql }) {
   if (view === 'overview' || view === 'analytics') {
-    const [users, workspace] = await Promise.all([userSummary(sql), workspaceSummary(sql)]);
-    return { users, workspace, billing: { available: false, reason: 'Os pagamentos da Cakto ainda não estão sincronizados.' } };
+    const [users, workspace, billing] = await Promise.all([userSummary(sql), workspaceSummary(sql), billingSummary(sql)]);
+    return { users, workspace, billing };
   }
   if (view === 'users') {
     const q = (params.get('q') || '').trim();
@@ -76,10 +126,11 @@ export async function loadAdminView(view, params, { sql }) {
     const rows = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" ORDER BY "createdAt" DESC LIMIT 50 OFFSET ${offset}`;
     return { items: rows.map(publicUser), nextCursor: rows.length === 50 ? String(offset + rows.length) : null };
   }
-  if (view === 'sales') return { available: false, reason: 'A integração de pagamentos da Cakto está pendente. A receita será exibida quando houver pagamentos confirmados e sincronizados.', months: [], items: [] };
+  if (view === 'sales') return salesView(sql);
   if (view === 'logs') {
     const rows = await sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 100`;
     return { items: rows.map(row => ({ id: String(row.id), action: row.action, createdAt: asIso(row.created_at), actor: row.actor, outcome: row.outcome })), limit: 100 };
   }
   throw new AdminError(400, 'INVALID_VIEW');
 }
+

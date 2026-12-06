@@ -263,6 +263,39 @@ function renderAnalytics(data) {
   requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.add('in')));
   content.append(base);
 }
+function renderSales(data) {
+  const currency = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0);
+  const metrics = el('div', 'metrics');
+  metrics.append(
+    metric('Receita confirmada', currency(data.totals.revenue), 'Soma dos pagamentos aprovados'),
+    metric('Pagamentos', fmt(data.totals.count), 'Vendas confirmadas pela Cakto'),
+    metric('Vendas recentes', fmt(data.items.length), data.partial ? 'Últimas 100 vendas' : 'Todas as vendas sincronizadas'),
+  );
+  const monthly = panel('Resumo mensal', 'Pagamentos aprovados agrupados pelo mês de confirmação.');
+  const table = el('table', 'admin-table');
+  const head = document.createElement('thead'); const headerRow = document.createElement('tr');
+  ['Mês', 'Pagamentos', 'Receita'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; headerRow.append(th); });
+  head.append(headerRow); const body = document.createElement('tbody');
+  data.months.forEach(item => {
+    const tr = document.createElement('tr');
+    const month = item.month ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${item.month}-01T00:00:00Z`)) : '—';
+    [month, fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value)));
+    body.append(tr);
+  });
+  const monthlyWrap = el('div', 'table-wrap admin-table-wrap'); table.append(head, body); monthlyWrap.append(table); monthly.append(monthlyWrap);
+  const recent = panel('Pagamentos recentes', 'Dados recebidos no webhook da Cakto.');
+  const orders = el('table', 'admin-table'); const orderHead = document.createElement('thead'); const orderHeader = document.createElement('tr');
+  ['Plano', 'Cobrança', 'Valor', 'Data', 'Status'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; orderHeader.append(th); });
+  orderHead.append(orderHeader); const orderBody = document.createElement('tbody');
+  data.items.forEach(item => {
+    const tr = document.createElement('tr');
+    [item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', currency(item.amount), date(item.paidAt), item.status === 'paid' ? 'Confirmado' : item.status].forEach(value => tr.append(el('td', '', value)));
+    orderBody.append(tr);
+  });
+  if (!data.items.length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhum pagamento recebido ainda.'); td.colSpan = 5; tr.append(td); orderBody.append(tr); }
+  const ordersWrap = el('div', 'table-wrap admin-table-wrap'); orders.append(orderHead, orderBody); ordersWrap.append(orders); recent.append(ordersWrap);
+  content.append(metrics, monthly, recent);
+}
 function sortableTable(headers, rows, initialColumn = 0, initialDirection = -1) {
   const wrap = el('div', 'table-wrap admin-table-wrap'), t = el('table', 'admin-table'), head = el('thead'), tr = el('tr'), body = el('tbody');
   let sortColumn = initialColumn, direction = initialDirection;
@@ -430,7 +463,7 @@ async function loadView({ focusHeading = false } = {}) {
     else if (view === 'analytics') renderAnalytics(result.data);
     else if (view === 'users') renderUsers(result.data);
     else if (view === 'logs') renderLogs(result.data);
-    else content.append(empty('Pagamentos ainda não conectados', result.data.reason));
+    else if (view === 'sales') renderSales(result.data);
     if (focusHeading) $('#page-title').focus();
     else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
     else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });

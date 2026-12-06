@@ -93,7 +93,7 @@ function showPlansPricing() {
   const status = host.querySelector("[role=status]");
   status.textContent = "Carregando planos…";
   const finishLoading = appLoading.begin('plans');
-  loadingPlans = import("../public/plans-pricing.v1.js?v=workspace-polish")
+  loadingPlans = import("../public/plans-pricing.v1.js?v=cakto-checkout-20261206")
     .then(({ renderPlansPricing }) => renderPlansPricing(host))
     .catch(() => {
       loadingPlans = undefined;
