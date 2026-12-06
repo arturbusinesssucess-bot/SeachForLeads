@@ -1,7 +1,6 @@
 .product-app .app-button {
   --button-fill: #2f6fe0;
   --button-fill-hover: #2c67d2;
-  --button-led: rgba(54,124,255,.28);
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -25,7 +24,7 @@
   overflow: visible;
   transition: transform 160ms ease, background-color 160ms ease;
 }
-.product-app .app-button--primary { background: var(--button-fill); background-image: none; color: #fff; box-shadow: 0 0 24px var(--button-led), 0 8px 24px rgba(22,62,152,.18); }
+.product-app .app-button--primary { background: var(--button-fill); background-image: none; color: #fff; box-shadow: none; }
 .product-app .app-button--primary::before { content: none; }
 .product-app .app-button--primary::after { position: absolute; inset: 0; border-radius: inherit; content: ""; pointer-events: none; box-shadow: 0 0 26px 3px rgba(54,124,255,.28); opacity: 0; transition: opacity 160ms ease; }
 .product-app .app-button--primary:hover:not(:disabled) { background-color: var(--button-fill-hover); color: #fff; transform: translateY(-1px); }
