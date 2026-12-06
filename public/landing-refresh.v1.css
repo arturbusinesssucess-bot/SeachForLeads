@@ -17,7 +17,7 @@
 .typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 16px; gap:8px; background:#f5f5f5; color:#171717; font-weight:550; transition:background 180ms,transform 150ms,box-shadow 180ms; }
 .typeset-landing .site-shell .topbar .login-link:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .typeset-landing .site-shell .topbar .login-link svg { display:block; width:15px; height:15px; transition:transform 180ms cubic-bezier(.23,1,.32,1); }
-.typeset-landing .hero { min-height:530px; padding:100px 24px 80px; }
+.typeset-landing .hero { min-height:clamp(660px, calc(100svh - 80px), 1040px); padding:100px 24px 120px; }
 .typeset-landing .hero { overflow:hidden; }
 .typeset-landing .hero-copy { width:100%; max-width:1260px; }
 .typeset-landing .hero .eyebrow { font-family:inherit; color:#aeb4c0; font-size:12px; letter-spacing:.04em; text-transform:none; }
@@ -39,7 +39,8 @@
 .typeset-landing .hero-more span { color:inherit; }
 .typeset-landing :is(.primary-button,.hero-more):focus-visible { outline:2px solid #99baff; outline-offset:5px; }
 .typeset-landing .primary-button:active { transform:scale(.97); }
-.typeset-landing .landing-product { margin-top:100px; }
+.typeset-landing .landing-product { margin-top:clamp(152px, 13vw, 200px); }
+.typeset-landing .hero + .preview-panel + .landing-process { margin-top:clamp(176px, 16vw, 224px); }
 .typeset-landing .landing-product-heading h2 { font-weight:550; letter-spacing:-.035em; line-height:1.12; }
 .typeset-landing .landing-product-heading p { color:#aeb4c0; max-width:58ch; }
 .typeset-landing .landing-process-list { gap:28px; }
@@ -70,14 +71,15 @@
   .typeset-landing .site-shell .topbar .login-link svg { width:12px; height:12px; }
   .typeset-landing .topbar .brand { width:38px; }
   .typeset-landing .topbar .brand-logo { width:32px; height:32px; }
-  .typeset-landing .hero { min-height:460px; padding:76px 18px 52px; }
+  .typeset-landing .hero { min-height:clamp(600px, calc(100svh - 104px), 780px); padding:76px 18px 96px; }
   .typeset-landing .hero #hero-title { font-size:clamp(30px,7.2vw,54px); line-height:1.25; }
   .typeset-landing .hero #hero-title .hero-brand { display:flex; justify-content:center; }
   .typeset-landing .hero-lede { max-width:36ch; }
   .typeset-landing .hero-actions { gap:10px; }
   .typeset-landing .primary-button { min-width:0; gap:12px; padding-left:18px; font-size:13px; }
   .typeset-landing .hero-more { padding-inline:18px; font-size:13px; }
-  .typeset-landing .landing-product { margin-top:64px; }
+  .typeset-landing .landing-product { margin-top:clamp(112px, 18vw, 144px); }
+  .typeset-landing .hero + .preview-panel + .landing-process { margin-top:clamp(128px, 20vw, 160px); }
   .typeset-landing .landing-media-frame { border-radius:14px; }
 }
 @media(max-width:360px) {

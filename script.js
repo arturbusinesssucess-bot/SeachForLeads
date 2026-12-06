@@ -49,7 +49,7 @@ if (entranceBlocks.length && "IntersectionObserver" in window && !reduceMotion) 
       entry.target.classList.add("run");
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.08, rootMargin: "0px 0px 64px 0px" });
+  }, { threshold: 0.12, rootMargin: "0px 0px -72px 0px" });
 
   entranceBlocks.forEach((block) => entranceObserver.observe(block));
 }

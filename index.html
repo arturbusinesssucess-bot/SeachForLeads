@@ -50,18 +50,18 @@
             target.classList.add("is-revealed");
             observer.unobserve(target);
           }
-        }, { threshold: 0.08, rootMargin: "0px 0px 48px 0px" });
+        }, { threshold: 0.12, rootMargin: "0px 0px -88px 0px" });
         document.documentElement.classList.add("landing-reveal-ready");
         document.addEventListener("readystatechange", () => {
           document.querySelectorAll(".landing-sharpen, .landing-media-up").forEach((target) => observer.observe(target));
         }, { once: true });
       }
     </script>
-    <link rel="stylesheet" href="/public/landing-product.v1.css?v=landing-spacing-20261206" />
+    <link rel="stylesheet" href="/public/landing-product.v1.css?v=landing-rhythm-20261206" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=pricing-mist" />
     <link rel="stylesheet" href="/public/site-navigation.v1.css?v=mobile-nav-20261127" />
     <link rel="stylesheet" href="/public/typeset.v1.css?v=landing-spacing-20261206" />
-    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=hero-black" />
+    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=landing-rhythm-20261206" />
     <link rel="stylesheet" href="/public/landing-liquid-faq.v1.css?v=liquid-accordion" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
     <link rel="stylesheet" href="/public/landing-media-layout.v1.css?v=landing-spacing-20261206" />
