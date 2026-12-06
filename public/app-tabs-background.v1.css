@@ -2,6 +2,8 @@
 .product-app .app-main:not(:has(> .grid-background-view:not([hidden]))):not(:has(> .plans-view:not([hidden]))) {
   position: relative;
   isolation: isolate;
+  background: #000;
+  background-image: none;
 }
 .product-app .app-main > .app-tabs-background {
   position: absolute;
@@ -24,8 +26,7 @@
 .app-tabs-background__base,
 .app-tabs-background__streak,
 .app-tabs-background__highlight {
-  position: absolute;
-  inset: 0;
+  display: none !important;
 }
 .app-tabs-background__base {
   background: radial-gradient(100% 100% at 0% 0%, rgb(46, 46, 46) 0%, rgb(0, 0, 0) 100%);
@@ -65,3 +66,7 @@
     opacity: 0.08;
   }
 }
+
+/* Keep the prospecting tab solid black; the shader is no longer used as a page backdrop. */
+.product-app .search-view { background: #000; }
+.product-app .search-view .search-dimensional-backdrop { display: none !important; }
