@@ -3,13 +3,13 @@
 .typeset-landing .landing-search-detail,
 .typeset-landing .landing-preview {
   display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
   align-items: center;
-  gap: clamp(28px, 5vw, 72px);
+  gap: clamp(40px, 6vw, 96px);
 }
 
 .typeset-landing .landing-preview-crm {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .typeset-landing .landing-preview-crm .landing-preview-media {
@@ -39,7 +39,7 @@
 .typeset-landing .landing-search-media,
 .typeset-landing .landing-preview-media {
   width: 100%;
-  max-width: 700px;
+  max-width: 880px;
   justify-self: center;
 }
 
@@ -67,7 +67,7 @@
   .typeset-landing .landing-preview,
   .typeset-landing .landing-preview-crm {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: clamp(36px, 7vw, 64px);
   }
 
   .typeset-landing .landing-preview-crm .landing-preview-media,
@@ -93,7 +93,7 @@
 
   .typeset-landing .landing-search-media,
   .typeset-landing .landing-preview-media {
-    width: min(100%, 560px);
+    width: min(100%, 680px);
   }
 
   .typeset-landing .landing-media-frame { border-radius: 18px; }
@@ -101,7 +101,7 @@
 
 @media (max-width: 480px) {
   .typeset-landing .landing-search-detail,
-  .typeset-landing .landing-preview { gap: 18px; }
+  .typeset-landing .landing-preview { gap: 30px; }
 
   .typeset-landing .landing-search-media,
   .typeset-landing .landing-preview-media { width: 100%; }

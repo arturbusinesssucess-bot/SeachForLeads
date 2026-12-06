@@ -13,11 +13,11 @@
 }
 
 .typeset-landing {
-  --typeset-size: 1rem;
-  --typeset-leading: 1.65;
-  --typeset-flow: 1rem;
+  --typeset-size: clamp(1rem, calc(1rem + .25vw), 1.2rem);
+  --typeset-leading: 1.7;
+  --typeset-flow: 1.25rem;
   --typeset-display: clamp(2.625rem, 7vw, 6rem);
-  --typeset-section: clamp(2rem, 4.3vw, 3.5rem);
+  --typeset-section: clamp(2.25rem, 4.8vw, 4rem);
   --typeset-subheading: clamp(1.125rem, 1.7vw, 1.375rem);
 }
 
@@ -58,7 +58,7 @@
 }
 
 .typeset-landing .landing-preview-crm {
-  --typeset-section: clamp(1.875rem, 3.3vw, 2.875rem);
+  --typeset-section: clamp(2.25rem, 4vw, 3.5rem);
 }
 
 .typeset-landing .landing-product-heading h2 + p {
@@ -192,7 +192,14 @@
 
 @media (max-width: 760px) {
   .typeset-landing {
+    --typeset-size: clamp(1rem, 4.2vw, 1.1rem);
+    --typeset-leading: 1.65;
     --typeset-display: clamp(2.375rem, 10.6vw, 3.75rem);
-    --typeset-flow: .875rem;
+    --typeset-section: clamp(2.1rem, 8.8vw, 3rem);
+    --typeset-flow: 1rem;
+  }
+
+  .typeset-landing .landing-preview-crm {
+    --typeset-section: clamp(2rem, 8vw, 2.75rem);
   }
 }

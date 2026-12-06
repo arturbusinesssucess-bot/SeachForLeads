@@ -37,8 +37,8 @@
 .landing-product {
   --product-rule: #252831;
   --product-accent: #a8bbff;
-  width: min(1180px, calc(100% - clamp(36px, 10vw, 152px)));
-  margin: clamp(72px, 9vw, 128px) auto 0;
+  width: min(1420px, calc(100% - clamp(36px, 8vw, 144px)));
+  margin: clamp(120px, 11vw, 184px) auto 0;
   scroll-margin-top: 32px;
 }
 
@@ -133,28 +133,36 @@
 }
 
 .landing-process {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  align-items: start;
-  gap: clamp(32px, 7vw, 100px);
-  padding-top: clamp(34px, 5vw, 68px);
+  display: block;
+}
+
+.landing-process > .landing-product-heading {
+  max-width: 760px;
+  margin-bottom: clamp(40px, 5vw, 72px);
 }
 
 .landing-process-list,
 .landing-audience-list { margin: 0; padding: 0; list-style: none; }
 
-.landing-process-list { counter-reset: process; }
+.landing-process-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  counter-reset: process;
+}
 
 .landing-process-list li {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 6px 12px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--product-rule);
+  min-height: 160px;
+  align-content: start;
+  padding: 28px clamp(18px, 2.6vw, 38px);
+  border-inline-end: 1px solid var(--product-rule);
   counter-increment: process;
 }
 
-.landing-process-list li:first-child { padding-top: 3px; }
+.landing-process-list li:first-child { padding-inline-start: 0; }
+.landing-process-list li:last-child { border-inline-end: 0; padding-inline-end: 0; }
 .landing-process-list li::before {
   grid-row: span 2;
   color: var(--product-accent);
@@ -179,10 +187,15 @@
 .landing-audience-list p { margin-top: 8px; }
 
 @media (max-width: 760px) {
+  .landing-product { margin-top: clamp(84px, 14vw, 116px); }
   .landing-preview,
-  .landing-process,
   .landing-audience-list,
   .landing-search-gallery { grid-template-columns: minmax(0, 1fr); }
+  .landing-process { display: block; }
+  .landing-process-list { grid-template-columns: minmax(0, 1fr); }
+  .landing-process-list li { min-height: 0; padding: 22px 0; border-inline-end: 0; border-bottom: 1px solid var(--product-rule); }
+  .landing-process-list li:first-child { padding-top: 0; }
+  .landing-process-list li:last-child { border-bottom: 0; }
   .landing-preview-crm .landing-preview-media,
   .landing-preview-crm .landing-product-heading { grid-column: auto; grid-row: auto; }
   .landing-audience-list li { padding: 17px 0; }
