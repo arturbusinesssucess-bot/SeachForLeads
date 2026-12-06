@@ -138,20 +138,28 @@
   transform: translate(-50%, -50%);
 }
 
-.typeset-landing .landing-orbit-node {
+.typeset-landing .landing-orbit-track {
   position: absolute;
   z-index: 3;
   top: 50%;
   left: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: center;
+}
+
+.typeset-landing .landing-orbit-node {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: grid;
   width: 54px;
   height: 54px;
-  margin: -27px 0 0 -27px;
+  margin: calc(var(--orbit-radius, -88px) - 27px) 0 0 -27px;
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(from 0deg, #367bff, #8057ff, #bd68ff, #367bff);
   box-shadow: 0 0 22px rgba(91, 102, 255, .18);
-  transform: rotate(var(--angle)) translateY(var(--orbit-offset, -78px)) rotate(var(--counter-angle));
 }
 
 .typeset-landing .landing-orbit-node::before {
@@ -198,24 +206,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .typeset-landing .landing-orbit-track {
+    animation: landing-orbit-spin var(--duration, 18s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
+  }
+
   .typeset-landing .landing-orbit-node {
-    animation: landing-orbit var(--duration, 16s) linear infinite;
+    animation: landing-orbit-counter var(--duration, 18s) linear infinite;
+    animation-delay: var(--orbit-delay, 0s);
   }
 
   .typeset-landing .landing-orbit-node::before {
     animation: landing-orbit-gradient-spin 6s linear infinite;
     background: conic-gradient(from 0deg, #090a0d 0 72%, #101020 88%, #090a0d 100%);
   }
-
-  .typeset-landing .landing-orbit-node:nth-of-type(even) {
-    animation-direction: reverse;
-  }
 }
 
-@keyframes landing-orbit {
-  to {
-    transform: rotate(calc(var(--angle) + 360deg)) translateY(var(--orbit-offset, -78px)) rotate(calc(var(--counter-angle) - 360deg));
-  }
+@keyframes landing-orbit-spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes landing-orbit-counter {
+  to { transform: rotate(-1turn); }
 }
 
 @keyframes landing-orbit-gradient-spin {
