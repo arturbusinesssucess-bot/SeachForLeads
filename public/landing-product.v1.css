@@ -138,7 +138,6 @@
   align-items: start;
   gap: clamp(32px, 7vw, 100px);
   padding-top: clamp(34px, 5vw, 68px);
-  border-top: 1px solid var(--product-rule);
 }
 
 .landing-process-list,
