@@ -107,10 +107,10 @@ function renderDashboard(data) {
   const owner = $('#owner-email').textContent || 'Admin';
   topbar.append(brand, el('span', 'admin-web3-account', owner));
 
-  const hero = tile('Resumo da plataforma', 'admin-web3-hero', users.partial ? 'AMOSTRA' : 'VISÃO GERAL');
+  const hero = tile('Resumo da plataforma', 'admin-web3-hero', users.partial ? 'Amostra' : 'Visão geral');
   const heroTop = el('div', 'admin-web3-hero-top');
   const heroMain = el('div', 'admin-web3-hero-main');
-  heroMain.append(el('span', 'admin-web3-overline', 'CONTAS CADASTRADAS'), el('strong', 'admin-web3-value', fmt(users.total || 0)));
+  heroMain.append(el('span', 'admin-web3-overline', 'Contas cadastradas'), el('strong', 'admin-web3-value', fmt(users.total || 0)));
   heroMain.append(el('span', 'admin-web3-subline', users.partial ? `Amostra de ${fmt(users.sampled || users.total || 0)} contas` : 'Base completa do Neon Auth'));
   const activeBadge = el('span', 'admin-web3-live'); activeBadge.append(el('i', '', ''), `${fmt(users.active30 || 0)} ativos · 30 dias`);
   heroTop.append(heroMain, activeBadge);
@@ -125,10 +125,10 @@ function renderDashboard(data) {
     bar.style.transitionDelay = `${index * 35}ms`;
     bars.append(bar);
   });
-  const chartCaption = el('div', 'admin-web3-chart-caption'); chartCaption.append(el('span', '', 'NOVOS CADASTROS'), el('span', '', 'ÚLTIMOS 12 MESES'));
+  const chartCaption = el('div', 'admin-web3-chart-caption'); chartCaption.append(el('span', '', 'Novos cadastros'), el('span', '', 'Últimos 12 meses'));
   hero.append(chartCaption, bars);
 
-  const sales = tile('Receita e assinaturas', 'admin-web3-revenue', billing.available ? 'CAKTO · SINCRONIZADO' : 'CAKTO · AGUARDANDO');
+  const sales = tile('Receita e assinaturas', 'admin-web3-revenue', billing.available ? 'Cakto · Sincronizado' : 'Cakto · Aguardando');
   const revenue = stat(sales, 'Receita confirmada', billing.available ? currency(billing.revenue) : '—', billing.available ? 'Pagamentos aprovados' : 'Nenhum dado de cobrança disponível');
   revenue.classList.add('admin-web3-revenue-main');
   const salesFoot = el('div', 'admin-web3-mini-stats');
@@ -136,13 +136,13 @@ function renderDashboard(data) {
   stat(salesFoot, 'Assinaturas', billing.available ? fmt(billing.activeSubscriptions || 0) : '—');
   sales.append(salesFoot);
 
-  const connections = tile('Conexões', 'admin-web3-connections', 'ESTADO DOS SERVIÇOS');
+  const connections = tile('Conexões', 'admin-web3-connections', 'Estado dos serviços');
   const neon = el('div', 'admin-web3-connection'); neon.append(el('i', 'is-connected', ''), el('span', '', 'Neon'), el('strong', '', 'Conectado'));
   const caktoReady = billing.available === true;
   const cakto = el('div', 'admin-web3-connection'); cakto.append(el('i', caktoReady ? 'is-connected' : 'is-pending', ''), el('span', '', 'Cakto'), el('strong', '', caktoReady ? `${fmt(billing.webhookEvents || 0)} eventos` : 'Sem sincronização'));
   connections.append(neon, cakto, el('p', 'admin-web3-footnote', 'Os checkouts da interface seguem desativados enquanto a busca real não estiver disponível.'));
 
-  const chart = tile('Receita mensal', 'admin-web3-chart', 'ÚLTIMOS 12 MESES');
+  const chart = tile('Receita mensal', 'admin-web3-chart', 'Últimos 12 meses');
   const revenueTotal = el('div', 'admin-web3-chart-total');
   revenueTotal.append(el('strong', '', billing.available ? currency(billing.revenue) : '—'), el('span', '', 'pagamentos confirmados'));
   chart.append(revenueTotal);
@@ -151,7 +151,7 @@ function renderDashboard(data) {
   salesChart.append(financeLineChart(salesMonths, 'admin-web3-sales-svg', '#e8ff1f', 'Receita aprovada'));
   chart.append(salesChart);
 
-  const stageTile = tile('Leads por etapa', 'admin-web3-stages', `${fmt(workspace.leads || 0)} LEADS`);
+  const stageTile = tile('Leads por etapa', 'admin-web3-stages', `${fmt(workspace.leads || 0)} Leads`);
   const rows = [...stages].sort((a, b) => b.count - a.count).slice(0, 5);
   rows.forEach((item, index) => {
     const row = el('div', 'admin-web3-stage-row');
@@ -171,14 +171,14 @@ function renderDashboard(data) {
   accountFoot.append(el('span', '', 'Contas desativadas'), el('strong', '', fmt(users.disabled || 0)));
   accounts.append(accountFoot);
 
-  const crm = tile('Atividade do CRM', 'admin-web3-crm', workspace.partial ? `AMOSTRA · ${fmt(workspace.sampled || 0)} ESPAÇOS` : `${fmt(workspace.workspaces || 0)} ESPAÇOS`);
+  const crm = tile('Atividade do CRM', 'admin-web3-crm', workspace.partial ? `Amostra · ${fmt(workspace.sampled || 0)} espaços` : `${fmt(workspace.workspaces || 0)} espaços`);
   const crmValue = el('div', 'admin-web3-crm-value'); crmValue.append(el('strong', '', fmt(workspace.leads || 0)), el('span', '', 'leads salvos'));
   crm.append(crmValue);
   progress(crm, 'Leads contatados', fmt(workspace.contacted || 0), contactPercent);
   const crmFooter = el('div', 'admin-web3-inline-stat'); crmFooter.append(el('span', '', 'Espaços conectados'), el('strong', '', fmt(workspace.workspaces || 0)));
   crm.append(crmFooter);
 
-  const webhooks = tile('Eventos recebidos', 'admin-web3-events', 'WEBHOOK CAKTO');
+  const webhooks = tile('Eventos recebidos', 'admin-web3-events', 'Webhook Cakto');
   const eventCount = Number(billing.webhookEvents || 0);
   webhooks.append(el('strong', 'admin-web3-event-number', billing.available ? fmt(eventCount) : '—'));
   webhooks.append(el('p', 'admin-web3-footnote', eventCount ? 'Eventos processados pelo endpoint seguro.' : 'Nenhum evento de pagamento recebido ainda.'));
@@ -186,7 +186,7 @@ function renderDashboard(data) {
   eventStatus.append(el('i', eventCount ? 'is-live' : ''), el('span', '', eventCount ? 'Endpoint recebendo eventos' : 'Aguardando a primeira venda'));
   webhooks.append(eventStatus);
 
-  const recent = tile('Atividade recente', 'admin-web3-activity', 'ADMINISTRAÇÃO');
+  const recent = tile('Atividade recente', 'admin-web3-activity', 'Administração');
   const activity = Array.isArray(data.activity) ? data.activity : [];
   activity.slice(0, 4).forEach(item => {
     const row = el('div', 'admin-web3-activity-row');

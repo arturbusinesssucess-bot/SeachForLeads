@@ -5,7 +5,7 @@
   max-width: 1130px;
 }
 .referral-heading { max-width: 720px; margin-bottom: 28px; }
-.referral-eyebrow { display: block; color: #81b8ff; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.referral-eyebrow { display: block; color: #81b8ff; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .referral-heading h1 { margin: 0 0 16px; color: #f2f3f5; font-size: clamp(29px, 4vw, 46px); line-height: 1.15; letter-spacing: -.045em; font-weight: 600; }
 .referral-heading h1 span { color: #a9bfff; background: linear-gradient(100deg, #79c4ff 0%, #879dff 35%, #d2a3ff 65%, #79c4ff 100%); background-size: 220% 100%; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: referral-gradient 7s ease-in-out infinite alternate; }
 @keyframes referral-gradient { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
