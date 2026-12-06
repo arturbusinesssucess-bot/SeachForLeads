@@ -867,7 +867,8 @@
 }
 
 .search-view .search-editor-dimensional[hidden] { display: none; }
-.search-view { position: relative; isolation: isolate; width: 100%; max-width: none; min-height: calc(100svh - 86px); overflow: hidden; border-radius: 22px; background: #050609; }
+.search-view { --search-view-bleed-left: clamp(26px, 4vw, 58px); --search-view-bleed-right: clamp(26px, 4vw, 58px); position: relative; isolation: isolate; width: calc(100% + var(--search-view-bleed-left) + var(--search-view-bleed-right)); max-width: none; min-height: calc(100svh - 86px); margin-left: calc(0px - var(--search-view-bleed-left)); margin-right: calc(0px - var(--search-view-bleed-right)); padding-left: var(--search-view-bleed-left); padding-right: var(--search-view-bleed-right); overflow: hidden; border-radius: 22px; background: #050609; }
+@media (max-width: 900px) and (min-width: 768px) { .search-view { --search-view-bleed-left: 25px; --search-view-bleed-right: 25px; } }
 .search-dimensional-backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .search-dimensional-layer, .search-dimensional-canvas, .search-dimensional-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .search-dimensional-layer { z-index: 0; background: radial-gradient(ellipse at 90% 72%, rgba(69,35,179,.35), transparent 54%), radial-gradient(ellipse at 8% 12%, rgba(0,154,154,.22), transparent 48%), #050609; }
@@ -890,7 +891,7 @@
 .search-glass-card .search-field input:focus { border-color: #8b9fff; outline-color: #8b9fff; background: rgba(8,13,26,.8); }
 .search-glass-card .search-status { color: #c7d2e6; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .search-glass-card { background: rgba(9,13,24,.78); } }
-@media (max-width: 767px) { .search-view { min-height: calc(100svh - 100px); border-radius: 16px; } .search-view .search-editor-dimensional { min-height: max(640px, calc(100svh - 250px)); padding: 32px 14px; } .search-glass-card { padding: 24px 22px 28px; border-radius: 17px; } .search-glass-card .search-editor-heading h2 { font-size: 29px; } .search-glass-card .search-clean-form { gap: 22px; } .search-glass-card .search-field input { font-size: 16px; } }
+@media (max-width: 767px) { .search-view { --search-view-bleed-left: max(16px, env(safe-area-inset-left, 0px)); --search-view-bleed-right: max(16px, env(safe-area-inset-right, 0px)); min-height: calc(100svh - 100px); border-radius: 16px; } .search-view .search-editor-dimensional { min-height: max(640px, calc(100svh - 250px)); padding: 32px 14px; } .search-glass-card { padding: 24px 22px 28px; border-radius: 17px; } .search-glass-card .search-editor-heading h2 { font-size: 29px; } .search-glass-card .search-clean-form { gap: 22px; } .search-glass-card .search-field input { font-size: 16px; } }
 @media (max-width: 359px) { .search-view .search-editor-dimensional { padding: 24px 10px; } .search-glass-card { padding: 22px 16px 26px; } .search-glass-card .search-editor-heading h2 { font-size: 27px; } }
 @media (prefers-reduced-motion: reduce) { .search-dimensional-canvas { transition: none; } }
 
