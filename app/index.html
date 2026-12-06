@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../styles.css?v=brand-cat" />
-    <link rel="stylesheet" href="app.css?v=search-title-copy-20261206" />
+    <link rel="stylesheet" href="app.css?v=search-tab-backdrop-20261206" />
     <link rel="stylesheet" href="/public/app-selects.v1.css?v=crm-stage-counts" data-app-select-styles />
     <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=workspace-polish" />
     <link rel="stylesheet" href="/public/app-tabs-background.v1.css?v=elegant-dark-pattern-clean-20261206" />
@@ -235,6 +235,10 @@
         </section>
 
         <section class="app-view search-view" data-view="search" aria-label="Buscar empresas" hidden>
+          <div class="search-dimensional-backdrop" aria-hidden="true">
+            <div class="search-dimensional-layer"><canvas class="search-dimensional-canvas"></canvas></div>
+            <div class="search-dimensional-shade"></div>
+          </div>
           <header class="search-page-header"><h1 id="search-title" tabindex="-1">Leads</h1></header>
           <p class="trial-search-restoring" id="trial-search-restoring" role="status">Carregando sua última busca…</p>
           <p class="search-status" id="trial-search-access-status" role="status" hidden></p>
@@ -247,8 +251,6 @@
             <button class="app-button app-button--primary" id="open-search-form" type="button" aria-controls="search-editor" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Iniciar nova busca</span></button>
           </div>
           <div class="search-editor search-editor-dimensional" id="search-editor" hidden>
-            <div class="search-dimensional-layer" aria-hidden="true"><canvas class="search-dimensional-canvas"></canvas></div>
-            <div class="search-dimensional-shade" aria-hidden="true"></div>
             <div class="search-glass-card">
             <button class="search-back" id="close-search-form" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="back-arrow" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg> Voltar</button>
             <header class="search-editor-heading"><h2 id="search-form-title">Vamos encontrar seu próximo cliente.</h2><p>Defina o perfil de empresa e onde quer prospectar.</p></header>
