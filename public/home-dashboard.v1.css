@@ -116,3 +116,41 @@
     width: 100%;
   }
 }
+
+
+/* Restore the original install callout and keep it above the home dashboard. */
+.product-app [data-view="home"] .pwa-install-card {
+  grid-template-columns: clamp(72px, 7vw, 96px) minmax(0, 1fr) auto 44px;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 0 0, rgb(61 118 240 / .34), transparent 55%), linear-gradient(115deg, #142f5b 0%, #191e45 48%, #341e52 100%);
+}
+.product-app [data-view="home"] .pwa-install-mark {
+  display: grid;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #28384d;
+  border-radius: 14px;
+  background: #101722;
+}
+.product-app [data-view="home"] .pwa-install-mark img { width: 72%; height: 72%; object-fit: contain; }
+.product-app [data-view="home"] .pwa-install-copy h2 { padding: 0; font-size: clamp(18px, 1.7vw, 22px); font-weight: 650; }
+.product-app [data-view="home"] .pwa-install-copy > p:not(.panel-overline) { margin: 6px 0 0; color: #dce5f8; font-size: 13px; line-height: 1.55; }
+.product-app [data-view="home"] .pwa-install-copy .pwa-install-help:not([hidden]) { margin-top: 10px; color: #dce5f8; }
+.product-app [data-view="home"] .pwa-install-actions { display: flex; align-items: center; gap: 8px; }
+.product-app [data-view="home"] #pwa-install-button { min-height: 40px; padding: 0 14px; font-size: 12px; white-space: nowrap; }
+.product-app [data-view="home"] .pwa-install-dismiss { position: static; width: 44px; height: 44px; color: #dce5f8; }
+@media (max-width: 767px) {
+  .product-app [data-view="home"] .pwa-install-card { grid-template-columns: clamp(56px, 15vw, 72px) minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .product-app [data-view="home"] .pwa-install-copy h2 { padding-inline-end: 24px; font-size: 17px; }
+  .product-app [data-view="home"] .pwa-install-card > #pwa-install-button,
+  .product-app [data-view="home"] .pwa-install-actions { grid-column: 1 / -1; }
+  .product-app [data-view="home"] .pwa-install-actions { justify-content: space-between; }
+  .product-app [data-view="home"] #pwa-install-button { flex: 1; }
+  .product-app [data-view="home"] .pwa-install-dismiss { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+}
