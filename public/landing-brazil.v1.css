@@ -101,11 +101,13 @@
   aspect-ratio: 1;
   margin-inline: auto;
   color: #f2f4f8;
+  isolation: isolate;
 }
 
 .typeset-landing .landing-orbit-rings {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -120,6 +122,7 @@
 
 .typeset-landing .landing-orbit-center {
   position: absolute;
+  z-index: 1;
   inset: 50% auto auto 50%;
   display: grid;
   width: 130px;
@@ -128,30 +131,139 @@
   border: 1px solid rgba(177, 187, 207, .22);
   border-radius: 50%;
   color: #f2f4f8;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -.03em;
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  text-shadow: 0 0 24px rgba(92, 128, 255, .24);
   transform: translate(-50%, -50%);
 }
 
 .typeset-landing .landing-orbit-node {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  border: 1px solid rgba(177, 187, 207, .34);
+  display: grid;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  place-items: center;
   border-radius: 50%;
-  background: #090a0d;
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, .025);
-  transform: rotate(var(--angle)) translateY(var(--orbit-offset)) rotate(var(--counter-angle));
+  background: conic-gradient(from 0deg, #367bff, #8057ff, #bd68ff, #367bff);
+  box-shadow: 0 0 22px rgba(91, 102, 255, .18);
+  transform: rotate(var(--angle)) translateY(var(--orbit-offset, -78px)) rotate(var(--counter-angle));
 }
 
-.typeset-landing .landing-orbit-node--outer {
-  width: 60px;
-  height: 60px;
-  margin: -30px 0 0 -30px;
+.typeset-landing .landing-orbit-node::before {
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: #090a0d;
+  content: "";
+}
+
+.typeset-landing .landing-orbit-node svg {
+  position: relative;
+  z-index: 1;
+  width: 27px;
+  height: 27px;
+  overflow: visible;
+}
+
+.typeset-landing .landing-orbit-node--whatsapp svg {
+  color: #25d366;
+}
+
+.typeset-landing .landing-orbit-node--maps svg {
+  color: #4285f4;
+}
+
+.typeset-landing .landing-orbit-node--website svg {
+  width: 29px;
+  height: 29px;
+  color: #f4f6fb;
+}
+
+.typeset-landing .landing-channels-kicker {
+  margin: 0 0 16px;
+  color: #8daeff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.typeset-landing .landing-channels-copy > p:last-child {
+  max-width: 56ch;
+  margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typeset-landing .landing-orbit-node {
+    animation: landing-orbit var(--duration, 16s) linear infinite;
+  }
+
+  .typeset-landing .landing-orbit-node::before {
+    animation: landing-orbit-gradient-spin 6s linear infinite;
+    background: conic-gradient(from 0deg, #090a0d 0 72%, #101020 88%, #090a0d 100%);
+  }
+
+  .typeset-landing .landing-orbit-node:nth-of-type(even) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes landing-orbit {
+  to {
+    transform: rotate(calc(var(--angle) + 360deg)) translateY(var(--orbit-offset, -78px)) rotate(calc(var(--counter-angle) - 360deg));
+  }
+}
+
+@keyframes landing-orbit-gradient-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .typeset-landing .landing-channels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .typeset-landing .landing-channels-orbit {
+    width: min(100%, 360px);
+  }
+
+  .typeset-landing .landing-orbit-center {
+    width: 112px;
+    height: 112px;
+    font-size: 32px;
+  }
+
+  .typeset-landing .landing-orbit-node {
+    --orbit-offset: -66px;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+  }
+
+  .typeset-landing .landing-orbit-node svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .typeset-landing .landing-channels-copy {
+    text-align: left;
+  }
+
+  .typeset-landing .landing-channels-copy > p:last-child {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typeset-landing .landing-orbit-node,
+  .typeset-landing .landing-orbit-node::before {
+    animation: none !important;
+  }
 }
 
 .typeset-landing .landing-channels-kicker {
