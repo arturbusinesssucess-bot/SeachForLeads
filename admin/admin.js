@@ -70,82 +70,139 @@ function financeLineChart(months, className, stroke = '#fff') {
   return svg;
 }
 function renderDashboard(data) {
-  const grid = el('div', 'admin-bento');
-  const tile = (title, className, description = '') => {
-    const node = el('section', `admin-bento-tile ${className}`);
-    const heading = el('div', 'admin-bento-heading');
-    heading.append(el('h2', '', title));
-    if (description) heading.append(el('p', '', description));
-    node.append(heading);
+  const grid = el('div', 'admin-web3-grid');
+  const currency = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(Number(value) || 0);
+  const users = data.users || {}, workspace = data.workspace || {}, billing = data.billing || {};
+  const stages = Array.isArray(workspace.stages) ? workspace.stages : [];
+  const verifiedPercent = users.total ? Math.round(users.verified / users.total * 100) : 0;
+  const contactPercent = workspace.leads ? Math.round(workspace.contacted / workspace.leads * 100) : 0;
+  const maxStage = Math.max(...stages.map(item => Number(item.count) || 0), 1);
+  const tile = (title, className, note = '') => {
+    const node = el('section', `admin-web3-tile ${className}`);
+    const header = el('header', 'admin-web3-tile-head');
+    header.append(el('h2', '', title));
+    if (note) header.append(el('span', 'admin-web3-note', note));
+    node.append(header);
     return node;
   };
   const stat = (parent, label, value, note = '') => {
-    const item = el('div', 'admin-bento-stat');
-    item.append(el('span', '', label), el('strong', '', value));
-    if (note) item.append(el('small', '', note));
-    parent.append(item);
-    return item;
+    const node = el('div', 'admin-web3-stat');
+    node.append(el('span', '', label), el('strong', '', value));
+    if (note) node.append(el('small', '', note));
+    parent.append(node);
+    return node;
   };
-  const progress = (parent, label, value, percent, colorClass = '') => {
-    const wrap = el('div', 'admin-bento-progress');
-    const caption = el('div', 'admin-bento-progress-label');
-    caption.append(el('span', '', label), el('strong', '', `${value} · ${percent}%`));
-    const track = el('div', 'admin-progress-track');
+  const progress = (parent, label, value, percent, accent = false) => {
+    const wrap = el('div', `admin-web3-progress${accent ? ' is-accent' : ''}`);
+    const labelRow = el('div', 'admin-web3-progress-label');
+    labelRow.append(el('span', '', label), el('strong', '', `${value} · ${percent}%`));
+    const track = el('div', 'admin-web3-track');
     track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', label);
     track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100'); track.setAttribute('aria-valuenow', String(percent));
-    const fill = el('span', `admin-progress-fill ${colorClass}`); fill.style.width = `${percent}%`; track.append(fill);
-    wrap.append(caption, track); parent.append(wrap);
+    const fill = el('span', 'admin-web3-fill'); fill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    track.append(fill); wrap.append(labelRow, track); parent.append(wrap);
   };
-  const currency = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0);
-  const verifiedPercent = data.users.total ? Math.round(data.users.verified / data.users.total * 100) : 0;
-  const contactPercent = data.workspace.leads ? Math.round(data.workspace.contacted / data.workspace.leads * 100) : 0;
-  const userTile = tile('Visão da plataforma', 'admin-bento-hero', 'SearchForLeads · resumo da operação');
-  const heroValue = el('div', 'admin-bento-hero-value');
-  const heroCopy = el('div', 'admin-bento-hero-copy');
-  heroCopy.append(el('span', '', 'CONTAS CADASTRADAS'), el('strong', '', fmt(data.users.total)), el('small', '', data.users.partial ? 'Amostra de até 5.000 contas' : 'Base completa do Neon Auth'));
-  const active = el('div', 'admin-bento-live'); active.append(el('i', '', ''), el('span', '', `${fmt(data.users.active30)} ativos nos últimos 30 dias`));
-  heroValue.append(heroCopy, active); userTile.append(heroValue);
-  const chartLabel = el('div', 'admin-bento-chart-caption'); chartLabel.append(el('span', '', 'Novas contas'), el('span', '', 'Últimos 12 meses'));
-  const chart = el('div', 'admin-bento-user-chart'); chart.append(financeLineChart(data.users.months, 'admin-bento-user-svg', '#8caeff'));
-  userTile.append(chartLabel, chart);
+  const topbar = el('div', 'admin-web3-topbar');
+  const brand = el('span', 'admin-web3-pill'); brand.append(el('i', '', ''), 'SearchForLeads');
+  const owner = $('#owner-email').textContent || 'Admin';
+  topbar.append(brand, el('span', 'admin-web3-account', owner));
 
-  const sales = tile('Receita e assinaturas', 'admin-bento-sales', 'Pagamentos confirmados pela Cakto');
-  const billingReady = data.billing.available === true;
-  stat(sales, 'Receita confirmada', billingReady ? currency(data.billing.revenue) : '—', billingReady ? 'Total dos pagamentos aprovados' : 'Aguardando conexão dos pagamentos');
-  const salesStats = el('div', 'admin-bento-stat-row');
-  stat(salesStats, 'Pagamentos', billingReady ? fmt(data.billing.paidOrders) : '—');
-  stat(salesStats, 'Assinaturas ativas', billingReady ? fmt(data.billing.activeSubscriptions) : '—');
-  stat(salesStats, 'Em teste', billingReady ? fmt(data.billing.trials) : '—');
-  sales.append(salesStats);
+  const hero = tile('Resumo da plataforma', 'admin-web3-hero', users.partial ? 'AMOSTRA' : 'VISÃO GERAL');
+  const heroTop = el('div', 'admin-web3-hero-top');
+  const heroMain = el('div', 'admin-web3-hero-main');
+  heroMain.append(el('span', 'admin-web3-overline', 'CONTAS CADASTRADAS'), el('strong', 'admin-web3-value', fmt(users.total || 0)));
+  heroMain.append(el('span', 'admin-web3-subline', users.partial ? `Amostra de ${fmt(users.sampled || users.total || 0)} contas` : 'Base completa do Neon Auth'));
+  const activeBadge = el('span', 'admin-web3-live'); activeBadge.append(el('i', '', ''), `${fmt(users.active30 || 0)} ativos · 30 dias`);
+  heroTop.append(heroMain, activeBadge);
+  hero.append(heroTop);
+  const months = Array.isArray(users.months) ? users.months : [];
+  const maxUsers = Math.max(...months.map(item => Number(item.count) || 0), 1);
+  const bars = el('div', 'admin-web3-month-bars');
+  bars.setAttribute('role', 'img'); bars.setAttribute('aria-label', 'Novas contas por mês nos últimos 12 meses');
+  months.forEach((item, index) => {
+    const bar = el('span', 'admin-web3-month-bar');
+    bar.style.setProperty('--bar-height', `${Math.max(5, (Number(item.count || 0) / maxUsers) * 100)}%`);
+    bar.style.transitionDelay = `${index * 35}ms`;
+    bars.append(bar);
+  });
+  const chartCaption = el('div', 'admin-web3-chart-caption'); chartCaption.append(el('span', '', 'NOVOS CADASTROS'), el('span', '', 'ÚLTIMOS 12 MESES'));
+  hero.append(chartCaption, bars);
 
-  const crm = tile('Atividade do CRM', 'admin-bento-crm', data.workspace.partial ? `Amostra dos ${fmt(data.workspace.sampled)} espaços mais recentes` : 'Dados dos espaços de trabalho conectados');
-  const crmStats = el('div', 'admin-bento-stat-row');
-  stat(crmStats, 'Espaços', fmt(data.workspace.workspaces));
-  stat(crmStats, 'Leads', fmt(data.workspace.leads));
-  stat(crmStats, 'Contatados', fmt(data.workspace.contacted));
-  crm.append(crmStats);
-  progress(crm, 'Leads contatados', fmt(data.workspace.contacted), contactPercent);
+  const sales = tile('Receita e assinaturas', 'admin-web3-revenue', billing.available ? 'CAKTO · SINCRONIZADO' : 'CAKTO · AGUARDANDO');
+  const revenue = stat(sales, 'Receita confirmada', billing.available ? currency(billing.revenue) : '—', billing.available ? 'Pagamentos aprovados' : 'Nenhum dado de cobrança disponível');
+  revenue.classList.add('admin-web3-revenue-main');
+  const salesFoot = el('div', 'admin-web3-mini-stats');
+  stat(salesFoot, 'Pagamentos', billing.available ? fmt(billing.paidOrders || 0) : '—');
+  stat(salesFoot, 'Assinaturas', billing.available ? fmt(billing.activeSubscriptions || 0) : '—');
+  sales.append(salesFoot);
 
-  const accounts = tile('Contas verificadas', 'admin-bento-verified', 'Qualidade da base de usuários');
-  stat(accounts, 'E-mails confirmados', fmt(data.users.verified), `${verifiedPercent}% das contas`);
-  progress(accounts, 'Verificação de e-mail', fmt(data.users.verified), verifiedPercent);
-  const extra = el('div', 'admin-bento-footnote');
-  extra.append(el('span', '', 'Ativos · 30 dias'), el('strong', '', fmt(data.users.active30)), el('span', '', 'Contas desativadas'), el('strong', '', fmt(data.users.disabled)));
-  accounts.append(extra);
+  const connections = tile('Conexões', 'admin-web3-connections', 'ESTADO DOS SERVIÇOS');
+  const neon = el('div', 'admin-web3-connection'); neon.append(el('i', 'is-connected', ''), el('span', '', 'Neon'), el('strong', '', 'Conectado'));
+  const caktoReady = billing.available === true;
+  const cakto = el('div', 'admin-web3-connection'); cakto.append(el('i', caktoReady ? 'is-connected' : 'is-pending', ''), el('span', '', 'Cakto'), el('strong', '', caktoReady ? `${fmt(billing.webhookEvents || 0)} eventos` : 'Sem sincronização'));
+  connections.append(neon, cakto, el('p', 'admin-web3-footnote', 'Os checkouts da interface seguem desativados enquanto a busca real não estiver disponível.'));
 
-  const integrations = tile('Conexões', 'admin-bento-integrations', 'Estado dos serviços de dados');
-  const neonStatus = el('div', 'admin-bento-connection');
-  neonStatus.append(el('span', 'admin-bento-connection-dot is-ready'), el('span', '', 'Neon'), el('strong', '', 'Conectado'));
-  const hasWebhookEvents = data.billing.webhookEvents > 0;
-  const caktoStatus = el('div', 'admin-bento-connection');
-  caktoStatus.append(el('span', `admin-bento-connection-dot ${hasWebhookEvents ? 'is-ready' : 'is-pending'}`), el('span', '', 'Cakto'), el('strong', '', hasWebhookEvents ? `${fmt(data.billing.webhookEvents)} eventos` : 'Sem eventos recebidos'));
-  integrations.append(neonStatus, caktoStatus, el('p', 'admin-bento-footnote', data.billing.reason || 'A integração da Cakto ainda não foi ativada.'));
+  const chart = tile('Receita mensal', 'admin-web3-chart', 'ÚLTIMOS 12 MESES');
+  const revenueTotal = el('div', 'admin-web3-chart-total');
+  revenueTotal.append(el('strong', '', billing.available ? currency(billing.revenue) : '—'), el('span', '', 'pagamentos confirmados'));
+  chart.append(revenueTotal);
+  const salesMonths = Array.isArray(billing.months) ? billing.months.map(item => ({ month: item.month, count: Number(item.revenue) || 0 })) : [];
+  const salesChart = el('div', 'admin-web3-sales-chart');
+  salesChart.append(financeLineChart(salesMonths, 'admin-web3-sales-svg', '#e8ff1f', 'Receita aprovada'));
+  chart.append(salesChart);
 
-  grid.append(userTile, sales, crm, accounts, integrations);
+  const stageTile = tile('Leads por etapa', 'admin-web3-stages', `${fmt(workspace.leads || 0)} LEADS`);
+  const rows = [...stages].sort((a, b) => b.count - a.count).slice(0, 5);
+  rows.forEach((item, index) => {
+    const row = el('div', 'admin-web3-stage-row');
+    const caption = el('div', 'admin-web3-stage-caption'); caption.append(el('span', '', item.name || item.key || 'Sem etapa'), el('strong', '', fmt(item.count || 0)));
+    const track = el('div', 'admin-web3-stage-track'); const fill = el('i', '');
+    fill.style.width = `${Math.max(0, Math.min(100, (Number(item.count || 0) / maxStage) * 100))}%`;
+    fill.style.setProperty('--stage-color', ['#e8ff1f', '#b7a1ff', '#86a9ff', '#f1f2f5', '#7a7e89'][index]);
+    track.append(fill); row.append(caption, track); stageTile.append(row);
+  });
+  if (!rows.length) stageTile.append(el('p', 'admin-web3-footnote', 'Ainda não há dados de etapas do CRM.'));
+
+  const accounts = tile('Atividade da base', 'admin-web3-active');
+  const activePercent = users.total ? Math.round((users.active30 || 0) / users.total * 100) : 0;
+  stat(accounts, 'Ativos nos últimos 30 dias', fmt(users.active30 || 0), `${activePercent}% da base`);
+  progress(accounts, 'E-mails verificados', fmt(users.verified || 0), verifiedPercent, true);
+  const accountFoot = el('div', 'admin-web3-footnote');
+  accountFoot.append(el('span', '', 'Contas desativadas'), el('strong', '', fmt(users.disabled || 0)));
+  accounts.append(accountFoot);
+
+  const crm = tile('Atividade do CRM', 'admin-web3-crm', workspace.partial ? `AMOSTRA · ${fmt(workspace.sampled || 0)} ESPAÇOS` : `${fmt(workspace.workspaces || 0)} ESPAÇOS`);
+  const crmValue = el('div', 'admin-web3-crm-value'); crmValue.append(el('strong', '', fmt(workspace.leads || 0)), el('span', '', 'leads salvos'));
+  crm.append(crmValue);
+  progress(crm, 'Leads contatados', fmt(workspace.contacted || 0), contactPercent);
+  const crmFooter = el('div', 'admin-web3-inline-stat'); crmFooter.append(el('span', '', 'Espaços conectados'), el('strong', '', fmt(workspace.workspaces || 0)));
+  crm.append(crmFooter);
+
+  const webhooks = tile('Eventos recebidos', 'admin-web3-events', 'WEBHOOK CAKTO');
+  const eventCount = Number(billing.webhookEvents || 0);
+  webhooks.append(el('strong', 'admin-web3-event-number', billing.available ? fmt(eventCount) : '—'));
+  webhooks.append(el('p', 'admin-web3-footnote', eventCount ? 'Eventos processados pelo endpoint seguro.' : 'Nenhum evento de pagamento recebido ainda.'));
+  const eventStatus = el('div', 'admin-web3-event-status');
+  eventStatus.append(el('i', eventCount ? 'is-live' : ''), el('span', '', eventCount ? 'Endpoint recebendo eventos' : 'Aguardando a primeira venda'));
+  webhooks.append(eventStatus);
+
+  const recent = tile('Atividade recente', 'admin-web3-activity', 'ADMINISTRAÇÃO');
+  const activity = Array.isArray(data.activity) ? data.activity : [];
+  activity.slice(0, 4).forEach(item => {
+    const row = el('div', 'admin-web3-activity-row');
+    const mark = el('span', 'admin-web3-activity-mark', '');
+    const copy = el('span', 'admin-web3-activity-copy');
+    copy.append(el('strong', '', item.action || 'Ação administrativa'), el('small', '', `${item.actor || 'Sistema'} · ${date(item.createdAt)}`));
+    const outcome = el('span', `admin-web3-outcome${item.outcome === 'success' ? ' is-ok' : ''}`, item.outcome || 'registrado');
+    row.append(mark, copy, outcome); recent.append(row);
+  });
+  if (!activity.length) recent.append(el('p', 'admin-web3-footnote', 'As ações recentes aparecerão aqui quando forem registradas.'));
+
+  grid.append(topbar, hero, sales, connections, chart, stageTile, accounts, crm, webhooks, recent);
   content.append(grid);
-  const tiles = [...grid.querySelectorAll('.admin-bento-tile')];
-  tiles.forEach((item, index) => { item.style.transitionDelay = `${index * 55}ms`; });
-  requestAnimationFrame(() => requestAnimationFrame(() => tiles.forEach(item => item.classList.add('is-visible'))));
+  const tiles = [...grid.querySelectorAll('.admin-web3-tile')];
+  tiles.forEach((item, index) => { item.style.transitionDelay = `${index * 45}ms`; });
+  requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.add('is-visible')));
 }
 function fact(label, value) {
   const node = el('div', 'admin-fact');

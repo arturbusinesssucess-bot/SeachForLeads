@@ -62,12 +62,27 @@ async function workspaceSummary(sql) {
 }
 async function billingSummary(sql) {
   await ensureCaktoSchema(sql);
-  const [sales, subscriptions, events] = await Promise.all([
+  const [sales, subscriptions, events, monthlySales] = await Promise.all([
     sql`SELECT count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue FROM sfl_cakto_orders WHERE status = 'paid'`,
     sql`SELECT status, count(*)::integer AS count FROM sfl_cakto_subscriptions GROUP BY status`,
     sql`SELECT count(*)::integer AS count FROM sfl_cakto_events`,
+    sql`SELECT to_char(date_trunc('month', paid_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM') AS month,
+               count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue
+        FROM sfl_cakto_orders
+        WHERE status = 'paid' AND paid_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '11 months'
+        GROUP BY 1 ORDER BY 1`,
   ]);
   const byStatus = Object.fromEntries(subscriptions.map(row => [row.status, Number(row.count)]));
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(); date.setDate(1); date.setMonth(date.getMonth() - 11 + index);
+    const month = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(date);
+    return { month, count: 0, revenue: 0 };
+  });
+  const monthMap = new Map(monthlySales.map(row => [row.month, row]));
+  for (const month of months) {
+    const values = monthMap.get(month.month);
+    if (values) { month.count = Number(values.count); month.revenue = Number(values.revenue); }
+  }
   return {
     available: true,
     reason: 'Pagamentos recebidos pela Cakto e sincronizados pelo webhook.',
@@ -76,6 +91,7 @@ async function billingSummary(sql) {
     activeSubscriptions: Number(byStatus.active || 0),
     trials: Number(byStatus.trialing || 0),
     webhookEvents: Number(events[0]?.count || 0),
+    months,
   };
 }
 async function salesView(sql) {
@@ -110,9 +126,14 @@ async function salesView(sql) {
   };
 }
 export async function loadAdminView(view, params, { sql }) {
-  if (view === 'overview' || view === 'analytics') {
-    const [users, workspace, billing] = await Promise.all([userSummary(sql), workspaceSummary(sql), billingSummary(sql)]);
-    return { users, workspace, billing };
+    if (view === 'overview' || view === 'analytics') {
+    const [users, workspace, billing, activity] = await Promise.all([
+      userSummary(sql), workspaceSummary(sql), billingSummary(sql),
+      view === 'overview'
+        ? sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 4`
+        : Promise.resolve([]),
+    ]);
+    return { users, workspace, billing, activity: activity.map(row => ({ id: String(row.id), action: row.action, createdAt: asIso(row.created_at), actor: row.actor, outcome: row.outcome })) };
   }
   if (view === 'users') {
     const q = (params.get('q') || '').trim();
