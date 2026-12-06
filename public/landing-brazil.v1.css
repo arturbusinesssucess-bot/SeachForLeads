@@ -97,7 +97,7 @@
 
 .typeset-landing .landing-channels-orbit {
   position: relative;
-  width: min(100%, 440px);
+  width: min(100%, 550px);
   aspect-ratio: 1;
   margin-inline: auto;
   color: #f2f4f8;
@@ -122,8 +122,8 @@
   position: absolute;
   inset: 50% auto auto 50%;
   display: grid;
-  width: 104px;
-  height: 104px;
+  width: 130px;
+  height: 130px;
   place-items: center;
   border: 1px solid rgba(177, 187, 207, .22);
   border-radius: 50%;
@@ -138,9 +138,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 42px;
-  height: 42px;
-  margin: -21px 0 0 -21px;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
   border: 1px solid rgba(177, 187, 207, .34);
   border-radius: 50%;
   background: #090a0d;
@@ -149,9 +149,9 @@
 }
 
 .typeset-landing .landing-orbit-node--outer {
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
 }
 
 .typeset-landing .landing-channels-kicker {
@@ -170,6 +170,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .typeset-landing .landing-orbit-node {
     animation: landing-orbit var(--duration, 20s) linear infinite;
+  }
+
+  .typeset-landing .landing-orbit-node:not(.landing-orbit-node--outer) {
+    animation-direction: reverse;
   }
 }
 
