@@ -1,4 +1,4 @@
-const MAP_HOSTS = new Set(["google.com", "www.google.com", "maps.google.com", "maps.app.goo.gl"]);
+const MAP_HOSTS = new Set(["google.com", "www.google.com", "maps.google.com", "maps.app.goo.gl", "openstreetmap.org", "www.openstreetmap.org"]);
 const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com", "m.instagram.com"]);
 const INSTAGRAM_NON_PROFILES = new Set(["about", "accounts", "direct", "explore", "p", "reel", "reels", "stories", "tv"]);
 
@@ -66,7 +66,7 @@ export function readLeadContact(lead) {
   if (source) details.source = source;
   if (dialLeadPhone(phone)) details.phone = phone;
   if (website) details.website = website.href;
-  if (map && MAP_HOSTS.has(map.hostname) && (map.hostname.startsWith("maps.") || map.pathname.startsWith("/maps"))) details.mapsUrl = map.href;
+  if (map && MAP_HOSTS.has(map.hostname) && (map.hostname.startsWith("maps.") || map.pathname.startsWith("/maps") || map.hostname.endsWith("openstreetmap.org"))) details.mapsUrl = map.href;
   if (whatsapp) details.whatsapp = whatsapp;
   if (instagram) details.instagram = instagram;
   if (typeof lead.websiteChecked === "boolean") details.websiteChecked = lead.websiteChecked;
