@@ -1,27 +1,22 @@
 # Serviço de busca do SearchForLeads
 
-Este serviço implementa o contrato usado por api/search-trial.mjs: recebe os critérios de busca do Vercel, consulta o Google Places API (New) e devolve até 10 empresas no formato esperado pelo app.
+Este serviço recebe os critérios da API do app e consulta a instância privada do Overpass no VPS. Retorna até 10 empresas cadastradas no OpenStreetMap. A cobertura e os contatos dependem dos dados publicados no mapa; não consulta diretamente WhatsApp, Instagram ou Google e não inventa avaliações.
 
-## Segurança e cobrança
+## Fonte e atribuição
 
-- A imagem não contém chaves. Guarde GOOGLE_MAPS_API_KEY e LEAD_SEARCH_TOKEN somente em vps-search/.env no VPS.
-- O token deve ter pelo menos 32 caracteres e ser igual ao valor de produção LEAD_SEARCH_TOKEN configurado no Vercel.
-- Restrinja a chave Google à Places API (New), configure cotas e alertas de orçamento antes de ativar buscas. O serviço solicita nome, endereço, URL do Maps, telefone e site; os campos solicitados podem alterar o SKU cobrado.
-- Este repositório não contém credenciais, e a integração não faz chamadas até estar instalada, configurada com uma chave válida e receber uma busca autenticada.
-- Instagram não é descoberto por esta fonte. O serviço retorna links de Maps, site e WhatsApp quando os dados estiverem disponíveis no Google Places; o app pode continuar exibindo Instagram como indisponível.
+Os resultados usam dados do OpenStreetMap sob ODbL. O app exibe o crédito [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) junto aos resultados.
 
-## Executar no VPS
+## Implantar no VPS para teste
 
-1. Copie vps-search/.env.example para vps-search/.env no VPS.
-2. Gere um segredo forte para LEAD_SEARCH_TOKEN (por exemplo, openssl rand -hex 32) e guarde-o em um gerenciador de senhas. Coloque a mesma string no ambiente Production do Vercel.
-3. Preencha GOOGLE_MAPS_API_KEY apenas depois de restringir a chave e configurar limites de uso no Google Cloud.
-4. Defina as permissões do arquivo para o root (chmod 600 vps-search/.env).
-5. Inicie a imagem com cd vps-search && docker compose up -d --build.
+Pré-requisito: o container `sfl-overpass` está em execução e na rede Docker externa `sfl-search`.
 
-O container escuta na porta 3000 internamente, publicada apenas em 127.0.0.1:3001 no VPS. O endpoint /health pode ser conferido localmente; /search exige Authorization: Bearer <LEAD_SEARCH_TOKEN>. Ainda será necessário configurar um domínio com HTTPS e um proxy reverso para o Vercel alcançar /search. Não abra portas públicas até essa etapa estar configurada.
+1. Clone a branch `vps-overpass-search` do repositório para `/srv/searchforleads/app`.
+2. Em `/srv/searchforleads/app/vps-search`, crie `.env` com um token aleatório de no mínimo 32 caracteres. Mantenha o token privado e configure o mesmo valor no Vercel como `LEAD_SEARCH_TOKEN`. Não envie o token pelo chat.
+3. Restrinja o arquivo: `chmod 600 .env`.
+4. Inicie os dois containers: `docker compose up -d --build`.
+5. Veja os logs de `cloudflared` até aparecer um endereço `https://….trycloudflare.com`. Esse é um túnel rápido temporário para teste.
+6. No Vercel, configure `LEAD_SEARCH_URL=https://….trycloudflare.com/search` e `LEAD_SEARCH_TOKEN` como segredo. Depois redeploy a aplicação.
 
-No Vercel Production, após publicar o serviço com HTTPS:
+O Compose não publica portas do serviço nem do Overpass no IP do VPS. O túnel encaminha apenas para o gateway autenticado. A URL `trycloudflare.com` é temporária, muda se o túnel for recriado e não tem garantia de disponibilidade; use-a só para validar. Se reiniciar o túnel e a URL mudar, atualize `LEAD_SEARCH_URL` no Vercel e faça novo deploy.
 
-- LEAD_SEARCH_URL=https://<dominio-do-servico>/search
-- LEAD_SEARCH_TOKEN=<o mesmo segredo salvo no VPS>
-
+Sem `LEAD_SEARCH_URL`, a API do app continua no modo de demonstração com empresas fictícias.
