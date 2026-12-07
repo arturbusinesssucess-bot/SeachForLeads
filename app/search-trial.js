@@ -353,7 +353,18 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       items.append(item);
     }
     results.replaceChildren(items);
-    document.querySelector("#trial-results-summary").textContent = mode === "trial" ? `${scope} · Resultados fictícios do teste` : scope;
+    const summary = document.querySelector("#trial-results-summary");
+    if (mode === "trial") {
+      summary.textContent = `${scope} · Resultados fictícios do teste`;
+    } else {
+      summary.replaceChildren(document.createTextNode(`${scope} · Fonte: `));
+      const credit = document.createElement("a");
+      credit.href = "https://www.openstreetmap.org/copyright";
+      credit.textContent = "© OpenStreetMap contributors";
+      credit.target = "_blank";
+      credit.rel = "noopener noreferrer";
+      summary.append(credit);
+    }
     document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);
     resultStatus.textContent = batch.length ? "" : "Nenhuma empresa encontrada neste recorte.";
     syncButtons();
