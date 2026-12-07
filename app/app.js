@@ -486,6 +486,8 @@ async function applyAuthUser(user) {
     authView.dataset.auth = "ready";
     // Open the authenticated shell even if optional legacy migration is slow.
     appLoading.finishStartup();
+    // Avoid leaving the Search view on its restoration placeholder if a later startup step fails.
+    if (activeView === "search") showSearchScreen("intro", false);
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
     // Copy old data before modules can seed Neon with their default values.
     // A failed import leaves the Firebase workspace intact for recovery.
