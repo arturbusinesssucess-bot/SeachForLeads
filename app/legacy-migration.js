@@ -19,6 +19,16 @@ function currentLegacyUser(auth) {
   });
 }
 
+function withTimeout(promise, milliseconds, label) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error(label + ' demorou demais.')), milliseconds);
+    }),
+  ]).finally(() => window.clearTimeout(timer));
+}
+
 export async function migrateLegacyWorkspace(authClient, neonUser) {
   if (!neonUser?.email || !neonUser.emailVerified) return false;
   const marker = `sfl:neon-migrated:${neonUser.uid}`;
@@ -35,19 +45,31 @@ export async function migrateLegacyWorkspace(authClient, neonUser) {
       localStorage.setItem(checked, String(Date.now()));
       return false;
     }
-    const snapshot = await getDoc(doc(getFirestore(legacyApp), 'sflWorkspaces', legacyUser.uid));
+    const snapshot = await withTimeout(
+      getDoc(doc(getFirestore(legacyApp), 'sflWorkspaces', legacyUser.uid)),
+      4500,
+      'A leitura do espaço antigo',
+    );
     if (!snapshot.exists()) {
       localStorage.setItem(checked, String(Date.now()));
       return false;
     }
-    const session = await authClient.getSession();
+    const session = await withTimeout(authClient.getSession(), 2500, 'A leitura da sessão');
     const token = session?.data?.session?.token;
     if (!token) return false;
-    const response = await fetch('/api/workspace-import', {
-      method: 'POST', credentials: 'same-origin', cache: 'no-store',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: neonUser.email, workspace: snapshot.data() }),
-    });
+    const controller = new AbortController();
+    const importTimeout = window.setTimeout(() => controller.abort(), 5000);
+    let response;
+    try {
+      response = await fetch('/api/workspace-import', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: neonUser.email, workspace: snapshot.data() }),
+        signal: controller.signal,
+      });
+    } finally {
+      window.clearTimeout(importTimeout);
+    }
     if (!response.ok) return false;
     const result = await response.json().catch(() => ({}));
     if (result.imported || result.alreadyPresent) {
