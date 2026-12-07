@@ -289,3 +289,13 @@
   .admin-fact-grid--crm .admin-fact span { font-size: 11px; line-height: 1.35; }
   .admin-log-footnote { font-size: 11px; line-height: 1.5; }
 }
+
+
+.admin-user-name { display: flex; align-items: center; gap: 12px; color: #e5eaf3; font-weight: 550; }
+.admin-user-copy { display: grid; min-width: 0; gap: 3px; }
+.admin-user-copy strong { color: #e5eaf3; font-weight: 550; }
+.admin-user-name small { overflow-wrap: anywhere; white-space: normal; }
+.admin-user-avatar { display: block; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; }
+.avatar-gradient { border: 0 !important; border-radius: 50% !important; background-image: var(--avatar-gradient) !important; background-size: 220% 220%; animation: avatar-gradient-motion 6s ease-in-out infinite; }
+@keyframes avatar-gradient-motion { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .avatar-gradient { animation: none; background-position: 50% 50%; } }
