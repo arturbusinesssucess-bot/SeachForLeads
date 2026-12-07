@@ -785,16 +785,23 @@
 .crm-view .crm-empty .search-primary { min-height: 44px; padding: 0 20px; font-size: 13px; }
 .crm-view .crm-controls { margin-bottom: 22px; }
 .crm-view .crm-tools { align-items: end; justify-content: space-between; gap: 10px; min-width: 0; }
-.crm-search-form { flex: 1; min-width: 0; max-width: 28rem; }
-.crm-search-form > label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+.crm-search-form { flex: 1; min-width: 0; max-width: 34rem; }
+.crm-search-form > label { display: block; margin-bottom: 9px; color: var(--app-text); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
 .crm-view .crm-search {
   display: grid;
-  grid-template-columns: clamp(90px, 35%, 136px) minmax(0, 1fr) 46px;
+  grid-template-columns: clamp(104px, 30%, 148px) minmax(0, 1fr) 50px;
   align-items: stretch;
-  min-height: 46px;
-  border: 1px solid var(--app-line);
-  border-radius: 10px;
-  background: #101318;
+  min-height: 52px;
+  border: 1px solid color-mix(in srgb, var(--app-line) 88%, #7c91ff 12%);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #11141a, #0d1015);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 8px 24px rgba(0,0,0,.12);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.crm-view .crm-search:hover { border-color: color-mix(in srgb, var(--app-line) 66%, #8b9aff 34%); }
+.crm-view .crm-search:focus-within {
+  border-color: #8497ff;
+  box-shadow: 0 0 0 3px rgba(132,151,255,.15), inset 0 1px 0 rgba(255,255,255,.04);
 }
 .crm-search > .app-select { gap: 0; }
 .crm-search > .app-select .app-select-trigger,
@@ -802,7 +809,7 @@
 .crm-search > input,
 .crm-search > .crm-search-submit {
   min-width: 0;
-  min-height: 44px;
+  min-height: 50px;
   border: 0;
   background: transparent;
   color: var(--app-text);
@@ -813,8 +820,8 @@
 .crm-search > .app-select .app-select-trigger {
   justify-content: space-between;
   gap: 8px;
-  padding: 0 10px;
-  border-radius: 9px 0 0 9px;
+  padding: 0 14px;
+  border-radius: 12px 0 0 12px;
 }
 .crm-search > .app-select .app-select-trigger::after {
   flex: none;
@@ -829,28 +836,33 @@
 }
 .crm-search > input {
   width: 100%;
-  padding-inline: 10px;
+  padding-inline: 14px;
   border-inline: 1px solid var(--app-line);
   border-radius: 0;
 }
-.crm-search > input::placeholder { color: var(--app-muted); }
+.crm-search > input::placeholder { color: color-mix(in srgb, var(--app-muted) 86%, white 14%); }
 .crm-search > .crm-search-submit {
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 0 9px 9px 0;
-  background: var(--app-surface-raised);
+  border-radius: 0 12px 12px 0;
+  color: #e8ecff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background 160ms ease, color 160ms ease;
 }
 .crm-search > .app-select .app-select-trigger:hover:not(:disabled),
-.crm-search > .crm-search-submit:hover { background: #242831; }
+.crm-search > .crm-search-submit:hover { background: #202633; }
 .crm-search > .crm-search-submit:active { background: #2a303a; }
 .crm-search :is(input, select, .app-select-trigger, .crm-search-submit):focus-visible,
-.crm-search .app-select-trigger[aria-expanded="true"] { outline: 2px solid #a8b1ff; outline-offset: -2px; }
+.crm-search .app-select-trigger[aria-expanded="true"] { outline: 0; }
 .crm-search .app-select-trigger { -webkit-tap-highlight-color: transparent; }
 .crm-search .app-select-trigger:disabled,
 .crm-search .crm-search-submit:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .crm-view .crm-search { transition: none; }
+  .crm-search > .crm-search-submit { transition: none; }
+}
 .crm-view .crm-export { min-height: 44px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-surface); padding: 0 14px; color: var(--app-muted); font: inherit; font-size: 13px; }
 .crm-view .crm-export:disabled { opacity: .5; cursor: not-allowed; }
 .crm-view .crm-table-wrap { position: relative; min-height: 0; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-surface); overflow-x: auto; max-width: 100%; }
