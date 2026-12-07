@@ -1,0 +1,24 @@
+# SearchForLeads
+
+> Aplicativo web em português do Brasil para apoiar a prospecção B2B: encontrar empresas por nicho e região, organizar leads no CRM e acompanhar o funil de vendas.
+
+## Páginas públicas
+- Início: https://searchforleads.vercel.app/
+- Como funciona: https://searchforleads.vercel.app/#como-funciona
+- Planos: https://searchforleads.vercel.app/#planos
+- Política de privacidade: https://searchforleads.vercel.app/politica-de-privacidade
+- Política de cookies: https://searchforleads.vercel.app/politica-de-cookies
+- Termos de uso: https://searchforleads.vercel.app/termos-de-uso
+
+## Recursos
+- Pesquisa de empresas por nicho, estado e cidade.
+- Organização de leads em CRM e acompanhamento de etapas de venda.
+- Painel de Analytics para visualizar indicadores do funil.
+- Oportunidades de contato, como telefone, WhatsApp, Google Maps e site, quando disponíveis nos resultados.
+
+## Observações
+- As prévias da landing podem conter dados ilustrativos.
+- O FAQ informa que o modo de teste apresenta empresas fictícias.
+- A disponibilidade de resultados reais depende da integração de busca habilitada para a conta.
+- A área do aplicativo exige acesso por conta; não é conteúdo público de navegação.
+- O produto e a landing usam português do Brasil e atendem ao mercado brasileiro.
