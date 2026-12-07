@@ -1,3 +1,4 @@
+import { setAvatarGradient } from "/public/user-avatar.v1.js?v=avatar-gradients-20261207";
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
 const labels = { overview: ['Dashboard', 'Uma visão do produto, com dados reais e status das integrações.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Acompanhe pagamentos confirmados quando a integração estiver conectada.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados nas Configurações do app.']};
@@ -406,7 +407,12 @@ function renderUsers(data) {
     if (!filtered.length) results.append(empty(data.items.length ? 'Nenhum usuário nesta situação' : 'Nenhum usuário encontrado', data.items.length ? 'Troque o filtro de situação ou selecione todas.' : 'Confira o e-mail exato ou limpe a busca.'));
     else {
       const rows = filtered.map(user => {
-        const name = el('span', 'admin-user-name', user.name || 'Sem nome'); name.append(el('small', '', user.email));
+        const name = el('span', 'admin-user-name');
+        const avatar = el('span', 'admin-user-avatar');
+        setAvatarGradient(avatar, user.email || user.name);
+        const copy = el('span', 'admin-user-copy');
+        copy.append(el('strong', '', user.name || 'Sem nome'), el('small', '', user.email));
+        name.append(avatar, copy);
         const state = user.disabled ? 'disabled' : user.verified ? 'verified' : 'pending';
         const status = el('span', `badge ${state === 'verified' ? 'admin-badge--verified' : state === 'pending' ? 'admin-badge--pending' : 'muted'}`, user.disabled ? 'Desativado' : user.verified ? 'Verificado' : 'E-mail pendente');
         return { cells: [name, status, date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0] };
