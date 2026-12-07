@@ -67,6 +67,7 @@
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
     <link rel="stylesheet" href="/public/landing-media-layout.v1.css?v=landing-spacing-20261206" />
     <link rel="stylesheet" href="/public/landing-brazil.v1.css?v=mapa-brasil-layout-20261206" />
+    <link rel="stylesheet" href="/public/orbit-rotation.v1.css?v=orbit-rotation-20261207" />
   </head>
   <body class="typeset-landing">
     <div class="site-shell">
@@ -198,7 +199,7 @@
         </section>
 
         <section class="landing-product landing-channels animar" aria-labelledby="channels-title">
-          <div class="landing-channels-orbit" style="min-height: min(52vw, 640px)" aria-hidden="true"></div>
+          <div id="landing-orbit-rotation" class="landing-channels-orbit" style="min-height: min(52vw, 640px)" aria-hidden="true"></div>
           <div class="landing-product-heading landing-channels-copy landing-rise" style="--i:1">
             <p class="landing-channels-kicker">Depois de encontrar a empresa</p>
             <h2 id="channels-title">Continue a prospecção pelos canais disponíveis.</h2>
@@ -405,6 +406,7 @@
       <button class="privacy-notice-dismiss" id="privacy-notice-dismiss" type="button">Entendi</button>
     </aside>
 
+    <script defer src="/public/orbit-rotation.v1.js?v=orbit-rotation-20261207"></script>
     <script type="module" src="script.js?v=cakto-checkout-20261206"></script>
   </body>
 </html>
