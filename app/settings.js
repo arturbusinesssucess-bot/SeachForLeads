@@ -123,7 +123,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     root.querySelector("#settings-profile-email").textContent = email;
     root.querySelector("#settings-account-name").textContent = display;
     root.querySelector("#settings-account-email").textContent = email || "E-mail não informado";
-    root.querySelector("#settings-profile-avatar").textContent = display.split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0] || "").join("").toLocaleUpperCase("pt-BR");
+    setAvatarGradient(root.querySelector("#settings-profile-avatar"), email || display);
     emailInput.value = email;
   }
 
