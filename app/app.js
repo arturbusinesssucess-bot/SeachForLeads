@@ -5,6 +5,7 @@ if ("serviceWorker" in navigator && window.isSecureContext) {
 }
 
 import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
+import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
@@ -309,7 +310,7 @@ const settingsWorkspace = initializeSettings({
     document.querySelector("#account-name").textContent = name;
     const firstName = name.trim().split(/\s+/)[0].split(/[._-]/)[0] || "você";
     document.querySelector("#home-greeting-name").textContent = firstName.charAt(0).toLocaleUpperCase("pt-BR") + firstName.slice(1);
-    document.querySelector("#account-avatar").textContent = Array.from(name)[0]?.toLocaleUpperCase("pt-BR") || "S";
+    setAvatarGradient(document.querySelector("#account-avatar"), document.querySelector("#account-email").textContent || name);
   },
 });
 document.querySelector("#crm-configure-pipeline").addEventListener("click", () => {
@@ -481,7 +482,7 @@ async function applyAuthUser(user) {
     const firstName = name.trim().split(/\s+/)[0].split(/[._-]/)[0] || "você";
     document.querySelector("#home-greeting-name").textContent = firstName.charAt(0).toLocaleUpperCase("pt-BR") + firstName.slice(1);
     document.querySelector("#account-email").textContent = user.email || "";
-    document.querySelector("#account-avatar").textContent = Array.from(name)[0]?.toLocaleUpperCase("pt-BR") || "S";
+    setAvatarGradient(document.querySelector("#account-avatar"), user.email || name);
     authView.dataset.auth = "ready";
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
     // Copy old data before modules can seed Neon with their default values.
