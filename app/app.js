@@ -484,6 +484,8 @@ async function applyAuthUser(user) {
     document.querySelector("#account-email").textContent = user.email || "";
     setAvatarGradient(document.querySelector("#account-avatar"), user.email || name);
     authView.dataset.auth = "ready";
+    // Open the authenticated shell even if optional legacy migration is slow.
+    appLoading.finishStartup();
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
     // Copy old data before modules can seed Neon with their default values.
     // A failed import leaves the Firebase workspace intact for recovery.
@@ -500,7 +502,15 @@ async function refreshAuthState() {
   if (!auth || authRefreshPending) return;
   authRefreshPending = true;
   try { await applyAuthUser(await readNeonSession(auth)); }
-  catch { if (lastAuthUid === undefined) appLoading.failStartup(); }
+  catch {
+    if (lastAuthUid === undefined) {
+      appLoading.failStartup();
+    } else {
+      // A partial secondary bootstrap failure must not trap an authenticated user on the loader.
+      authView.dataset.auth = "ready";
+      appLoading.finishStartup();
+    }
+  }
   finally { authRefreshPending = false; }
 }
 
