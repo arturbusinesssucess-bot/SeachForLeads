@@ -18,7 +18,7 @@
 
 .typeset-landing .landing-brazil-map img {
   display: block;
-  width: min(100%, clamp(260px, 32vw, 420px));
+  width: min(100%, clamp(300px, 36vw, 480px));
   height: auto;
   border: 0;
   border-radius: 0;
@@ -66,7 +66,7 @@
   }
 
   .typeset-landing .landing-brazil-map img {
-    width: min(72vw, 280px);
+    width: min(82vw, 320px);
   }
 
   .typeset-landing .landing-brazil-copy {
