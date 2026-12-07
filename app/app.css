@@ -696,8 +696,8 @@
 .sidebar-ui .account-avatar {
   flex-basis: 32px;
   border: 0;
-  border-radius: 8px;
-  background: var(--app-surface-raised);
+  border-radius: 50%;
+  background: transparent;
 }
 
 .sidebar-ui .account-copy strong { color: var(--app-text); font-size: 13px; }
@@ -930,4 +930,28 @@
 }
 .product-app .search-view .search-intro > #open-search-form {
   margin-top: 20px;
+}
+
+
+.avatar-gradient {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-image: var(--avatar-gradient) !important;
+  background-size: 220% 220%;
+  animation: avatar-gradient-motion 6s ease-in-out infinite;
+}
+.settings-profile-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 50%;
+}
+@keyframes avatar-gradient-motion {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-gradient { animation: none; background-position: 50% 50%; }
 }
