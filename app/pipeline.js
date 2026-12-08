@@ -44,6 +44,7 @@ let rowStates = new WeakMap();
 let pipelineSync = null;
 let stopWatchingPipeline;
 let syncRevision = 0;
+let pipelineWritesEnabled = false;
 
 function copy(stages) { return stages.map(({ key, label, color }) => ({ key, label, color })); }
 function invalidStructure() { return new Error('Mantenha as quatro etapas abertas padrão e os resultados Fechado e Perdido.'); }
@@ -112,10 +113,11 @@ function dispatchChange() {
   window.dispatchEvent(new EventConstructor('sfl:pipeline-changed', { detail: { uid: currentUser, stages: getPipeline() } }));
 }
 
-export function setPipelineUser(uid) {
+export function setPipelineUser(uid, { readOnly = false } = {}) {
   const nextUser = typeof uid === 'string' && uid.trim() && uid.length <= 128 && !/[\u0000-\u001f\u007f]/u.test(uid) ? uid : null;
   if (nextUser !== currentUser) rowStates = new WeakMap();
   currentUser = nextUser;
+  pipelineWritesEnabled = Boolean(currentUser) && !readOnly;
   const revision = ++syncRevision;
   stopWatchingPipeline?.();
   stopWatchingPipeline = undefined;
@@ -129,7 +131,7 @@ export function setPipelineUser(uid) {
   }
   currentStages = loaded;
   dispatchChange();
-  if (currentUser && typeof window !== 'undefined') connectPipeline(currentUser, loaded, revision);
+  if (currentUser && typeof window !== 'undefined') connectPipeline(currentUser, loaded, revision, readOnly);
   return getPipeline();
 }
 
@@ -140,7 +142,7 @@ function applyPipeline(stages) {
   dispatchChange();
 }
 
-async function connectPipeline(uid, localStages, revision) {
+async function connectPipeline(uid, localStages, revision, readOnly = false) {
   const failed = () => {
     if (revision !== syncRevision) return;
     pipelineSync = null;
@@ -150,7 +152,7 @@ async function connectPipeline(uid, localStages, revision) {
     const sync = await import('./workspace-sync.js?v=neon-auth-20261205');
     if (revision !== syncRevision) return;
     const defaults = getDefaultPipeline();
-    if (JSON.stringify(defaults) !== JSON.stringify(localStages)) {
+    if (!readOnly && JSON.stringify(defaults) !== JSON.stringify(localStages)) {
       await sync.updateWorkspace(uid, ({ pipeline }) => pipeline === undefined ? { pipeline: localStages } : null)
         .catch(() => { /* Keep listening even when a legacy migration cannot be written. */ });
     }
@@ -167,7 +169,7 @@ async function connectPipeline(uid, localStages, revision) {
 
 export async function savePipeline(stages, expected = getPipeline()) {
   if (!currentUser) throw new Error('Entre na sua conta para salvar o funil.');
-  if (!pipelineSync) throw storageFailure();
+  if (!pipelineWritesEnabled || !pipelineSync) throw storageFailure();
   const normalized = validatePipeline(stages, expected);
   const uid = currentUser;
   const revision = syncRevision;
