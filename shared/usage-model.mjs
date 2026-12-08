@@ -21,7 +21,7 @@ function capacityCard(key, label, used, limit, unit, confirmed = true) {
 
 export function buildUsageCards({ signedIn = false, access = null, crmCount = null, crmConfirmed = false, search = null, pipelineCount = null } = {}) {
   const planName = !signedIn ? 'Entre na sua conta' : access === null ? 'Verificando acesso'
-    : !access.available ? 'Sem plano ativo' : access.plan || (access.mode === 'live' ? 'Acesso antecipado' : 'Plano de teste');
+    : access.verificationFailed ? 'Acesso não confirmado' : !access.available ? 'Sem plano ativo' : access.plan || (access.mode === 'live' ? 'Acesso antecipado' : 'Plano de teste');
   const crmLimit = Number.isInteger(access?.limits?.crm) ? access.limits.crm : USAGE_LIMITS.crm;
   const companyLimit = Number.isInteger(access?.limits?.companies) ? access.limits.companies : USAGE_LIMITS.search;
   const companiesUsed = Number.isInteger(access?.usage?.companies) ? access.usage.companies : null;
@@ -34,7 +34,7 @@ export function buildUsageCards({ signedIn = false, access = null, crmCount = nu
   companyCard.note = lastSearch === null ? 'Até 10 empresas por busca.'
     : `Até 10 por busca. Última busca: ${lastSearch} ${lastSearch === 1 ? 'empresa encontrada' : 'empresas encontradas'}.`;
   return [
-    { key: 'access', label: 'Plano em uso', value: planName, suffix: '', detail: access?.accessUntil ? `Acesso até ${new Date(access.accessUntil).toLocaleDateString('pt-BR')}.` : access?.available ? 'Plano e acesso ativos nesta conta.' : 'Assinaturas dos planos Start, Reach e Expansion liberam a busca após a confirmação do pagamento.', state: 'plan' },
+    { key: 'access', label: 'Plano em uso', value: planName, suffix: '', detail: access?.accessUntil ? `Acesso até ${new Date(access.accessUntil).toLocaleDateString('pt-BR')}.` : access?.available ? 'Plano e acesso ativos nesta conta.' : access?.verificationFailed ? 'Recarregue a página para confirmar o acesso.' : 'Assinaturas dos planos Start, Reach e Expansion liberam a busca após a confirmação do pagamento.', state: 'plan' },
     crmCard,
     companyCard,
     capacityCard('pipeline', 'Etapas do funil', signedIn ? pipelineCount : null,
