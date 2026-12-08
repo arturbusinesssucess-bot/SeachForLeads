@@ -548,6 +548,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     });
     const unavailableMessage = "Não foi possível verificar o acesso à busca. Recarregue a página para tentar novamente.";
     let message = "";
+    let verificationFailed = false;
     try {
       const token = await user.getIdToken();
       if (current !== revision) return;
@@ -569,23 +570,26 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         accessPlan = null;
       }
       if (!access?.available) {
-        if (response.status === 401) {
-          message = "Sua sessão expirou. Entre novamente para fazer novas buscas.";
-        } else if (response.status === 403) {
+        if (response.ok && access?.available === false) {
           message = "Escolha um plano para liberar as buscas nesta conta.";
+        } else if (response.status === 401) {
+          message = "Sua sessão expirou. Entre novamente para fazer novas buscas.";
+          verificationFailed = true;
         } else {
           message = unavailableMessage;
+          verificationFailed = true;
         }
       }
     } catch {
       if (current !== revision) return;
       message = unavailableMessage;
+      verificationFailed = true;
     }
     status.textContent = "";
     accessStatus.textContent = message;
     accessStatus.hidden = !message;
     notice.hidden = !trialUser || !trialMode;
-    onAccess(trialUser ? { available: true, mode: trialMode ? "trial" : "live", plan: accessPlan?.plan, planStatus: accessPlan?.planStatus, billingPeriod: accessPlan?.billingPeriod, accessUntil: accessPlan?.accessUntil, limits: accessPlan?.limits, usage: accessPlan?.usage } : { available: false });
+    onAccess(trialUser ? { available: true, mode: trialMode ? "trial" : "live", plan: accessPlan?.plan, planStatus: accessPlan?.planStatus, billingPeriod: accessPlan?.billingPeriod, accessUntil: accessPlan?.accessUntil, limits: accessPlan?.limits, usage: accessPlan?.usage } : { available: false, verificationFailed });
     syncButtons();
   }
 
