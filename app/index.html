@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../styles.css?v=brand-cat" />
     <link rel="stylesheet" href="app.css?v=avatar-gradients-20261207" />
+    <link rel="stylesheet" href="/public/animated-shader-background.v1.css?v=search-shader-20261208" />
     <link rel="stylesheet" href="/public/app-selects.v1.css?v=crm-stage-counts" data-app-select-styles />
     <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=workspace-polish" />
     <link rel="stylesheet" href="/public/app-tabs-background.v1.css?v=solid-black-tabs-20261206" />
@@ -236,7 +237,8 @@
 
         <section class="app-view search-view" data-view="search" aria-label="Buscar empresas" hidden>
           <div class="search-dimensional-backdrop" aria-hidden="true">
-            <div class="search-dimensional-layer"><canvas class="search-dimensional-canvas"></canvas></div>
+            <div class="search-dimensional-layer"></div>
+            <div id="search-shader-root"></div>
             <div class="search-dimensional-shade"></div>
           </div>
           <header class="search-page-header"><h1 id="search-title" tabindex="-1">Leads</h1></header>
