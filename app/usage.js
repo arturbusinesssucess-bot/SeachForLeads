@@ -24,7 +24,12 @@ function usageIcon(key) {
 function accessPresentation(signedIn, access) {
   if (!signedIn) return { label: 'Sem sessão', tone: 'pending', description: 'Entre para acompanhar os recursos da sua conta.' };
   if (access == null) return { label: 'Verificando', tone: 'pending', description: 'Estamos conferindo a disponibilidade do seu acesso.' };
-  if (!access.available) return { label: 'Indisponível', tone: 'unavailable', description: 'A busca ainda não está liberada para esta conta.' };
+  if (!access.available) return access.planStatus === 'trial_expired'
+    ? { label: 'Trial encerrado', tone: 'unavailable', description: 'Seus 14 dias do Reach terminaram. Escolha um plano para continuar.' }
+    : { label: 'Indisponível', tone: 'unavailable', description: 'A busca ainda não está liberada para esta conta.' };
+  if (access.planStatus === 'trialing' && access.plan === 'Reach') {
+    return { label: 'Reach · teste grátis', tone: 'ready', description: 'Busca e CRM com os limites do Reach durante 14 dias.' };
+  }
   return access.mode === 'live'
     ? { label: access.plan ? `Plano ${access.plan}` : 'Antecipado', tone: 'ready', description: 'Seu acesso à busca de empresas está liberado.' }
     : { label: 'Demonstração', tone: 'ready', description: 'Explore o app com os recursos do acesso de teste.' };
