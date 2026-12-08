@@ -489,14 +489,16 @@ async function applyAuthUser(user) {
     // Avoid leaving the Search view on its restoration placeholder if a later startup step fails.
     if (activeView === "search") showSearchScreen("intro", false);
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
-    // Copy old data before modules can seed Neon with their default values.
+    // Start search access independently; the optional legacy CRM import can be slow.
+    const finishSearchLoading = appLoading.begin('search');
+    searchTrial.setUser(user, { deferCRM: true }).finally(finishSearchLoading);
+    // Copy old data before CRM sync can seed Neon with its default values.
     // A failed import leaves the Firebase workspace intact for recovery.
     await migrateLegacyWorkspace(auth, user);
     if (user.uid !== activeUser?.uid) return;
     setPipelineUser(user.uid);
     settingsWorkspace?.setUser(user);
-    const finishSearchLoading = appLoading.begin('search');
-    searchTrial.setUser(user).finally(finishSearchLoading);
+    searchTrial.connectWorkspace(user);
     appLoading.finishStartup();
 }
 

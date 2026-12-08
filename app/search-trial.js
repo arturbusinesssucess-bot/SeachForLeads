@@ -580,7 +580,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   return {
     openLead,
     moveLeadStage,
-    async setUser(user) {
+    async setUser(user, { deferCRM = false } = {}) {
       const current = ++revision;
       stopWatching?.();
       stopWatching = undefined;
@@ -625,7 +625,14 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (lastSearch) renderResults(lastSearch.leads, lastSearch.scope, lastSearch.mode, false);
       else showSearchScreen("intro", false);
 
-      await Promise.all([checkSearchAccess(user, current), connectCRM(account, current)]);
+      await Promise.all([
+        checkSearchAccess(user, current),
+        deferCRM ? Promise.resolve() : connectCRM(account, current),
+      ]);
+    },
+    async connectWorkspace(user) {
+      if (!user || user.uid !== uid) return;
+      await connectCRM(uid, revision);
     },
   };
 }
