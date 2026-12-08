@@ -9,10 +9,10 @@ import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradient
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
-import { initializeSettings } from "./settings.js?v=feedback-20261206";
+import { initializeSettings } from "./settings.js?v=pipeline-readonly-20261208";
 import { initializeUsage } from "./usage.js?v=brand-cat";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
-import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
+import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=pipeline-readonly-20261208";
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
 import { initializeSearchTrial } from "./search-trial.js?v=crm-delete-lead";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
@@ -484,6 +484,9 @@ async function applyAuthUser(user) {
     document.querySelector("#account-email").textContent = user.email || "";
     setAvatarGradient(document.querySelector("#account-avatar"), user.email || name);
     authView.dataset.auth = "ready";
+    // Read saved stages now; defer edits and default writes until legacy migration finishes.
+    setPipelineUser(user.uid, { readOnly: true });
+    settingsWorkspace?.setUser(user, { pipelinePending: true });
     // Open the authenticated shell even if optional legacy migration is slow.
     appLoading.finishStartup();
     // Avoid leaving the Search view on its restoration placeholder if a later startup step fails.
