@@ -103,30 +103,32 @@ function isAllowlisted(email, value) {
 export async function getAccountPlan(sql, claims, env = process.env, now = new Date()) {
   const email = cleanEmail(claims?.email);
   if (!email || claims?.emailVerified !== true || typeof claims?.sub !== 'string' || !claims.sub) {
-    return { plan: null, status: 'inactive', access: false, limits: PLAN_LIMITS.trial, usage: null, mode: env.LEAD_SEARCH_URL ? 'live' : 'trial' };
+    return { plan: null, status: 'unavailable', access: false, limits: PLAN_LIMITS.trial, usage: null };
   }
-  const rows = await sql`SELECT plan, billing_period, status, access_until
+  const rows = await sql`SELECT plan, billing_period, status, access_until, trial_ends_at
     FROM sfl_cakto_subscriptions WHERE email_key = ${email} LIMIT 1`;
   const subscription = rows[0];
   const accessUntil = subscription?.access_until ? new Date(subscription.access_until) : null;
   const paidAccess = Boolean(subscription && ['active', 'trialing', 'canceled', 'past_due'].includes(subscription.status)
     && accessUntil && Number.isFinite(accessUntil.getTime()) && accessUntil > now && PLAN_LIMITS[subscription.plan]);
-  const isTrial = !paidAccess && isAllowlisted(email, env.SEARCH_TRIAL_ALLOWED_EMAILS);
-  const plan = paidAccess ? subscription.plan : isTrial ? 'trial' : null;
+  const trialExpired = Boolean(subscription?.status === 'trialing' && accessUntil
+    && Number.isFinite(accessUntil.getTime()) && accessUntil <= now);
+  const plan = paidAccess || trialExpired ? subscription.plan : null;
   const limits = plan ? PLAN_LIMITS[plan] : PLAN_LIMITS.trial;
   const period = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(now);
   const usageRows = await sql`SELECT companies_used FROM sfl_cakto_search_usage WHERE user_id = ${claims.sub} AND period = ${period} LIMIT 1`;
   return {
     plan,
-    status: paidAccess ? subscription.status : isTrial ? 'trial' : 'inactive',
+    status: paidAccess ? subscription.status : trialExpired ? 'trial_expired' : 'inactive',
     billingPeriod: paidAccess ? subscription.billing_period : null,
-    access: paidAccess || isTrial,
+    access: paidAccess,
     mode: env.LEAD_SEARCH_URL ? 'live' : 'trial',
-    accessUntil: paidAccess && accessUntil ? accessUntil.toISOString() : null,
+    accessUntil: (paidAccess || trialExpired) && accessUntil ? accessUntil.toISOString() : null,
     limits,
     usage: { companies: Number(usageRows[0]?.companies_used || 0), period },
   };
 }
+
 
 export async function reserveSearchUsage(sql, userId, period, quantity, limit) {
   const rows = await sql`INSERT INTO sfl_cakto_search_usage (user_id, period, companies_used)
