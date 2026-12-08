@@ -3,6 +3,7 @@ import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-202
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
 const limit = 10;
+let crmLimit = 10;
 const trialLoadingMs = 10000;
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const countFormat = new Intl.NumberFormat("pt-BR");
@@ -28,7 +29,7 @@ function readLeads(value) {
   for (const lead of Array.isArray(value) ? value : []) {
     if (!isLead(lead) || unique.has(lead.id)) continue;
     unique.set(lead.id, lead);
-    if (unique.size === limit) break;
+    if (unique.size === crmLimit) break;
   }
   return [...unique.values()];
 }
@@ -141,14 +142,14 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     const availableChoices = [];
     for (const [id, { button, label, choice }] of resultButtons) {
       const stored = savedIds.has(id);
-      const full = saved.length >= limit;
+      const full = saved.length >= crmLimit;
       button.disabled = stored || full || !trialUser || !syncClient || savingResults;
       choice.disabled = button.disabled;
       if (stored || full) choice.checked = false;
       if (!choice.disabled) availableChoices.push(choice);
       button.dataset.saved = String(stored);
-      button.querySelector(".app-button-label").textContent = stored ? "Salvo" : full ? "Limite do teste" : "Salvar";
-      button.setAttribute("aria-label", stored ? "Lead salvo no CRM" : full ? "Limite de 10 leads salvos atingido" : label);
+      button.querySelector(".app-button-label").textContent = stored ? "Salvo" : full ? "Limite do plano" : "Salvar";
+      button.setAttribute("aria-label", stored ? "Lead salvo no CRM" : full ? `Limite de ${crmLimit} leads salvos atingido` : label);
     }
     const selected = availableChoices.filter((choice) => choice.checked).length;
     selectAll.disabled = !availableChoices.length;
@@ -288,18 +289,18 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         const savedIds = new Set(leads.map(({ id }) => id));
         const missing = readLeads(batch).filter(({ id }) => !savedIds.has(id));
         added = missing.length;
-        if (leads.length + added > limit) throw new Error("trial-limit");
+        if (leads.length + added > crmLimit) throw new Error("trial-limit");
         const savedAt = new Date().toISOString();
         return added ? [...missing.map((lead) => ({ ...lead, savedAt })), ...leads] : leads;
       });
       if (updated && activeResults === resultButtons) {
         const label = added === 1 ? "Lead salvo no CRM." : added ? `${added} leads salvos no CRM.` : "Esses leads já estão no CRM.";
-        resultStatus.textContent = `${label} ${saved.length} de ${limit} leads ${trialMode ? "do teste " : ""}salvos.`;
+        resultStatus.textContent = `${label} ${saved.length} de ${crmLimit} leads salvos.`;
       }
       if (updated && session === revision && added) onProgress("search", "save");
     } catch (error) {
       if (session === revision && activeResults === resultButtons) resultStatus.textContent = error.message === "trial-limit"
-        ? "A seleção ultrapassa o limite de 10 leads no CRM. Selecione menos empresas."
+        ? `A seleção ultrapassa o limite de ${crmLimit} leads no CRM. Selecione menos empresas.`
         : "Não foi possível sincronizar os leads. Verifique sua conexão e tente novamente.";
     } finally {
       if (session === revision) {
@@ -400,8 +401,13 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         body: JSON.stringify(input),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
       });
-      if (!response.ok) throw new Error("search-response");
-      const { leads, mode } = await response.json();
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.error === "MONTHLY_SEARCH_LIMIT" ? "monthly-limit" : "search-response");
+      const { leads, mode, usage } = payload;
+      if (usage && accessPlan) {
+        accessPlan = { ...accessPlan, usage };
+        onAccess(accessPlan);
+      }
       if (pendingSearch !== controller) return;
       if (!Array.isArray(leads) || leads.length > limit || !["trial", "live"].includes(mode)) throw new Error("search-results");
       const demo = mode === "trial";
@@ -415,9 +421,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         localStorage.setItem(lastSearchKey(uid), JSON.stringify({ leads: batch, scope, mode }));
       } catch { /* The results remain available while this page is open. */ }
       renderResults(batch, scope, mode);
-    } catch {
+    } catch (error) {
       if (pendingSearch !== controller) return;
-      status.textContent = "Não foi possível concluir a busca. Verifique sua conexão e tente novamente.";
+      status.textContent = error?.message === "monthly-limit"
+        ? "Você atingiu o limite mensal de empresas do seu plano. A cota será renovada no próximo mês."
+        : "Não foi possível concluir a busca. Verifique sua conexão e tente novamente.";
       showSearchScreen("form");
     } finally {
       if (pendingSearch === controller) {
@@ -496,6 +504,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     if (uid) renderRows();
   });
 
+  let accessPlan = null;
+
   async function checkSearchAccess(user, current) {
     const requestAccess = (token) => fetch("/api/search-trial", {
       headers: { Authorization: `Bearer ${token}` },
@@ -517,14 +527,21 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const access = response.ok ? await response.json() : null;
       if (current !== revision) return;
       if (access?.available === true) {
+        accessPlan = access;
         trialUser = user;
         trialMode = access.mode !== "live";
-      } else if (response.status === 401) {
-        message = "Sua sessão expirou. Entre novamente para fazer novas buscas.";
-      } else if (response.status === 403) {
-        message = "A busca de teste ainda não está liberada para esta conta.";
+        crmLimit = Number.isInteger(access.limits?.crm) && access.limits.crm > 0 ? access.limits.crm : 10;
       } else {
-        message = unavailableMessage;
+        accessPlan = null;
+      }
+      if (!access?.available) {
+        if (response.status === 401) {
+          message = "Sua sessão expirou. Entre novamente para fazer novas buscas.";
+        } else if (response.status === 403) {
+          message = "Escolha um plano para liberar as buscas nesta conta.";
+        } else {
+          message = unavailableMessage;
+        }
       }
     } catch {
       if (current !== revision) return;
@@ -534,7 +551,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     accessStatus.textContent = message;
     accessStatus.hidden = !message;
     notice.hidden = !trialUser || !trialMode;
-    onAccess({ available: Boolean(trialUser), mode: trialMode ? "trial" : "live" });
+    onAccess(trialUser ? { available: true, mode: trialMode ? "trial" : "live", plan: accessPlan?.plan, planStatus: accessPlan?.planStatus, billingPeriod: accessPlan?.billingPeriod, accessUntil: accessPlan?.accessUntil, limits: accessPlan?.limits, usage: accessPlan?.usage } : { available: false });
     syncButtons();
   }
 
@@ -558,7 +575,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         await sync.updateWorkspace(account, ({ leads }) => {
           const existing = readLeads(leads);
           const known = new Set(existing.map(({ id }) => id));
-          const missing = backup.filter(({ id }) => !known.has(id)).slice(0, limit - existing.length);
+          const missing = backup.filter(({ id }) => !known.has(id)).slice(0, Math.max(0, crmLimit - existing.length));
           return missing.length ? { leads: [...existing, ...missing] } : null;
         }).catch(() => { /* An old local backup must not block the live CRM subscription. */ });
       }
@@ -585,6 +602,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       stopWatching?.();
       stopWatching = undefined;
       uid = user?.uid ?? "";
+      accessPlan = null;
+      crmLimit = 10;
       onAccess(null);
       onSearchResult(null);
       trialUser = undefined;
@@ -625,10 +644,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (lastSearch) renderResults(lastSearch.leads, lastSearch.scope, lastSearch.mode, false);
       else showSearchScreen("intro", false);
 
-      await Promise.all([
-        checkSearchAccess(user, current),
-        deferCRM ? Promise.resolve() : connectCRM(account, current),
-      ]);
+      await checkSearchAccess(user, current);
+      if (current !== revision) return;
+      if (!deferCRM) await connectCRM(account, current);
     },
     async connectWorkspace(user) {
       if (!user || user.uid !== uid) return;

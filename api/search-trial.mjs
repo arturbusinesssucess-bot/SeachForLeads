@@ -1,7 +1,9 @@
 import { readLeadContact } from '../shared/lead-contact.mjs';
-import { verifySearchUser } from '../server/user-auth.mjs';
+import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { AdminError } from '../server/admin-auth.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
+import { ensureCaktoSchema, getAccountPlan, reserveSearchUsage, adjustSearchUsage } from '../server/cakto-billing.mjs';
+import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 
 const limit = 10;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
@@ -25,10 +27,7 @@ function makeResults({ niche, state, stateName, cityId, cityName, quantity }) {
   return Array.from({ length: Math.min(limit, quantity) }, (_, index) => ({
     id: JSON.stringify([normalized, state, cityId, index]),
     company: `Empresa de teste ${String(index + 1).padStart(2, "0")} · ${niche}`,
-    location,
-    category: niche,
-    stage: "new",
-    contacted: false,
+    location, category: niche, stage: "new", contacted: false,
   }));
 }
 
@@ -38,10 +37,7 @@ async function fetchVPSResults(criteria, env, fetchSearch) {
   const headers = { 'Content-Type': 'application/json' };
   if (env.LEAD_SEARCH_TOKEN) headers.Authorization = `Bearer ${env.LEAD_SEARCH_TOKEN}`;
   const response = await fetchSearch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(criteria),
-    redirect: 'error',
+    method: 'POST', headers, body: JSON.stringify(criteria), redirect: 'error',
     signal: AbortSignal.timeout(45000),
   });
   if (!response.ok) throw new Error('search-upstream');
@@ -49,41 +45,63 @@ async function fetchVPSResults(criteria, env, fetchSearch) {
   if (!Array.isArray(leads)) throw new Error('invalid-search-results');
   const results = new Map();
   for (const lead of leads.slice(0, criteria.quantity)) {
-    if (!validText(lead?.id, 300) || !validText(lead.company, 160) || !validText(lead.location, 100)) {
-      throw new Error('invalid-search-result');
-    }
+    if (!validText(lead?.id, 300) || !validText(lead.company, 160) || !validText(lead.location, 100)) throw new Error('invalid-search-result');
     const id = `vps:${lead.id.trim()}`;
-    results.set(id, {
-      id,
-      company: lead.company.trim(),
-      location: lead.location.trim(),
+    results.set(id, { id, company: lead.company.trim(), location: lead.location.trim(),
       category: validText(lead.category, 100) ? lead.category.trim() : criteria.niche,
-      ...readLeadContact(lead),
-      stage: 'new',
-      contacted: false,
-    });
+      ...readLeadContact(lead), stage: 'new', contacted: false });
   }
   return [...results.values()];
 }
 
-export function createSearchTrialHandler({ authenticate = verifySearchUser, env = process.env, fetchSearch = fetch } = {}) {
+async function authenticate(request) {
+  const origin = request.headers.get('origin');
+  if ((origin && origin !== new URL(request.url).origin) || (!origin && request.headers.get('sec-fetch-site') === 'cross-site')) throw new AdminError(403, 'ACCESS_DENIED');
+  const token = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1];
+  if (!token || token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
+  const claims = await verifyNeonToken(token);
+  if (claims.role !== 'authenticated' || claims.emailVerified !== true) throw new AdminError(403, 'ACCESS_DENIED');
+  return claims;
+}
+
+export function createSearchTrialHandler({ env = process.env, fetchSearch = fetch, getSql = neonSql, authenticateUser = authenticate } = {}) {
   return async function searchTrial(request) {
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
     try {
-      await authenticate(request, { allowedEmails: env.SEARCH_TRIAL_ALLOWED_EMAILS });
-      const mode = env.LEAD_SEARCH_URL ? 'live' : 'trial';
-      if (request.method === 'GET') return Response.json({ available: true, mode }, { headers });
+      const claims = await authenticateUser(request);
+      const sql = await ensureCaktoSchema(await ensureNeonSchema(getSql()));
+      const account = await getAccountPlan(sql, claims, env);
+      if (request.method === 'GET') return Response.json({
+        available: account.access, mode: account.mode, plan: account.plan,
+        planStatus: account.status, billingPeriod: account.billingPeriod || null,
+        accessUntil: account.accessUntil, limits: account.limits, usage: account.usage,
+      }, { headers });
+      if (request.method !== 'POST') return Response.json({ error: 'METHOD_NOT_ALLOWED' }, { status: 405, headers });
+      if (!account.access) return Response.json({ error: 'PLAN_REQUIRED', available: false }, { status: 403, headers });
       const criteria = readCriteria(await readJsonLimited(request, 4_000));
       if (!criteria) return Response.json({ error: 'invalid-search' }, { status: 400, headers });
-      if (mode === 'trial') return Response.json({ mode, leads: makeResults(criteria) }, { headers });
+      const usedAfterReserve = await reserveSearchUsage(sql, claims.sub, account.usage.period, criteria.quantity, account.limits.companies);
+      if (usedAfterReserve === null) return Response.json({
+        error: 'MONTHLY_SEARCH_LIMIT', limit: account.limits.companies, used: account.usage.companies,
+      }, { status: 429, headers });
+      if (account.mode !== 'live') {
+        const leads = makeResults(criteria);
+        await adjustSearchUsage(sql, claims.sub, account.usage.period, leads.length - criteria.quantity);
+        return Response.json({ mode: account.mode, leads, plan: account.plan,
+          usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
+      }
       try {
-        return Response.json({ mode, leads: await fetchVPSResults(criteria, env, fetchSearch) }, { headers });
+        const leads = await fetchVPSResults(criteria, env, fetchSearch);
+        await adjustSearchUsage(sql, claims.sub, account.usage.period, leads.length - criteria.quantity);
+        return Response.json({ mode: account.mode, leads, plan: account.plan,
+          usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
       } catch {
+        await adjustSearchUsage(sql, claims.sub, account.usage.period, -criteria.quantity).catch(() => {});
         return Response.json({ error: 'search-unavailable' }, { status: 502, headers });
       }
     } catch (error) {
-      const status = error instanceof AdminError ? error.status : [401, 403, 503].includes(error?.status) ? error.status : 500;
-      return Response.json({ error: error instanceof AdminError ? error.code : 'REQUEST_FAILED' }, { status, headers });
+      const status = error instanceof AdminError ? error.status : [401, 403, 503].includes(error?.status) ? error.status : 503;
+      return Response.json({ available: false, error: error instanceof AdminError ? error.code : status === 503 ? 'SEARCH_UNAVAILABLE' : 'REQUEST_FAILED' }, { status, headers });
     }
   };
 }

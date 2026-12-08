@@ -2,6 +2,7 @@ import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema } from '../server/neon-db.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
+import { ensureCaktoSchema, getAccountPlan } from '../server/cakto-billing.mjs';
 
 export async function POST(request) {
   const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff' };
@@ -16,10 +17,14 @@ export async function POST(request) {
     const source = body.workspace;
     if (!source || typeof source !== 'object' || Array.isArray(source)) throw new AdminError(400, 'INVALID_WORKSPACE');
     const workspace = {};
-    if (Array.isArray(source.leads)) workspace.leads = source.leads.slice(0, 500);
-    if (Array.isArray(source.pipeline)) workspace.pipeline = source.pipeline.slice(0, 20);
+    if (Array.isArray(source.leads)) workspace.leads = source.leads;
+    if (Array.isArray(source.pipeline)) workspace.pipeline = source.pipeline;
     if (!Object.keys(workspace).length || Buffer.byteLength(JSON.stringify(workspace), 'utf8') > 350_000) throw new AdminError(400, 'INVALID_WORKSPACE');
-    const sql = await ensureNeonSchema();
+    const sql = await ensureCaktoSchema(await ensureNeonSchema());
+    const plan = await getAccountPlan(sql, claims);
+    if (!plan.access) throw new AdminError(403, 'PLAN_REQUIRED');
+    if ((workspace.leads?.length || 0) > plan.limits.crm) throw new AdminError(409, 'CRM_LIMIT_REACHED');
+    if ((workspace.pipeline?.length || 0) > plan.limits.pipeline) throw new AdminError(409, 'PIPELINE_LIMIT_REACHED');
     const rows = await sql`INSERT INTO sfl_workspaces (user_id, data, version)
       VALUES (${claims.sub}, ${JSON.stringify(workspace)}::jsonb, 1)
       ON CONFLICT (user_id) DO NOTHING RETURNING user_id`;

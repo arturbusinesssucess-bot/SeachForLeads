@@ -8,7 +8,7 @@ function element(tag, className, text) {
   return node;
 }
 
-const cardScopes = { crm: 'Total da conta', search: 'Por busca', pipeline: 'Total do funil' };
+const cardScopes = { crm: 'Total da conta', search: 'Por mês', pipeline: 'Total do funil' };
 const cardViews = { crm: 'crm', search: 'search', pipeline: 'analytics' };
 
 function usageIcon(key) {
@@ -26,8 +26,8 @@ function accessPresentation(signedIn, access) {
   if (access == null) return { label: 'Verificando', tone: 'pending', description: 'Estamos conferindo a disponibilidade do seu acesso.' };
   if (!access.available) return { label: 'Indisponível', tone: 'unavailable', description: 'A busca ainda não está liberada para esta conta.' };
   return access.mode === 'live'
-    ? { label: 'Antecipado', tone: 'ready', description: 'Seu acesso à busca de empresas está liberado.' }
-    : { label: 'Demonstração', tone: 'ready', description: 'Explore o app com os recursos do acesso de teste.' };
+    ? { label: access.plan || 'Ativo', tone: 'ready', description: 'Seu acesso à busca e ao CRM segue os limites do plano.' }
+    : { label: 'Teste', tone: 'ready', description: 'A conta tem acesso de teste às buscas.' };
 }
 
 export function initializeUsage() {
@@ -47,7 +47,7 @@ export function initializeUsage() {
     const list = element('ul');
     for (const [label, description] of [
       ['Leads no CRM', 'Todos os leads salvos contam, em qualquer etapa do funil.'],
-      ['Buscas', 'O limite vale para cada busca.'],
+      ['Empresas no mês', 'Cada empresa encontrada reduz a cota mensal do seu plano.'],
       ['Etapas do funil', 'Fechado e Perdido também fazem parte do total de etapas.'],
     ]) {
       const item = element('li');
@@ -114,6 +114,7 @@ export function initializeUsage() {
           progress.append(fill);
           article.append(progress);
         }
+        if (card.note) article.append(element('p', 'account-usage-detail', card.note));
         if (!card.progress || card.state === 'pending') {
           const footer = element('div', 'account-usage-card-footer');
           footer.append(element('p', 'account-usage-detail', card.detail));

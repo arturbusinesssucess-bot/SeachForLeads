@@ -2,6 +2,7 @@ import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
+import { ensureCaktoSchema, getAccountPlan } from '../server/cakto-billing.mjs';
 
 const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
 const emptyWorkspace = { leads: [], pipeline: undefined };
@@ -37,13 +38,25 @@ export async function GET(request) {
 export async function PATCH(request) {
   try {
     const claims = await authenticate(request);
-    const sql = await ensureNeonSchema();
+    const sql = await ensureCaktoSchema(await ensureNeonSchema());
     const body = await readJsonLimited(request, 400_000);
+    const plan = await getAccountPlan(sql, claims);
+    if (!plan.access) throw new AdminError(403, 'PLAN_REQUIRED');
     const patch = body?.patch;
     const version = body?.version;
     if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Number.isSafeInteger(version) || version < 0
       || Object.keys(patch).some((key) => !['leads', 'pipeline'].includes(key))
       || Buffer.byteLength(JSON.stringify(patch), 'utf8') > 350_000) throw new AdminError(400, 'INVALID_WORKSPACE_PATCH');
+    if (Array.isArray(patch.leads)) {
+      const current = await readWorkspace(sql, claims.sub);
+      const existingCount = Array.isArray(current.data?.leads) ? current.data.leads.length : 0;
+      if (patch.leads.length > plan.limits.crm && patch.leads.length > existingCount) {
+        throw new AdminError(409, 'CRM_LIMIT_REACHED');
+      }
+    }
+    if (Array.isArray(patch.pipeline) && patch.pipeline.length > plan.limits.pipeline) {
+      throw new AdminError(409, 'PIPELINE_LIMIT_REACHED');
+    }
     if (!Object.keys(patch).length) return Response.json(await readWorkspace(sql, claims.sub), { headers });
     const rows = await sql`
       INSERT INTO sfl_workspaces (user_id, data, version)

@@ -20,15 +20,24 @@ function capacityCard(key, label, used, limit, unit, confirmed = true) {
 }
 
 export function buildUsageCards({ signedIn = false, access = null, crmCount = null, crmConfirmed = false, search = null, pipelineCount = null } = {}) {
-  const plan = !signedIn ? 'Entre na sua conta' : access === null ? 'Verificando acesso'
-    : !access.available ? 'Acesso indisponível' : access.mode === 'live' ? 'Acesso antecipado' : 'Acesso de teste';
+  const planName = !signedIn ? 'Entre na sua conta' : access === null ? 'Verificando acesso'
+    : !access.available ? 'Sem plano ativo' : access.plan || (access.mode === 'live' ? 'Acesso antecipado' : 'Plano de teste');
+  const crmLimit = Number.isInteger(access?.limits?.crm) ? access.limits.crm : USAGE_LIMITS.crm;
+  const companyLimit = Number.isInteger(access?.limits?.companies) ? access.limits.companies : USAGE_LIMITS.search;
+  const companiesUsed = Number.isInteger(access?.usage?.companies) ? access.usage.companies : null;
+  const crmCard = capacityCard('crm', 'Leads salvos no CRM', signedIn ? crmCount : null, crmLimit, 'leads', crmConfirmed);
   const lastSearch = Number.isInteger(search?.count) && search.count >= 0 ? search.count : null;
+  const companyCard = capacityCard('search', 'Empresas encontradas neste mês', signedIn ? companiesUsed : null, companyLimit, 'empresas', Boolean(access?.available));
+  companyCard.detail = companiesUsed === null
+    ? 'O limite é renovado no início de cada mês.'
+    : `${companiesUsed} de ${companyLimit} empresas usadas neste mês.`;
+  companyCard.note = lastSearch === null ? 'Até 10 empresas por busca.'
+    : `Até 10 por busca. Última busca: ${lastSearch} ${lastSearch === 1 ? 'empresa encontrada' : 'empresas encontradas'}.`;
   return [
-    { key: 'access', label: 'Plano em uso', value: plan, suffix: '', detail: 'Assinaturas dos planos Start, Reach e Expansion ainda não estão disponíveis.', state: 'plan' },
-    capacityCard('crm', 'Leads salvos no CRM', signedIn ? crmCount : null, USAGE_LIMITS.crm, 'leads', crmConfirmed),
-    { key: 'search', label: 'Prospecção de leads', value: String(USAGE_LIMITS.search), suffix: 'leads por busca',
-      detail: !signedIn || lastSearch === null ? 'Nenhuma busca recente neste aparelho.' : `Última busca neste aparelho: ${lastSearch} ${lastSearch === 1 ? 'lead encontrado' : 'leads encontrados'}.`,
-      note: 'O limite vale para cada busca.', state: 'ready' },
-    capacityCard('pipeline', 'Etapas do funil', signedIn ? pipelineCount : null, USAGE_LIMITS.pipeline, 'etapas'),
+    { key: 'access', label: 'Plano em uso', value: planName, suffix: '', detail: access?.accessUntil ? `Acesso até ${new Date(access.accessUntil).toLocaleDateString('pt-BR')}.` : access?.available ? 'Plano e acesso ativos nesta conta.' : 'Assinaturas dos planos Start, Reach e Expansion liberam a busca após a confirmação do pagamento.', state: 'plan' },
+    crmCard,
+    companyCard,
+    capacityCard('pipeline', 'Etapas do funil', signedIn ? pipelineCount : null,
+      Number.isInteger(access?.limits?.pipeline) ? access.limits.pipeline : USAGE_LIMITS.pipeline, 'etapas'),
   ];
 }
