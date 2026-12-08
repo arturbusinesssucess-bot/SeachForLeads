@@ -109,11 +109,13 @@ export async function getAccountPlan(sql, claims, env = process.env, now = new D
     FROM sfl_cakto_subscriptions WHERE email_key = ${email} LIMIT 1`;
   const subscription = rows[0];
   const accessUntil = subscription?.access_until ? new Date(subscription.access_until) : null;
+  const legacyReachTrial = subscription?.plan === 'trial' && subscription.status === 'trialing';
+  const entitledPlan = legacyReachTrial ? 'Reach' : subscription?.plan;
   const paidAccess = Boolean(subscription && ['active', 'trialing', 'canceled', 'past_due'].includes(subscription.status)
-    && accessUntil && Number.isFinite(accessUntil.getTime()) && accessUntil > now && PLAN_LIMITS[subscription.plan]);
+    && accessUntil && Number.isFinite(accessUntil.getTime()) && accessUntil > now && PLAN_LIMITS[entitledPlan]);
   const trialExpired = Boolean(subscription?.status === 'trialing' && accessUntil
     && Number.isFinite(accessUntil.getTime()) && accessUntil <= now);
-  const plan = paidAccess || trialExpired ? subscription.plan : null;
+  const plan = paidAccess || trialExpired ? entitledPlan : null;
   const limits = plan ? PLAN_LIMITS[plan] : PLAN_LIMITS.trial;
   const period = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(now);
   const usageRows = await sql`SELECT companies_used FROM sfl_cakto_search_usage WHERE user_id = ${claims.sub} AND period = ${period} LIMIT 1`;
