@@ -1,0 +1,29 @@
+.search-view { --search-view-bleed-left: clamp(26px, 4vw, 58px); --search-view-bleed-right: clamp(26px, 4vw, 58px); position: relative; isolation: isolate; width: calc(100% + var(--search-view-bleed-left) + var(--search-view-bleed-right)); max-width: none; min-height: calc(100svh - 86px); margin-left: calc(0px - var(--search-view-bleed-left)); margin-right: calc(0px - var(--search-view-bleed-right)); padding-left: var(--search-view-bleed-left); padding-right: var(--search-view-bleed-right); overflow: hidden; border-radius: 22px; background: #050609; }
+@media (max-width: 900px) and (min-width: 768px) { .search-view { --search-view-bleed-left: 25px; --search-view-bleed-right: 25px; } }
+.search-dimensional-backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.search-dimensional-layer, #search-shader-root, .search-dimensional-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.search-dimensional-layer { z-index: 0; background: radial-gradient(ellipse at 74% 42%, rgba(33,76,168,.21), transparent 58%), radial-gradient(ellipse at 16% 78%, rgba(74,42,164,.14), transparent 52%), #050609; }
+#search-shader-root { z-index: 1; overflow: hidden; }
+.search-shader-background, .search-shader-background canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.search-shader-background { opacity: 0; transition: opacity 650ms ease; }
+.search-shader-background[data-shader-state="ready"] { opacity: .78; }
+.search-shader-background[data-shader-state="fallback"] { opacity: .35; background: radial-gradient(ellipse at 70% 45%, rgba(54,105,224,.36), transparent 56%), radial-gradient(ellipse at 36% 72%, rgba(110,61,210,.23), transparent 49%); }
+.search-view[data-shader-state="fallback"] .search-dimensional-layer { background: radial-gradient(ellipse at 70% 45%, rgba(54,105,224,.36), transparent 56%), radial-gradient(ellipse at 36% 72%, rgba(110,61,210,.23), transparent 49%), #050609; }
+.search-dimensional-shade { z-index: 2; background: radial-gradient(ellipse at 50% 50%, rgba(3,5,12,.1), transparent 75%); }
+.search-view > :not(.search-dimensional-backdrop) { position: relative; z-index: 3; }
+.search-view .search-editor-dimensional { display: grid; place-items: center; width: 100%; max-width: none; min-height: max(680px, calc(100svh - 218px)); margin: 0; padding: 48px 28px; background: transparent; }
+.search-glass-card { width: 100%; max-width: 540px; padding: 30px 34px 34px; border: 1px solid rgba(187,205,255,.18); border-radius: 20px; background: rgba(9,13,24,.54); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 24px 80px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.045); }
+.search-glass-card .search-back { margin-bottom: 24px; color: #a7b3c7; }
+.search-glass-card .search-back:hover { color: #f3f6fc; }
+.search-glass-card .search-editor-heading h2 { color: #f3f6fc; font-size: clamp(28px,3vw,34px); }
+.search-glass-card .search-editor-heading p { color: #b3bfd2; margin-bottom: 28px; }
+.search-glass-card .search-field label { color: #e6edf9; }
+.search-glass-card .search-field input { background: rgba(4,8,17,.58); border-color: rgba(171,192,232,.22); color: #f3f6fc; }
+.search-glass-card .search-field input::placeholder { color: #9ba9bf; }
+.search-glass-card .search-field input:focus { border-color: #8b9fff; outline-color: #8b9fff; background: rgba(8,13,26,.8); }
+.search-glass-card .search-status { color: #c7d2e6; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .search-glass-card { background: rgba(9,13,24,.78); } }
+@media (max-width: 767px) { .search-view { --search-view-bleed-left: max(16px, env(safe-area-inset-left, 0px)); --search-view-bleed-right: max(16px, env(safe-area-inset-right, 0px)); min-height: calc(100svh - 100px); border-radius: 16px; } .search-view .search-editor-dimensional { min-height: max(640px, calc(100svh - 250px)); padding: 32px 14px; } .search-glass-card { padding: 24px 22px 28px; border-radius: 17px; } .search-glass-card .search-editor-heading h2 { font-size: 29px; } .search-glass-card .search-clean-form { gap: 22px; } .search-glass-card .search-field input { font-size: 16px; } }
+@media (max-width: 359px) { .search-view .search-editor-dimensional { padding: 24px 10px; } .search-glass-card { padding: 22px 16px 26px; } .search-glass-card .search-editor-heading h2 { font-size: 27px; } }
+@media (prefers-reduced-motion: reduce) { .search-shader-background { transition: none; } }
+
