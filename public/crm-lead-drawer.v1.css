@@ -56,21 +56,21 @@
   gap: 9px;
   width: 100%;
   min-height: 44px;
-  margin-top: 12px;
+  margin-top: 24px;
   padding: 11px 14px;
-  border: 1px solid #71333a;
+  border: 1px solid #d84b55;
   border-radius: 10px;
-  background: #281619;
+  background: transparent;
   color: #ff858c;
   font: inherit;
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease, color 160ms ease;
 }
 .crm-lead-drawer .crm-delete-lead:hover:not(:disabled) {
-  border-color: #b94a53;
-  background: #381b20;
-  color: #ffabb0;
+  border-color: #ff737d;
+  background: transparent;
+  color: #ff9299;
 }
 .crm-lead-drawer .crm-delete-lead:focus-visible {
   outline: 2px solid #ff858c;
@@ -85,10 +85,3 @@
   height: 17px;
   flex: 0 0 17px;
 }
-.crm-lead-drawer .crm-delete-status {
-  margin: 8px 0 0;
-  color: #ffabb0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.crm-lead-drawer .crm-delete-status:empty { display: none; }
