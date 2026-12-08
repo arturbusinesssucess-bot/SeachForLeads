@@ -590,7 +590,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   }
 
   async function connectCRM(account, current) {
-    const finishLoading = appLoading.begin(['home', 'crm', 'search', 'analytics', 'plans', 'referrals', 'settings']);
+    // CRM synchronization must not hide Search or other independent views.
+    const finishLoading = saved.length ? () => {} : appLoading.begin('crm');
     const unavailable = () => {
       finishLoading();
       if (current !== revision) return;
