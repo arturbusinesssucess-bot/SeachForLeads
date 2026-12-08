@@ -9,12 +9,12 @@ import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradient
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
-import { initializeSettings } from "./settings.js?v=pipeline-readonly-20261208";
+import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208";
 import { initializeUsage } from "./usage.js?v=reach-trial-20261208-r2";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
-import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=pipeline-readonly-20261208";
+import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
-import { initializeSearchTrial } from "./search-trial.js?v=crm-delete-lead";
+import { initializeSearchTrial } from "./search-trial.js?v=bootstrap-recovery-20261208";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
@@ -479,8 +479,13 @@ async function connectAdminSession(user) {
 async function applyAuthUser(user) {
     const nextUid = user?.uid || null;
     if (nextUid === lastAuthUid) return;
-    lastAuthUid = nextUid;
     activeUser = user || null;
+    // A missing session must redirect before optional UI initialization can fail.
+    if (!user) {
+      appLoading.restartStartup();
+      window.location.replace("/auth?mode=login");
+      return;
+    }
     const adminAccess = document.querySelector('#settings-admin-access');
     const adminLink = document.querySelector('#settings-admin-link');
     const adminStatus = document.querySelector('#settings-admin-status');
@@ -514,21 +519,9 @@ async function applyAuthUser(user) {
       });
     }
     referralUser = user;
-    if (!user) {
-      appLoading.restartStartup();
-      const host = document.querySelector('#referrals-root');
-      delete host.dataset.referralUser;
-      host.replaceChildren();
-    } else if (activeView === 'referrals') showReferrals();
+    if (activeView === 'referrals') showReferrals();
     usageWorkspace.setUser(user);
-    onboarding.setUser(user?.uid);
-    if (!user) {
-      setPipelineUser(null);
-      settingsWorkspace?.setUser(null);
-      searchTrial.setUser(null);
-      window.location.replace("/auth?mode=login");
-      return;
-    }
+    onboarding.setUser(user.uid);
     const name = user.displayName?.trim() || user.email?.split("@")[0] || "Sua conta";
     document.querySelector("#account-name").textContent = name;
     const firstName = name.trim().split(/\s+/)[0].split(/[._-]/)[0] || "você";
@@ -547,20 +540,29 @@ async function applyAuthUser(user) {
     // Start search access independently; the optional legacy CRM import can be slow.
     const trialNotice = await activatePendingTrial(user);
     const finishSearchLoading = appLoading.begin('search');
-    searchTrial.setUser(user, { deferCRM: true }).finally(finishSearchLoading);
+    const searchReady = searchTrial.setUser(user, { deferCRM: true });
     if (trialNotice) {
       const status = document.querySelector('#trial-search-access-status');
       status.textContent = trialNotice;
       status.hidden = false;
     }
     // Start the CRM read/sync independently; legacy migration may take a long time.
-    searchTrial.connectWorkspace(user).catch(() => {});
+    searchTrial.connectWorkspace(user).catch((error) => {
+      console.error("CRM initialization failed", error);
+    });
+    try {
+      await searchReady;
+    } finally {
+      finishSearchLoading();
+    }
     // Import legacy data in the background before settings can seed workspace defaults.
     void migrateLegacyWorkspace(auth, user).then(() => {
       if (user.uid !== activeUser?.uid) return;
       setPipelineUser(user.uid);
       settingsWorkspace?.setUser(user);
     }).catch(() => {});
+    // Only deduplicate sessions whose essential UI initialization succeeded.
+    lastAuthUid = nextUid;
     appLoading.finishStartup();
 }
 
@@ -568,13 +570,11 @@ async function refreshAuthState() {
   if (!auth || authRefreshPending) return;
   authRefreshPending = true;
   try { await applyAuthUser(await readNeonSession(auth)); }
-  catch {
+  catch (error) {
+    console.error("App initialization failed", error);
     if (lastAuthUid === undefined) {
+      appLoading.restartStartup();
       appLoading.failStartup();
-    } else {
-      // A partial secondary bootstrap failure must not trap an authenticated user on the loader.
-      authView.dataset.auth = "ready";
-      appLoading.finishStartup();
     }
   }
   finally { authRefreshPending = false; }
