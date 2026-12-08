@@ -10,7 +10,7 @@ import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-2
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
 import { initializeSettings } from "./settings.js?v=pipeline-readonly-20261208";
-import { initializeUsage } from "./usage.js?v=reach-trial-20261208";
+import { initializeUsage } from "./usage.js?v=reach-trial-20261208-r2";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=pipeline-readonly-20261208";
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
