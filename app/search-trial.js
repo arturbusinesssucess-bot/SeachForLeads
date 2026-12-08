@@ -90,7 +90,6 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   const editStage = document.querySelector("#trial-stage");
   const editStatus = document.querySelector("#trial-stage-status");
   const deleteLeadButton = document.querySelector("#crm-delete-lead");
-  const deleteLeadStatus = document.querySelector("#crm-delete-status");
   const crmStatus = document.querySelector("#trial-crm-status");
   const exportButton = document.querySelector("#export-leads");
   const exportHighlight = exportButton.querySelector(".crm-export-highlight");
@@ -175,7 +174,6 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     returnFocus = undefined;
     editingId = null;
     editStatus.textContent = "";
-    deleteLeadStatus.textContent = "";
     leadDetails.clear();
     drawer.close();
     if (restoreFocus) focusTarget?.()?.focus();
@@ -199,7 +197,6 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     editingId = id;
     returnFocus = findReturnFocus;
     editStatus.textContent = "";
-    deleteLeadStatus.textContent = "";
     renderLeadDetails(lead);
     if (!drawer.open) drawer.showModal();
     drawerTitle.focus();
@@ -484,31 +481,16 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
 
   deleteLeadButton.addEventListener("click", async () => {
     const id = editingId;
-    const lead = saved.find((item) => item.id === id);
-    if (!id || !lead || !syncClient || deletingLead || savingStage) return;
-    const confirmed = window.confirm(
-      `Tem certeza de que deseja deletar o lead “${lead.company}” do CRM? Essa ação não pode ser desfeita.`,
-    );
-    if (!confirmed) return;
+    if (!id || !saved.some((item) => item.id === id) || !syncClient || deletingLead || savingStage) return;
 
     const session = revision;
     deletingLead = true;
-    deleteLeadStatus.textContent = "Excluindo lead…";
     syncStageControls();
     try {
       const deleted = await deleteLead(id);
-      if (session !== revision) return;
-      if (!deleted) {
-        deleteLeadStatus.textContent = "Este lead já não está no CRM.";
-        return;
-      }
-      deleteLeadStatus.textContent = "";
-      closeEditor(false);
-      crmStatus.textContent = "Lead deletado do CRM.";
+      if (session === revision && deleted) closeEditor(false);
     } catch {
-      if (session === revision && editingId === id) {
-        deleteLeadStatus.textContent = "Não foi possível deletar o lead. Verifique sua conexão e tente novamente.";
-      }
+      // Keep the drawer open if the delete request fails.
     } finally {
       if (session === revision) {
         deletingLead = false;
