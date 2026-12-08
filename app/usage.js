@@ -24,6 +24,7 @@ function usageIcon(key) {
 function accessPresentation(signedIn, access) {
   if (!signedIn) return { label: 'Sem sessão', tone: 'pending', description: 'Entre para acompanhar os recursos da sua conta.' };
   if (access == null) return { label: 'Verificando', tone: 'pending', description: 'Estamos conferindo a disponibilidade do seu acesso.' };
+  if (access.verificationFailed) return { label: 'Acesso não confirmado', tone: 'pending', description: 'Não foi possível confirmar o plano desta conta. Recarregue a página.' };
   if (!access.available) return access.planStatus === 'trial_expired'
     ? { label: 'Trial encerrado', tone: 'unavailable', description: 'Seus 14 dias do Reach terminaram. Escolha um plano para continuar.' }
     : { label: 'Indisponível', tone: 'unavailable', description: 'A busca ainda não está liberada para esta conta.' };
@@ -78,7 +79,7 @@ export function initializeUsage() {
   function render() {
     const cards = buildUsageCards({ ...state, signedIn: Boolean(uid) });
     const access = state.access;
-    planNotice.hidden = !uid || access == null || (access.available === true && access.planStatus !== 'trialing');
+    planNotice.hidden = !uid || access == null || access.verificationFailed || (access.available === true && access.planStatus !== 'trialing');
     if (!planNotice.hidden) {
       if (access.planStatus === 'trial_expired') {
         planNoticeCopy.textContent = 'Seus 14 dias grátis do Reach terminaram. Assine o Reach para continuar usando Busca e IA ou escolha outro plano.';
