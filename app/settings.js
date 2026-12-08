@@ -68,6 +68,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   let savedStages = [];
   let draftStages = [];
   let pipelineBusy = false;
+  let pipelinePending = false;
   let draggingKey = null;
 
   function showSection(section) {
@@ -222,10 +223,10 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   function openStageCount() { return draftStages.filter(({ key }) => isOpenStage(key)).length; }
   function refreshPipelineButtons() {
     const dirty = pipelineDirty();
-    pipelineSave.disabled = !currentUser || pipelineBusy || !dirty;
-    pipelineCancel.disabled = !currentUser || pipelineBusy || !dirty;
-    pipelineDefault.disabled = !currentUser || pipelineBusy || equalStages(draftStages, getDefaultPipeline());
-    pipelineAdd.disabled = !currentUser || pipelineBusy || draftStages.length >= MAX_PIPELINE_STAGES;
+    pipelineSave.disabled = !currentUser || pipelineBusy || pipelinePending || !dirty;
+    pipelineCancel.disabled = !currentUser || pipelineBusy || pipelinePending || !dirty;
+    pipelineDefault.disabled = !currentUser || pipelineBusy || pipelinePending || equalStages(draftStages, getDefaultPipeline());
+    pipelineAdd.disabled = !currentUser || pipelineBusy || pipelinePending || draftStages.length >= MAX_PIPELINE_STAGES;
     pipelineCount.textContent = `${draftStages.length} de ${MAX_PIPELINE_STAGES} etapas`;
     pipelineSave.setAttribute("aria-busy", String(pipelineBusy));
   }
@@ -236,7 +237,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     const lastOpenIndex = openStageCount() - 1;
     for (const button of row.querySelectorAll("[data-move]")) {
       const up = button.dataset.move === "up";
-      button.disabled = !currentUser || pipelineBusy || (up ? index === 0 : index === lastOpenIndex);
+      button.disabled = !currentUser || pipelineBusy || pipelinePending || (up ? index === 0 : index === lastOpenIndex);
       const label = `Mover ${name} para ${up ? "cima" : "baixo"}`;
       button.setAttribute("aria-label", label);
       button.title = label;
@@ -310,7 +311,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
         input.maxLength = MAX_STAGE_NAME_LENGTH;
         input.required = true;
         input.autocomplete = "off";
-        input.disabled = !currentUser || pipelineBusy;
+        input.disabled = !currentUser || pipelineBusy || pipelinePending;
         input.dataset.stageInput = stage.key;
         input.setAttribute("aria-describedby", "settings-pipeline-status");
         const fieldHeading = node("div", "settings-stage-heading");
@@ -319,7 +320,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
           const remove = node("button", "settings-stage-remove", "Remover");
           remove.type = "button";
           remove.dataset.removeStage = "";
-          remove.disabled = !currentUser || pipelineBusy;
+          remove.disabled = !currentUser || pipelineBusy || pipelinePending;
           fieldHeading.append(remove);
         }
         field.append(fieldHeading, input);
@@ -364,7 +365,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   }
 
   pipelineAdd.addEventListener("click", () => {
-    if (!currentUser || pipelineBusy || draftStages.length >= MAX_PIPELINE_STAGES) return;
+    if (!currentUser || pipelineBusy || pipelinePending || draftStages.length >= MAX_PIPELINE_STAGES) return;
     const stage = createCustomStage(draftStages);
     draftStages.splice(openStageCount(), 0, stage);
     renderPipeline(stage.key, null, true);
@@ -373,7 +374,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
 
   pipelineList.addEventListener("input", (event) => {
     const input = event.target.closest("[data-stage-input]");
-    if (!input || pipelineBusy) return;
+    if (!input || pipelineBusy || pipelinePending) return;
     const index = draftStages.findIndex((stage) => stage.key === input.dataset.stageInput);
     if (index < 0 || !isOpenStage(draftStages[index].key)) return;
     draftStages[index].label = input.value;
@@ -387,7 +388,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   });
   pipelineList.addEventListener("click", (event) => {
     const remove = event.target.closest("[data-remove-stage]");
-    if (remove && currentUser && !pipelineBusy) {
+    if (remove && currentUser && !pipelineBusy && !pipelinePending) {
       const key = remove.closest("li").dataset.stageKey;
       if (!isCustomStage(key)) return;
       if (isStageInUse(key)) {
@@ -401,7 +402,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       return;
     }
     const choice = event.target.closest("[data-pick-color]");
-    if (choice && currentUser && !pipelineBusy) {
+    if (choice && currentUser && !pipelineBusy && !pipelinePending) {
       const picker = choice.closest("details");
       const stage = draftStages.find((item) => item.key === picker.closest("li").dataset.stageKey);
       stage.color = choice.dataset.pickColor;
@@ -413,7 +414,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       return;
     }
     const button = event.target.closest("[data-move]");
-    if (!button || button.disabled) return;
+    if (!button || button.disabled || pipelinePending) return;
     const key = button.closest("[data-stage-key]")?.dataset.stageKey;
     const index = draftStages.findIndex((stage) => stage.key === key);
     moveStage(key, index + (button.dataset.move === "up" ? -1 : 1), button.dataset.move);
@@ -438,7 +439,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   pipelineList.addEventListener("dragstart", (event) => {
     const handle = event.target.closest("[data-drag-stage]");
     const key = handle?.dataset.dragStage;
-    if (!currentUser || pipelineBusy || coarsePointer.matches || !isOpenStage(key) || !event.dataTransfer) { event.preventDefault(); return; }
+    if (!currentUser || pipelineBusy || pipelinePending || coarsePointer.matches || !isOpenStage(key) || !event.dataTransfer) { event.preventDefault(); return; }
     draggingKey = key;
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("text/plain", key);
@@ -461,20 +462,20 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
   });
   pipelineList.addEventListener("dragend", clearDrag);
   pipelineCancel.addEventListener("click", () => {
-    if (pipelineBusy) return;
+    if (pipelineBusy || pipelinePending) return;
     savedStages = copyStages(getPipeline());
     draftStages = copyStages(savedStages);
     renderPipeline();
     pipelineStatus.textContent = "Alterações descartadas.";
   });
   pipelineDefault.addEventListener("click", () => {
-    if (!currentUser || pipelineBusy) return;
+    if (!currentUser || pipelineBusy || pipelinePending) return;
     draftStages = copyStages(getDefaultPipeline());
     renderPipeline();
     pipelineStatus.textContent = "Etapas padrão preparadas. Salve o funil para aplicar.";
   });
   pipelineSave.addEventListener("click", async () => {
-    if (!currentUser || pipelineBusy || !pipelineDirty()) return;
+    if (!currentUser || pipelineBusy || pipelinePending || !pipelineDirty()) return;
     const removedInUse = savedStages.find(({ key }) => !draftStages.some((stage) => stage.key === key) && isStageInUse(key));
     if (removedInUse) {
       pipelineStatus.textContent = `Mova os leads de “${removedInUse.label}” antes de remover a etapa.`;
@@ -576,12 +577,16 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       }
     }
   });
+  savedStages = copyStages(getPipeline());
+  draftStages = copyStages(savedStages);
+  renderPipeline();
   showSection("general");
   return {
     open(section = "general") { showSection(section); },
-    setUser(user) {
+    setUser(user, { pipelinePending: pending = false } = {}) {
       userRevision++;
       currentUser = user || null;
+      pipelinePending = Boolean(currentUser) && pending;
       savedName = currentUser?.displayName || "";
       profileBusy = false;
       passwordBusy = false;
