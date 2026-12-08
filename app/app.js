@@ -110,7 +110,7 @@ function showView(name, updateUrl = true) {
     showSearchScreen("results", false);
   }
   views.forEach((panel) => { panel.hidden = panel.dataset.view !== view; });
-  if (view === "search") ensureDimensionalField();
+  if (view === "search") ensureShaderBackground();
   viewLinks.forEach((link) => {
     if (link.dataset.viewLink === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -151,12 +151,11 @@ const searchFocusTargets = {
 };
 let searchScreen = "restoring";
 let searchFormReturn = "intro";
-let dimensionalFieldLoad = null;
-function ensureDimensionalField() {
-  if (dimensionalFieldLoad || !searchView.querySelector(".search-dimensional-canvas")) return;
-  dimensionalFieldLoad = import("../public/dimensional-field.v1.js")
-    .then(({ mountDimensionalField }) => mountDimensionalField(searchView))
-    .catch(() => { searchView.dataset.fieldState = "fallback"; });
+let shaderBackgroundLoad = null;
+function ensureShaderBackground() {
+  if (shaderBackgroundLoad || !searchView.querySelector("#search-shader-root")) return;
+  shaderBackgroundLoad = import("../public/animated-shader-background.v1.js")
+    .catch(() => { searchView.dataset.shaderState = "fallback"; });
 }
 
 
@@ -165,7 +164,7 @@ function showSearchScreen(screen, restoreFocus = true) {
   if (screen === "loading") searchFormReturn = "intro";
   for (const [key, panel] of Object.entries(searchScreens)) panel.hidden = key !== screen;
   openSearchForm.setAttribute("aria-expanded", String(screen === "form"));
-  if (screen === "form") ensureDimensionalField();
+  if (screen === "form") ensureShaderBackground();
   if (!restoreFocus || searchIntro.closest("[data-view]").hidden) return;
   window.scrollTo({ top: 0, behavior: "instant" });
   searchFocusTargets[screen]?.focus({ preventScroll: true });
