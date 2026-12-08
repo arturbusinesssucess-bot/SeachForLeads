@@ -14,7 +14,7 @@ if (plans) {
   let loadingPlans;
   const loadPlans = () => {
     if (loadingPlans) return;
-    loadingPlans = import("./public/plans-pricing.v1.js?v=cakto-checkout-20261206")
+    loadingPlans = import("./public/plans-pricing.v1.js?v=reach-trial-20261208")
       .then(({ renderPlansPricing }) => {
         renderPlansPricing(plans, "landing");
         if (location.hash === "#duvidas") document.querySelector("#duvidas")?.scrollIntoView({ behavior: "instant" });
