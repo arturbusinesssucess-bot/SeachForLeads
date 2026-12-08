@@ -8,8 +8,8 @@ function element(tag, className, text) {
   return node;
 }
 
-const cardScopes = { crm: 'Total da conta', search: 'Por mês', pipeline: 'Total do funil' };
-const cardViews = { crm: 'crm', search: 'search', pipeline: 'analytics' };
+const cardScopes = { crm: 'Total da conta', search: 'Cota mensal', pipeline: 'Total do funil', ai: 'Por análise' };
+const cardViews = { crm: 'crm', search: 'search', pipeline: 'analytics', ai: 'search' };
 
 function usageIcon(key) {
   const source = document.querySelector(`[data-view-link="${cardViews[key]}"] svg`);
@@ -26,12 +26,22 @@ function accessPresentation(signedIn, access) {
   if (access == null) return { label: 'Verificando', tone: 'pending', description: 'Estamos conferindo a disponibilidade do seu acesso.' };
   if (!access.available) return { label: 'Indisponível', tone: 'unavailable', description: 'A busca ainda não está liberada para esta conta.' };
   return access.mode === 'live'
-    ? { label: access.plan || 'Ativo', tone: 'ready', description: 'Seu acesso à busca e ao CRM segue os limites do plano.' }
-    : { label: 'Teste', tone: 'ready', description: 'A conta tem acesso de teste às buscas.' };
+    ? { label: access.plan ? `Plano ${access.plan}` : 'Antecipado', tone: 'ready', description: 'Seu acesso à busca de empresas está liberado.' }
+    : { label: 'Demonstração', tone: 'ready', description: 'Explore o app com os recursos do acesso de teste.' };
 }
 
 export function initializeUsage() {
   const hosts = [...document.querySelectorAll('[data-usage-panel]')];
+  const appMain = document.querySelector('.app-main');
+  const planNotice = element('aside', 'plan-access-notice');
+  planNotice.setAttribute('role', 'status');
+  const planNoticeCopy = element('p', '', '');
+  const planNoticeButton = element('button', 'plan-access-notice-action', 'Ver planos');
+  planNoticeButton.type = 'button';
+  planNoticeButton.addEventListener('click', () => document.querySelector('[data-view-link="plans"]')?.click());
+  planNotice.append(planNoticeCopy, planNoticeButton);
+  planNotice.hidden = true;
+  appMain?.prepend(planNotice);
   let uid = null;
   let state = {};
   const panels = hosts.map((host, index) => {
@@ -47,7 +57,7 @@ export function initializeUsage() {
     const list = element('ul');
     for (const [label, description] of [
       ['Leads no CRM', 'Todos os leads salvos contam, em qualquer etapa do funil.'],
-      ['Empresas no mês', 'Cada empresa encontrada reduz a cota mensal do seu plano.'],
+      ['Busca de empresas', 'Cada empresa encontrada conta para a cota mensal do plano.'],
       ['Etapas do funil', 'Fechado e Perdido também fazem parte do total de etapas.'],
     ]) {
       const item = element('li');
@@ -62,6 +72,19 @@ export function initializeUsage() {
 
   function render() {
     const cards = buildUsageCards({ ...state, signedIn: Boolean(uid) });
+    const access = state.access;
+    planNotice.hidden = !uid || access == null || (access.available === true && access.planStatus !== 'trialing');
+    if (!planNotice.hidden) {
+      if (access.planStatus === 'trial_expired') {
+        planNoticeCopy.textContent = 'Seus 14 dias grátis do Reach terminaram. Assine o Reach para continuar usando Busca e IA ou escolha outro plano.';
+      } else if (access.planStatus === 'trialing') {
+        const end = access.accessUntil ? new Date(access.accessUntil) : null;
+        const date = end && Number.isFinite(end.getTime()) ? end.toLocaleDateString('pt-BR') : 'em 14 dias';
+        planNoticeCopy.textContent = `Teste grátis do Reach ativo até ${date}. Depois, escolha um plano para continuar usando Busca e IA.`;
+      } else {
+        planNoticeCopy.textContent = 'Sem plano ativo: Busca e IA ficam bloqueadas. Escolha Start, Reach (14 dias grátis) ou Expansion.';
+      }
+    }
     for (const grid of panels) {
       const content = document.createDocumentFragment();
       for (const card of cards) {
@@ -114,7 +137,6 @@ export function initializeUsage() {
           progress.append(fill);
           article.append(progress);
         }
-        if (card.note) article.append(element('p', 'account-usage-detail', card.note));
         if (!card.progress || card.state === 'pending') {
           const footer = element('div', 'account-usage-card-footer');
           footer.append(element('p', 'account-usage-detail', card.detail));
@@ -142,6 +164,10 @@ export function initializeUsage() {
       if (!uid) return;
       state.access = access;
       render();
+      window.dispatchEvent(new CustomEvent('sfl:plan-access-changed', { detail: access }));
+    },
+    getAccess() {
+      return state.access ?? null;
     },
     setCRM(leads, { confirmed = false } = {}) {
       if (!uid) return;
@@ -155,5 +181,11 @@ export function initializeUsage() {
       state.search = search ? { count: search.count } : null;
       render();
     },
+    setAI(ai) {
+      if (!uid) return;
+      state.ai = ai;
+      render();
+    },
   };
 }
+
