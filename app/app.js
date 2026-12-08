@@ -10,7 +10,7 @@ import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-2
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
 import { initializeSettings } from "./settings.js?v=pipeline-readonly-20261208";
-import { initializeUsage } from "./usage.js?v=brand-cat";
+import { initializeUsage } from "./usage.js?v=reach-trial-20261208";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=pipeline-readonly-20261208";
 import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
@@ -35,7 +35,16 @@ const searchCriteria = initializeSearchCriteria(searchForm);
 const viewNames = { home: "Home", search: "Busca", crm: "CRM", analytics: "Analytics", plans: "Planos", referrals: "Indique e ganhe", settings: "Configurações" };
 const mobileViewport = window.matchMedia("(max-width: 767px)");
 const tabBarHost = document.querySelector("#mobile-tab-bar");
-let activeView = viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
+const planOptions = ["Start", "Reach", "Expansion"];
+let selectedPlan = new URLSearchParams(location.search).get("selectedPlan");
+if (!planOptions.includes(selectedPlan || "")) {
+  try { selectedPlan = sessionStorage.getItem("sfl:pending-plan"); } catch { selectedPlan = null; }
+}
+if (!planOptions.includes(selectedPlan || "")) selectedPlan = null;
+if (selectedPlan) {
+  try { sessionStorage.removeItem("sfl:pending-plan"); } catch { /* Keep app navigation working without session storage. */ }
+}
+let activeView = selectedPlan ? "plans" : viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
 let mobileNavigation;
 
 function rememberAppLocation() {
@@ -91,8 +100,12 @@ function showPlansPricing() {
   const status = host.querySelector("[role=status]");
   status.textContent = "Carregando planos…";
   const finishLoading = appLoading.begin('plans');
-  loadingPlans = import("../public/plans-pricing.v1.js?v=cakto-checkout-20261206")
-    .then(({ renderPlansPricing }) => renderPlansPricing(host))
+  loadingPlans = import("../public/plans-pricing.v1.js?v=reach-trial-20261208")
+    .then(({ renderPlansPricing }) => renderPlansPricing(host, "app", {
+      access: usageWorkspace.getAccess(),
+      selectedPlan,
+      onStartTrial: startReachTrialFromPlans,
+    }))
     .catch(() => {
       loadingPlans = undefined;
       status.textContent = "Não foi possível carregar os planos. Abra esta aba novamente para tentar.";
@@ -176,7 +189,7 @@ function openSearchEditor() {
 openSearchForm.addEventListener("click", openSearchEditor);
 document.querySelector("#trial-new-search").addEventListener("click", openSearchEditor);
 closeSearchForm.addEventListener("click", () => showSearchScreen(searchFormReturn));
-showView(location.hash.slice(1) || "home", false);
+showView(selectedPlan ? "plans" : location.hash.slice(1) || "home", false);
 
 
 const installCard = document.querySelector("#pwa-install-card");
@@ -398,6 +411,46 @@ let auth = null;
 let activeUser = null;
 let lastAuthUid = undefined;
 let authRefreshPending = false;
+async function requestReachTrial(user) {
+  if (user?.emailVerified !== true) return { ok: false, message: 'Confirme seu e-mail para iniciar os 14 dias grátis do Reach.' };
+  try {
+    const token = await user.getIdToken();
+    const response = await fetch('/api/trial-start', {
+      method: 'POST', cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(12000),
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.ok && result.available) return { ok: true, message: 'Teste grátis do Reach ativado por 14 dias.' };
+    if (response.status === 409) return { ok: false, message: 'O teste grátis do Reach já foi usado nesta conta. Escolha um plano pago para continuar.' };
+    if (response.status === 403) return { ok: false, message: 'Confirme seu e-mail para iniciar os 14 dias grátis do Reach.' };
+    return { ok: false, message: 'Não foi possível iniciar o teste do Reach. Tente novamente.' };
+  } catch {
+    return { ok: false, message: 'Não foi possível iniciar o teste do Reach. Verifique sua conexão e tente novamente.' };
+  }
+}
+
+async function startReachTrialFromPlans() {
+  if (!activeUser) return { ok: false, message: 'Entre na sua conta para ativar o teste grátis.' };
+  const result = await requestReachTrial(activeUser);
+  if (result.ok) searchTrial.setUser(activeUser);
+  return result;
+}
+
+async function activatePendingTrial(user) {
+  const url = new URL(window.location.href);
+  let pendingAt = 0;
+  try { pendingAt = Number(sessionStorage.getItem('sfl:pending-reach-trial')); } catch { /* Continue with URL intent only. */ }
+  const pendingInSession = Number.isFinite(pendingAt) && pendingAt > 0 && Date.now() - pendingAt < 86400000;
+  if (url.searchParams.get('startTrial') !== 'Reach' && !pendingInSession) return '';
+  if (user.emailVerified !== true) return 'Confirme seu e-mail para iniciar os 14 dias grátis do Reach.';
+  url.searchParams.delete('startTrial');
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  const result = await requestReachTrial(user);
+  if (result.ok || result.message.includes('já foi usado')) {
+    try { sessionStorage.removeItem('sfl:pending-reach-trial'); } catch { /* Ignore unavailable storage. */ }
+  }
+  return result.ok ? '' : result.message;
+}
 const isAdminAccount = (user) => user?.email?.toLowerCase() === 'artur.business.sucess@gmail.com'
   && user.emailVerified === true;
 async function connectAdminSession(user) {
@@ -492,8 +545,14 @@ async function applyAuthUser(user) {
     if (activeView === "search") showSearchScreen("intro", false);
     if (!document.querySelector('[data-view="analytics"]').hidden) onboarding.complete("analytics");
     // Start search access independently; the optional legacy CRM import can be slow.
+    const trialNotice = await activatePendingTrial(user);
     const finishSearchLoading = appLoading.begin('search');
     searchTrial.setUser(user, { deferCRM: true }).finally(finishSearchLoading);
+    if (trialNotice) {
+      const status = document.querySelector('#trial-search-access-status');
+      status.textContent = trialNotice;
+      status.hidden = false;
+    }
     // Start the CRM read/sync independently; legacy migration may take a long time.
     searchTrial.connectWorkspace(user).catch(() => {});
     // Import legacy data in the background before settings can seed workspace defaults.
