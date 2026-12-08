@@ -89,6 +89,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   const editSave = editForm.querySelector('[type="submit"]');
   const editStage = document.querySelector("#trial-stage");
   const editStatus = document.querySelector("#trial-stage-status");
+  const deleteLeadButton = document.querySelector("#crm-delete-lead");
+  const deleteLeadStatus = document.querySelector("#crm-delete-status");
   const crmStatus = document.querySelector("#trial-crm-status");
   const exportButton = document.querySelector("#export-leads");
   const exportHighlight = exportButton.querySelector(".crm-export-highlight");
@@ -109,6 +111,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   let returnFocus;
   let confirmedStage = "";
   let savingStage = false;
+  let deletingLead = false;
   let resultButtons = new Map();
   let revision = 0;
 
@@ -162,8 +165,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   }
 
   function syncStageControls() {
-    editStage.disabled = !syncClient || savingStage;
+    editStage.disabled = !syncClient || savingStage || deletingLead;
     editSave.disabled = editStage.disabled || !editStage.value || editStage.value === confirmedStage;
+    deleteLeadButton.disabled = !syncClient || savingStage || deletingLead || !editingId;
   }
 
   function closeEditor(restoreFocus = true) {
@@ -171,6 +175,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     returnFocus = undefined;
     editingId = null;
     editStatus.textContent = "";
+    deleteLeadStatus.textContent = "";
     leadDetails.clear();
     drawer.close();
     if (restoreFocus) focusTarget?.()?.focus();
@@ -194,6 +199,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     editingId = id;
     returnFocus = findReturnFocus;
     editStatus.textContent = "";
+    deleteLeadStatus.textContent = "";
     renderLeadDetails(lead);
     if (!drawer.open) drawer.showModal();
     drawerTitle.focus();
@@ -275,6 +281,17 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     });
     if (updated && session === revision && stage !== expectedStage) onProgress("search", "save", "move");
     return updated;
+  }
+
+  async function deleteLead(id) {
+    const session = revision;
+    let removed = false;
+    const updated = await updateSaved((leads) => {
+      const exists = leads.some((lead) => lead.id === id);
+      removed = exists;
+      return exists ? leads.filter((lead) => lead.id !== id) : leads;
+    });
+    return updated && session === revision && removed;
   }
 
   async function saveResults(batch) {
@@ -465,6 +482,41 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     }
   });
 
+  deleteLeadButton.addEventListener("click", async () => {
+    const id = editingId;
+    const lead = saved.find((item) => item.id === id);
+    if (!id || !lead || !syncClient || deletingLead || savingStage) return;
+    const confirmed = window.confirm(
+      `Tem certeza de que deseja deletar o lead “${lead.company}” do CRM? Essa ação não pode ser desfeita.`,
+    );
+    if (!confirmed) return;
+
+    const session = revision;
+    deletingLead = true;
+    deleteLeadStatus.textContent = "Excluindo lead…";
+    syncStageControls();
+    try {
+      const deleted = await deleteLead(id);
+      if (session !== revision) return;
+      if (!deleted) {
+        deleteLeadStatus.textContent = "Este lead já não está no CRM.";
+        return;
+      }
+      deleteLeadStatus.textContent = "";
+      closeEditor(false);
+      crmStatus.textContent = "Lead deletado do CRM.";
+    } catch {
+      if (session === revision && editingId === id) {
+        deleteLeadStatus.textContent = "Não foi possível deletar o lead. Verifique sua conexão e tente novamente.";
+      }
+    } finally {
+      if (session === revision) {
+        deletingLead = false;
+        syncStageControls();
+      }
+    }
+  });
+
   editStage.addEventListener("change", () => {
     editStatus.textContent = "";
     syncStageControls();
@@ -612,6 +664,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       stopSearchLoader();
       savingResults = false;
       savingStage = false;
+      deletingLead = false;
       syncClient = undefined;
       legacyLeads = [];
       saved = [];
