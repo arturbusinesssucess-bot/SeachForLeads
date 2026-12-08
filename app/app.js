@@ -492,13 +492,14 @@ async function applyAuthUser(user) {
     // Start search access independently; the optional legacy CRM import can be slow.
     const finishSearchLoading = appLoading.begin('search');
     searchTrial.setUser(user, { deferCRM: true }).finally(finishSearchLoading);
-    // Copy old data before CRM sync can seed Neon with its default values.
-    // A failed import leaves the Firebase workspace intact for recovery.
-    await migrateLegacyWorkspace(auth, user);
-    if (user.uid !== activeUser?.uid) return;
-    setPipelineUser(user.uid);
-    settingsWorkspace?.setUser(user);
-    searchTrial.connectWorkspace(user);
+    // Start the CRM read/sync independently; legacy migration may take a long time.
+    searchTrial.connectWorkspace(user).catch(() => {});
+    // Import legacy data in the background before settings can seed workspace defaults.
+    void migrateLegacyWorkspace(auth, user).then(() => {
+      if (user.uid !== activeUser?.uid) return;
+      setPipelineUser(user.uid);
+      settingsWorkspace?.setUser(user);
+    }).catch(() => {});
     appLoading.finishStartup();
 }
 

@@ -17,6 +17,7 @@ async function request(method = 'GET', body) {
     method,
     cache: 'no-store',
     credentials: 'same-origin',
+    signal: AbortSignal.timeout(12000),
     headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
