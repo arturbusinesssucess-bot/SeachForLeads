@@ -1,3 +1,4 @@
+import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { getNeonAuth } from "../public/neon-auth-client.v1.js";
 import { createCustomStage, getPipeline, getDefaultPipeline, isCustomStage, isOpenStage, MAX_PIPELINE_STAGES, MAX_STAGE_NAME_LENGTH, savePipeline, STAGE_COLOR_OPTIONS, validatePipeline, validateStageName } from "./pipeline.js?v=mobile-sync-20261126";
 
