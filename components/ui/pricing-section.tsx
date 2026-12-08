@@ -67,7 +67,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
         <motion.p {...reveal(2)}>Compare quantas empresas você pode encontrar e quantos leads pode salvar no CRM.</motion.p>
       </header> : <header className="plans-app-heading">
         <h1 id="plans-title">Planos</h1>
-        <p id="plans-availability">Compare os limites e escolha a cobrança mensal ou anual.</p>
+        <p id="plans-availability">Compare os limites e escolha a cobrança mensal ou anual. Use no checkout o mesmo e-mail da sua conta.</p>
       </header>}
 
       <motion.div className="plans-period-wrap" {...reveal(3)}>
@@ -144,7 +144,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           );
         })}
       </div>
-      {onLanding && <p id="plans-availability" className="plans-availability">{checkoutConfig?.enabled ? "Checkout seguro pela Cakto. O teste Reach dura 14 dias." : "Os checkouts estarão disponíveis após finalizar a configuração da Cakto."}</p>}
+      {onLanding && <p id="plans-availability" className="plans-availability">{checkoutConfig?.enabled ? "Checkout seguro pela Cakto. O teste Reach dura 14 dias. Use no checkout o mesmo e-mail da sua conta." : "Os checkouts estarão disponíveis após finalizar a configuração da Cakto."}</p>}
     </div>
   );
 }
