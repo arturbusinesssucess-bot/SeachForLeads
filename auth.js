@@ -14,9 +14,21 @@ const modeCaption = document.querySelector('#auth-mode-caption');
 const tabs = [...document.querySelectorAll('.auth-tab[data-auth-mode]')];
 const signupFields = [...document.querySelectorAll('[data-signup-only]')];
 const loginFields = [...document.querySelectorAll('[data-login-only]')];
-let mode = new URLSearchParams(window.location.search).get('mode') === 'signup' ? 'signup' : 'login';
+const planNames = ['Start', 'Reach', 'Expansion'];
+const authParams = new URLSearchParams(window.location.search);
+const requestedPlan = planNames.includes(authParams.get('plan')) ? authParams.get('plan') : null;
+let mode = authParams.get('mode') === 'signup' || requestedPlan ? 'signup' : 'login';
 let auth = null;
-
+const trialRequested = requestedPlan === 'Reach' && authParams.get('trial') === 'Reach';
+const appDestination = requestedPlan
+  ? `/app/?selectedPlan=${encodeURIComponent(requestedPlan)}${trialRequested ? '&startTrial=Reach' : ''}`
+  : '/app/';
+if (requestedPlan) {
+  try { sessionStorage.setItem('sfl:pending-plan', requestedPlan); } catch { /* URL intent still works for this visit. */ }
+}
+if (trialRequested) {
+  try { sessionStorage.setItem('sfl:pending-reach-trial', String(Date.now())); } catch { /* URL intent still works for this visit. */ }
+}
 function setMessage(text = '', type = '') {
   message.textContent = text;
   message.dataset.type = type;
@@ -37,7 +49,11 @@ function setMode(nextMode) {
   loginFields.forEach((field) => { field.hidden = signup; });
   passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
   title.textContent = signup ? 'Crie seu acesso ao radar.' : 'Volte para o radar.';
-  copy.textContent = signup ? 'Comece seus 14 dias grátis e desbloqueie a análise completa.' : 'Entre para continuar sua busca de leads.';
+  copy.textContent = signup
+    ? requestedPlan === 'Reach' ? 'Crie sua conta para ativar os 14 dias grátis do Reach.'
+      : requestedPlan ? `Crie sua conta para continuar com o plano ${requestedPlan}.`
+        : 'Comece seus 14 dias grátis e desbloqueie a análise completa.'
+    : requestedPlan ? `Entre para continuar com o plano ${requestedPlan}.` : 'Entre para continuar sua busca de leads.';
   submitLabel.textContent = signup ? 'Criar conta' : 'Entrar';
   modeCaption.textContent = signup ? 'Já tem uma conta?' : 'Ainda não tem conta?';
   modeToggle.textContent = signup ? 'Entrar' : 'Comece grátis';
@@ -67,7 +83,7 @@ setMode(mode);
 try {
   auth = await getNeonAuth();
   const current = await auth.getSession();
-  if (current?.data?.session && current?.data?.user) window.location.replace('/app/');
+  if (current?.data?.session && current?.data?.user) window.location.replace(appDestination);
 } catch (error) {
   setMessage(authErrorMessage(error), 'error');
 }
@@ -84,7 +100,7 @@ googleButton.addEventListener('click', async () => {
   googleButton.disabled = true;
   setMessage('Conectando com o Google…');
   try {
-    await auth.signIn.social({ provider: 'google', callbackURL: `${window.location.origin}/app/` });
+    await auth.signIn.social({ provider: 'google', callbackURL: `${window.location.origin}${appDestination}` });
   } catch (error) {
     setMessage(authErrorMessage(error), 'error');
     googleButton.disabled = false;
@@ -105,10 +121,11 @@ form.addEventListener('submit', async (event) => {
     if (mode === 'signup') await auth.signUp.email({ email, password, name: name || email.split('@')[0] });
     else await auth.signIn.email({ email, password, rememberMe: true });
     setMessage('Acesso liberado. Abrindo seu radar…', 'success');
-    window.setTimeout(() => { window.location.href = '/app/'; }, 350);
+    window.setTimeout(() => { window.location.href = appDestination; }, 350);
   } catch (error) {
     setMessage(authErrorMessage(error), 'error');
   } finally {
     submit.disabled = false;
   }
 });
+
