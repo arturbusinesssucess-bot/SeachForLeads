@@ -957,6 +957,20 @@
 }
 
 
+/* Keep the browser and sidebar still; each tab owns its own scrolling. */
+@media (min-width: 768px) {
+  html, body.product-app.sidebar-ui {
+    height: 100%;
+    overflow: hidden;
+  }
+  .sidebar-ui .app-view {
+    scrollbar-width: none;
+  }
+  .sidebar-ui .app-view::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Fixed desktop app frame with per-tab scrolling. The sidebar layout stays unchanged. */
 @media (min-width: 768px) {
   .sidebar-ui .app-frame {
@@ -978,6 +992,6 @@
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-gutter: stable;
+    scrollbar-gutter: auto;
   }
 }
