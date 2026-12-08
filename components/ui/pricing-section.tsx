@@ -3,6 +3,15 @@ import { Briefcase, CheckCheck, Database } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
+type PlanName = "Start" | "Reach" | "Expansion";
+type PlanAccess = { available?: boolean; plan?: PlanName | null; planStatus?: string | null; accessUntil?: string | null } | null;
+type PricingProps = {
+  surface?: "app" | "landing";
+  access?: PlanAccess;
+  selectedPlan?: PlanName | null;
+  onStartTrial?: () => Promise<{ ok: boolean; message?: string }>;
+};
+
 const plans = [
   {
     name: "Start",
@@ -33,11 +42,20 @@ const numbers = new Intl.NumberFormat("pt-BR");
 const priceFormat = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const included = ["CRM em lista e quadro", "Funil personalizável", "Analytics"];
 
-export default function PricingSection({ surface = "app" }: { surface?: "app" | "landing" }) {
+export default function PricingSection({ surface = "app", access: initialAccess = null, selectedPlan = null, onStartTrial }: PricingProps) {
   const [yearly, setYearly] = useState(false);
   const [checkoutConfig, setCheckoutConfig] = useState<{ enabled: boolean; checkouts: Record<string, Record<string, string | null>> } | null>(null);
+  const [access, setAccess] = useState<PlanAccess>(initialAccess);
+  const [busyPlan, setBusyPlan] = useState<PlanName | null>(null);
+  const [trialMessage, setTrialMessage] = useState("");
   const reduceMotion = useReducedMotion();
   const onLanding = surface === "landing";
+  useEffect(() => setAccess(initialAccess), [initialAccess]);
+  useEffect(() => {
+    const sync = (event: Event) => setAccess((event as CustomEvent<PlanAccess>).detail ?? null);
+    window.addEventListener("sfl:plan-access-changed", sync);
+    return () => window.removeEventListener("sfl:plan-access-changed", sync);
+  }, []);
   useEffect(() => {
     let active = true;
     fetch("/api/billing-config", { cache: "no-store" })
@@ -67,7 +85,7 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
         <motion.p {...reveal(2)}>Compare quantas empresas você pode encontrar e quantos leads pode salvar no CRM.</motion.p>
       </header> : <header className="plans-app-heading">
         <h1 id="plans-title">Planos</h1>
-        <p id="plans-availability">Compare os limites e escolha a cobrança mensal ou anual. Use no checkout o mesmo e-mail da sua conta.</p>
+        <p>Se sua conta já tiver um plano ativo, ele aparece como “Sendo Usado”.</p>
       </header>}
 
       <motion.div className="plans-period-wrap" {...reveal(3)}>
@@ -94,10 +112,16 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           const cents = yearly ? Math.round(plan.monthly * 12 * (100 - annualDiscount) / 10000) * 100 : plan.monthly;
           const price = cents / 100;
           const checkout = checkoutConfig?.checkouts?.[plan.name]?.[yearly ? "annual" : "monthly"] || null;
+          const reachTrial = onLanding && plan.name === "Reach";
+          const planName = plan.name as PlanName;
+          const isCurrentPlan = !onLanding && access?.available === true && access.plan === planName;
+          const canStartTrial = !onLanding && planName === "Reach" && access?.available !== true
+            && access?.planStatus !== "trial_expired" && Boolean(onStartTrial);
+          const isSelected = !onLanding && selectedPlan === planName;
           const displayFormat = yearly ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : priceFormat;
           const priceText = `R$ ${price.toLocaleString("pt-BR", displayFormat)}`;
           return (
-            <motion.article className={`plans-card${plan.featured ? " plans-card--featured" : ""}`}
+            <motion.article className={`plans-card${plan.featured ? " plans-card--featured" : ""}${isSelected ? " plans-card--selected" : ""}`}
               key={plan.name} aria-labelledby={`plan-${plan.name}`} {...reveal(4 + index)}>
               <header className="plans-card-heading">
                 <div className="plans-card-title">
@@ -116,15 +140,38 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
 
               <div className="plans-card-body">
                 <button type="button" className={`plans-cta app-button${plan.featured ? " app-button--primary" : ""}`}
-                  disabled={!checkout} aria-describedby="plans-availability"
-                  aria-label={onLanding ? undefined : `${plan.name}: ${checkout ? "ir para o checkout" : "assinaturas indisponíveis"}`}
-                  onClick={() => { if (checkout) window.location.assign(checkout); }}>
+                  disabled={isCurrentPlan || busyPlan === planName || (!onLanding && !checkout && !reachTrial && !canStartTrial)} aria-describedby="plans-availability"
+                  aria-label={onLanding ? undefined : `${plan.name}: ${isCurrentPlan ? "sendo usado" : canStartTrial ? "ativar teste grátis" : checkout ? "ir para o checkout" : "assinaturas indisponíveis"}`}
+                  onClick={async () => {
+                    setTrialMessage("");
+                    if (onLanding) {
+                      window.location.assign(`/auth?mode=signup&plan=${planName}${reachTrial ? "&trial=Reach" : ""}`);
+                    } else if (canStartTrial && onStartTrial) {
+                      setBusyPlan(planName);
+                      try {
+                        const result = await onStartTrial();
+                        setTrialMessage(result.message || (result.ok ? "Teste grátis do Reach ativado por 14 dias." : "Não foi possível ativar o teste grátis."));
+                      } catch {
+                        setTrialMessage("Não foi possível ativar o teste grátis. Tente novamente.");
+                      } finally { setBusyPlan(null); }
+                    } else if (checkout) window.location.assign(checkout);
+                  }}>
                   {onLanding && <svg className="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m4.5 12.75 6 6 9-13.5" />
                   </svg>}
-                  <span className="app-button-label">{checkout
-                    ? (plan.name === "Reach" ? "Começar 14 dias grátis" : `Assinar ${plan.name}`)
+                  <span className="app-button-label">{isCurrentPlan
+                    ? "Sendo Usado"
+                    : busyPlan === planName
+                      ? "Ativando teste grátis…"
+                      : canStartTrial
+                        ? "Ativar 14 dias grátis"
+                        : onLanding && !reachTrial
+                          ? `Escolher plano ${planName}`
+                        : reachTrial
+                    ? "Começar 14 dias grátis"
+                    : checkout
+                      ? `Assinar ${plan.name}`
                     : "Checkout em configuração"}</span>
                 </button>
                 <ul className="plans-card-quotas">
@@ -144,7 +191,8 @@ export default function PricingSection({ surface = "app" }: { surface?: "app" | 
           );
         })}
       </div>
-      {onLanding && <p id="plans-availability" className="plans-availability">{checkoutConfig?.enabled ? "Checkout seguro pela Cakto. O teste Reach dura 14 dias. Use no checkout o mesmo e-mail da sua conta." : "Os checkouts estarão disponíveis após finalizar a configuração da Cakto."}</p>}
+      {!onLanding && <p id="plans-availability" className="plans-availability" role="status">{trialMessage || (access?.planStatus === "trial_expired" ? "Seu teste grátis terminou. Escolha um plano para continuar." : access?.available ? `Plano ${access.plan} ativo nesta conta.` : "Sem plano ativo: Busca e IA ficam bloqueadas. O Reach pode ser ativado por 14 dias grátis.")}</p>}
+      {onLanding && <p id="plans-availability" className="plans-availability">{checkoutConfig?.enabled ? "Reach começa com 14 dias grátis após criar e confirmar sua conta. Depois, escolha um plano para continuar." : "Reach começa com 14 dias grátis após criar e confirmar sua conta. Os checkouts serão liberados após finalizar a configuração da Cakto."}</p>}
     </div>
   );
 }
