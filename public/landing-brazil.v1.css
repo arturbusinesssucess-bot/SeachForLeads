@@ -325,3 +325,8 @@
     margin-top: 16px;
   }
 }
+
+/* Faixa azul e branca animada nos títulos das seções de prospecção. */
+.typeset-landing .landing-brazil-copy h2,.typeset-landing .landing-channels-copy h2{color:transparent!important;background-image:linear-gradient(110deg,#f5f6f8 0%,#f5f6f8 38%,#77c8ff 46%,#fff 52%,#f5f6f8 62%,#f5f6f8 100%);background-size:240% 100%;background-position:0% 50%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:landing-heading-ribbon 5s linear infinite}
+@keyframes landing-heading-ribbon{from{background-position:0% 50%}to{background-position:240% 50%}}
+@media(prefers-reduced-motion:reduce){.typeset-landing .landing-brazil-copy h2,.typeset-landing .landing-channels-copy h2{animation:none;background-position:50% 50%}}
