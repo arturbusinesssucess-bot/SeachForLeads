@@ -539,7 +539,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   }
 
   async function connectCRM(account, current) {
-    const finishLoading = appLoading.begin(['home', 'crm', 'analytics', 'settings', 'plans']);
+    const finishLoading = appLoading.begin(['home', 'crm', 'search', 'analytics', 'plans', 'referrals', 'settings']);
     const unavailable = () => {
       finishLoading();
       if (current !== revision) return;
@@ -616,7 +616,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       try { legacyLeads = readSaved(`sfl:search-trial:v1:${account}`); } catch { legacyLeads = []; }
       try { saved = readSaved(cacheKey(account), legacyLeads); } catch { saved = legacyLeads; }
       onUsageCRM(saved, { confirmed: false });
-      crmStatus.textContent = saved.length ? "" : "Carregando leads…";
+      crmStatus.textContent = "";
       renderRows();
       onCRMReady(saved.length > 0);
       markCRMProgress(saved);
