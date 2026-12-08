@@ -29,6 +29,60 @@
   padding-top: 36px;
   border-top: 1px solid var(--usage-line);
 }
+.product-app .app-main:has(> .plans-view:not([hidden])) > [data-usage-panel] {
+  margin-inline: calc(-1 * clamp(26px, 4vw, 58px));
+  background: #070a10;
+}
+.product-app .plans-view + [data-usage-panel] .account-usage {
+  --usage-surface: #111722;
+  --usage-text: #f3f6fb;
+  --usage-muted: #aab5c7;
+  --usage-line: #263246;
+  --usage-track: #263246;
+  --usage-accent: #78aaff;
+  --usage-soft: #151f30;
+  --usage-warning: #ffbd73;
+  --usage-warning-soft: #34281c;
+  position: relative;
+  isolation: isolate;
+  max-width: none;
+  margin: 0;
+  padding: 92px max(26px, calc((100% - 1130px) / 2)) 72px;
+  border: 0;
+  background: #070a10;
+}
+.product-app .plans-view + [data-usage-panel] .account-usage::before {
+  position: absolute;
+  z-index: -1;
+  inset: -54px 0 auto;
+  height: 110px;
+  background: linear-gradient(180deg, rgb(7 10 16 / 0%), rgb(7 10 16 / .58) 46%, #070a10 100%);
+  filter: blur(12px);
+  pointer-events: none;
+  content: "";
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-heading,
+.product-app .plans-view + [data-usage-panel] .account-usage-grid,
+.product-app .plans-view + [data-usage-panel] .account-usage-rules {
+  width: min(100%, 1130px);
+  margin-inline: auto;
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-heading h2 { color: var(--usage-text); }
+.product-app .plans-view + [data-usage-panel] .account-usage-card {
+  border-color: var(--usage-line);
+  background: var(--usage-surface);
+  box-shadow: 0 18px 42px rgb(0 0 0 / .18);
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-card[data-usage-card="access"] {
+  border-color: #22324b;
+  background: linear-gradient(115deg, #111a28, #17243a);
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-rules {
+  border-color: var(--usage-line);
+  background: #0d131d;
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-rules li + li { border-color: var(--usage-line); }
+.product-app .plans-view + [data-usage-panel] .account-usage-rules li strong { color: var(--usage-text); }
 .account-usage-heading { margin: 0 0 24px; }
 .account-usage-heading h2 { margin: 0; font-size: 25px; font-weight: 650; letter-spacing: -.035em; }
 .account-usage-heading p { margin: 8px 0 0; color: var(--usage-muted); font-size: 14px; line-height: 1.6; }
@@ -108,8 +162,41 @@
   .account-usage-brand img { width: 30px; height: 30px; }
   .account-usage-rules { padding: 20px; }
 }
+@media (max-width: 900px) {
+  .product-app .app-main:has(> .plans-view:not([hidden])) > [data-usage-panel] { margin-inline: -25px; }
+  .product-app .plans-view + [data-usage-panel] .account-usage { padding-inline: 25px; }
+}
 @media (max-width: 767px) {
   .product-app .plans-view .account-usage { margin-top: 36px; padding-top: 28px; }
+  .product-app .app-main:has(> .plans-view:not([hidden])) > [data-usage-panel] { margin-inline: -17px; }
+  .product-app .plans-view + [data-usage-panel] .account-usage { padding: 78px 17px 48px; }
   .account-usage-heading h2 { font-size: 22px; }
   .account-usage-heading p { font-size: 13px; }
 }
+
+/* Keep the three usage metrics together on desktop instead of wrapping the last card. */
+.product-app .plans-view + [data-usage-panel] .account-usage-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-card:not([data-usage-card="access"]) {
+  min-height: 208px;
+  border-color: #293446;
+  background: #101722;
+  box-shadow: 0 12px 28px rgb(0 0 0 / .14);
+}
+.product-app .plans-view + [data-usage-panel] .account-usage-detail,
+.product-app .plans-view + [data-usage-panel] .account-usage-suffix,
+.product-app .plans-view + [data-usage-panel] .account-usage-scope {
+  color: #aeb9ca;
+  font-weight: 400;
+}
+@media (max-width: 1100px) {
+  .product-app .plans-view + [data-usage-panel] .account-usage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .product-app .plans-view + [data-usage-panel] .account-usage-grid { grid-template-columns: minmax(0, 1fr); }
+  .product-app .plans-view + [data-usage-panel] .account-usage-card:not([data-usage-card="access"]) { min-height: 180px; }
+}
+
