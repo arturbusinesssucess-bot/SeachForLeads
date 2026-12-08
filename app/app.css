@@ -955,3 +955,29 @@
 @media (prefers-reduced-motion: reduce) {
   .avatar-gradient { animation: none; background-position: 50% 50%; }
 }
+
+
+/* Fixed desktop app frame with per-tab scrolling. The sidebar layout stays unchanged. */
+@media (min-width: 768px) {
+  .sidebar-ui .app-frame {
+    height: 100dvh;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .sidebar-ui .app-main {
+    height: calc(100dvh - 16px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-ui .app-view {
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+}
