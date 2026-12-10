@@ -60,6 +60,8 @@ export function initializeUsage() {
   planNotice.hidden = true;
   appMain?.prepend(planNotice);
   let uid = null;
+  let activeView = 'home';
+  let planNoticeEligible = false;
   let state = {};
   const panels = hosts.map((host, index) => {
     const section = element('section', 'account-usage');
@@ -90,8 +92,9 @@ export function initializeUsage() {
   function render() {
     const cards = buildUsageCards({ ...state, signedIn: Boolean(uid) });
     const access = state.access;
-    planNotice.hidden = !uid || access == null || access.verificationFailed || (access.available === true && access.planStatus !== 'trialing');
-    if (!planNotice.hidden) {
+    planNoticeEligible = Boolean(uid && access != null && !access.verificationFailed && !(access.available === true && access.planStatus !== 'trialing'));
+    planNotice.hidden = !planNoticeEligible || activeView === 'analytics' || activeView === 'plans';
+    if (planNoticeEligible) {
       if (access.planStatus === 'trial_expired') {
         planNoticeCopy.textContent = 'Seus 14 dias grátis do Reach terminaram. Assine o Reach para continuar usando Busca e IA ou escolha outro plano.';
       } else if (access.planStatus === 'trialing') {
@@ -172,6 +175,10 @@ export function initializeUsage() {
   });
   render();
   return {
+    setView(view) {
+      activeView = view;
+      planNotice.hidden = !planNoticeEligible || activeView === 'analytics' || activeView === 'plans';
+    },
     setUser(user) {
       uid = user?.uid ?? null;
       state = {};
