@@ -883,10 +883,6 @@
 @media (max-width: 900px) and (min-width: 768px) { .search-view { --search-view-bleed-left: 25px; --search-view-bleed-right: 25px; } }
 .search-dimensional-backdrop { position: absolute; z-index: 0; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .search-dimensional-layer, .search-dimensional-canvas, .search-dimensional-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.search-dimensional-layer { z-index: 0; background: radial-gradient(ellipse at 90% 72%, rgba(69,35,179,.35), transparent 54%), radial-gradient(ellipse at 8% 12%, rgba(0,154,154,.22), transparent 48%), #050609; }
-.search-dimensional-layer::before, .search-dimensional-layer::after { position: absolute; content: ""; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #080a12 25%, #15233f 50%, #3e1e9a 70%, #076e83 85%, #050609); box-shadow: inset 0 0 42px #02030a; }
-.search-dimensional-layer::before { width: 450px; height: 450px; right: -210px; bottom: -80px; }
-.search-dimensional-layer::after { width: 150px; height: 150px; top: -40px; left: -35px; }
 .search-dimensional-canvas { z-index: 1; display: block; opacity: 0; transition: opacity 300ms ease; }
 .search-view[data-field-state="ready"] .search-dimensional-canvas, .search-view[data-field-state="static"] .search-dimensional-canvas { opacity: 1; }
 .search-dimensional-shade { z-index: 2; background: radial-gradient(ellipse at 50% 50%, rgba(3,5,12,.1), transparent 75%); }

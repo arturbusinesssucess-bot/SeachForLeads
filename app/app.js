@@ -124,7 +124,6 @@ function showView(name, updateUrl = true) {
     showSearchScreen("results", false);
   }
   views.forEach((panel) => { panel.hidden = panel.dataset.view !== view; });
-  if (view === "search") ensureShaderBackground();
   viewLinks.forEach((link) => {
     if (link.dataset.viewLink === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -147,7 +146,6 @@ document.querySelectorAll("[data-open-view]").forEach((button) => {
 window.addEventListener("hashchange", () => showView(location.hash.slice(1), false));
 const searchIntro = document.querySelector("#search-intro");
 const searchEditor = document.querySelector("#search-editor");
-const searchView = document.querySelector('.search-view[data-view="search"]');
 const openSearchForm = document.querySelector("#open-search-form");
 const closeSearchForm = document.querySelector("#close-search-form");
 const searchScreens = {
@@ -165,12 +163,6 @@ const searchFocusTargets = {
 };
 let searchScreen = "restoring";
 let searchFormReturn = "intro";
-let shaderBackgroundLoad = null;
-function ensureShaderBackground() {
-  if (shaderBackgroundLoad || !searchView.querySelector("#search-shader-root")) return;
-  shaderBackgroundLoad = import("../public/animated-shader-background.v1.js")
-    .catch(() => { searchView.dataset.shaderState = "fallback"; });
-}
 
 
 function showSearchScreen(screen, restoreFocus = true) {
@@ -178,7 +170,6 @@ function showSearchScreen(screen, restoreFocus = true) {
   if (screen === "loading") searchFormReturn = "intro";
   for (const [key, panel] of Object.entries(searchScreens)) panel.hidden = key !== screen;
   openSearchForm.setAttribute("aria-expanded", String(screen === "form"));
-  if (screen === "form") ensureShaderBackground();
   if (!restoreFocus || searchIntro.closest("[data-view]").hidden) return;
   window.scrollTo({ top: 0, behavior: "instant" });
   searchFocusTargets[screen]?.focus({ preventScroll: true });
