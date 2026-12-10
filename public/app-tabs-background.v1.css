@@ -12,7 +12,7 @@
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
-  background: #000;
+  background: radial-gradient(ellipse at 78% 8%, rgba(36, 89, 182, .14), transparent 45%), radial-gradient(ellipse at 12% 82%, rgba(82, 48, 156, .12), transparent 42%), #050609;
 }
 .product-app .app-main:not(:has(> .grid-background-view:not([hidden]))):not(:has(> .plans-view:not([hidden]))) > .app-topbar,
 .product-app .app-main:not(:has(> .grid-background-view:not([hidden]))):not(:has(> .plans-view:not([hidden]))) > .app-view {
@@ -67,6 +67,5 @@
   }
 }
 
-/* Keep the prospecting tab solid black; the shader is no longer used as a page backdrop. */
-.product-app .search-view { background: #000; }
-.product-app .search-view .search-dimensional-backdrop { display: none !important; }
+/* Search keeps its animated shader backdrop, with surface colors in app-glass-panels. */
+.product-app .search-view { background: #050609; }
