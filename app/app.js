@@ -124,6 +124,8 @@ function showView(name, updateUrl = true) {
     showSearchScreen("results", false);
   }
   views.forEach((panel) => { panel.hidden = panel.dataset.view !== view; });
+  const activePanel = views.find((panel) => panel.dataset.view === view);
+  if (activePanel) activePanel.scrollTop = 0;
   viewLinks.forEach((link) => {
     if (link.dataset.viewLink === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
