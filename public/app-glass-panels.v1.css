@@ -19,3 +19,13 @@
     background-color: rgba(14, 19, 31, .92);
   }
 }
+
+/* Remove legacy orbital masks that obscure the streak shader on the search view. */
+.product-app .search-view .search-dimensional-layer::before,
+.product-app .search-view .search-dimensional-layer::after {
+  display: none;
+  content: none;
+}
+.product-app .search-view .search-shader-background[data-shader-state="ready"] {
+  opacity: .96;
+}
