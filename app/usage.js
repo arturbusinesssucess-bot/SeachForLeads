@@ -42,7 +42,18 @@ export function initializeUsage() {
   const planNotice = element('aside', 'plan-access-notice');
   planNotice.setAttribute('role', 'status');
   const planNoticeCopy = element('p', '', '');
-  const planNoticeButton = element('button', 'plan-access-notice-action', 'Ver planos');
+  const planNoticeButton = element('button', 'plan-access-notice-action app-button app-button--primary');
+  planNoticeButton.type = 'button';
+  const plansIconSource = document.querySelector('[data-view-link="plans"] svg');
+  if (plansIconSource) {
+    const plansIcon = plansIconSource.cloneNode(true);
+    plansIcon.removeAttribute('id');
+    plansIcon.setAttribute('class', 'app-button-icon');
+    plansIcon.setAttribute('aria-hidden', 'true');
+    plansIcon.setAttribute('focusable', 'false');
+    planNoticeButton.append(plansIcon);
+  }
+  planNoticeButton.append(element('span', 'app-button-label', 'Ver planos'));
   planNoticeButton.type = 'button';
   planNoticeButton.addEventListener('click', () => document.querySelector('[data-view-link="plans"]')?.click());
   planNotice.append(planNoticeCopy, planNoticeButton);
