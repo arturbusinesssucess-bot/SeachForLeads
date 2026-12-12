@@ -1,0 +1,25 @@
+/* SearchForLeads app palette applied to the generate-icons duotone-filled pack. */
+:where(body.dashboard-app) {
+  --ic-detail: #9AA3B5;
+  --ic-detail-opacity: 1;
+  --ic-body: #3A4252;
+  --ic-body-opacity: 1;
+}
+:where(body.dashboard-app :is(a, button, [role="button"], [role="menuitem"], [role="tab"]):hover, body.dashboard-app [data-icon-state="hover"]) {
+  --ic-detail: #B8C0CF;
+  --ic-detail-opacity: 1;
+  --ic-body: #4A5366;
+  --ic-body-opacity: 1;
+}
+:where(body.dashboard-app [aria-current="page"], body.dashboard-app [aria-selected="true"], body.dashboard-app [aria-pressed="true"], body.dashboard-app [data-icon-state="active"]) {
+  --ic-detail: #B3BEFF;
+  --ic-detail-opacity: 1;
+  --ic-body: #34407F;
+  --ic-body-opacity: 1;
+}
+:where(body.dashboard-app :disabled, body.dashboard-app [aria-disabled="true"], body.dashboard-app [data-icon-state="disabled"]) {
+  --ic-detail: #5A6273;
+  --ic-detail-opacity: 1;
+  --ic-body: #2A303C;
+  --ic-body-opacity: 1;
+}
