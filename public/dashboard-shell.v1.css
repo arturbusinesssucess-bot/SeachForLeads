@@ -14,6 +14,19 @@ body.dashboard-app {
   background: #0d0d0f;
 }
 
+/* Hide document scrollbars while keeping the page scrollable. */
+html,
+body.dashboard-app {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body.dashboard-app::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .dashboard-app .app-frame,
 .dashboard-app .dashboard-main,
 .dashboard-app .app-view {
