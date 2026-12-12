@@ -82,7 +82,7 @@ body.dashboard-app {
 
 .dashboard-app .dashboard-brand,
 .dashboard-app .dashboard-actions {
-  transform: translateY(-8px);
+  transform: translateY(-11px);
 }
 
 .dashboard-app .dashboard-actions {
