@@ -29,7 +29,7 @@ As capturas foram observadas ao vivo, mas não exportadas para arquivos locais. 
 
 ## Falha encontrada na integração dos ícones
 
-A primeira publicação da biblioteca de ícones deixou os círculos da sidebar e da topbar sem glifos. O app usa arquivos estáticos publicados com o prefixo `/public/` (por exemplo, `/public/brand-cat-v1-192.png`), mas as novas referências apontavam para `/app-icons/...`. A verificação HTTP em produção confirmou `404` em `/app-icons/sprite.svg` e `200` em `/public/app-icons/sprite.svg`. Corrigi as referências estáticas e dinâmicas, a folha de estilos, o bundle de Planos e a chave do cache do service worker. A raiz do sprite também não deve usar `display:none` quando chamada por referências externas. A verificação visual final ainda depende da implantação que contém esses ajustes.
+A primeira publicação da biblioteca de ícones deixou os círculos da sidebar e da topbar sem glifos. O app usa arquivos estáticos publicados com o prefixo `/public/` (por exemplo, `/public/brand-cat-v1-192.png`), mas as novas referências apontavam para `/app-icons/...`. A verificação HTTP em produção confirmou `404` em `/app-icons/sprite.svg` e `200` em `/public/app-icons/sprite.svg`. Corrigi as referências estáticas e dinâmicas, a folha de estilos, o bundle de Planos e a chave do cache do service worker. A raiz do sprite também não deve usar `display:none` quando chamada por referências externas. Depois da correção, conferi visualmente em desktop: glifos da sidebar e do topo e ícones dos cartões aparecem na produção.
 
 ## Princípios considerados
 
@@ -60,7 +60,8 @@ A primeira publicação da biblioteca de ícones deixou os círculos da sidebar 
 - Build do projeto: `node scripts/build-analytics-funnel.mjs` concluiu com sucesso.
 - Inventário gerado: 37 ícones / 37 símbolos; as 63 referências estáticas da app apontam para símbolos existentes; sem referências faltantes.
 - `node --test service-worker.test.mjs`: passou.
+- Publicação final `ae569ca84a9f361219f60018a3f2d8c747d1a7da`: pronta na Vercel; `/public/app-icons/sprite.svg` e `/public/app-icons/icons.css` respondem `200`, e a rota do app responde `200`.
+- Conferência visual desktop pós-publicação: os ícones da sidebar, topbar e cartões de planos aparecem; contraste e textos de preços legíveis.
 - `node --test shared/usage-model.test.mjs`: 2 testes falharam por divergência preexistente entre expectativas e modelo atual (espera 5 cartões, o modelo retorna 4; espera “leads por busca”, recebe “de 10 empresas”). Nenhum dos arquivos envolvidos foi alterado nesta tarefa.
 - A validação oficial Python da biblioteca de ícones não executou: o ambiente bloqueou a inicialização do Python instalado pelo Windows Store. A checagem estrutural com Node passou.
-- A renderização visual dos ícones precisa ser conferida após a publicação da correção dos caminhos; a última captura ainda mostrava círculos vazios.
 - A responsividade mobile foi examinada no CSS, mas não visualmente em viewport móvel nesta sessão. Nenhuma busca real foi disparada.
