@@ -34,7 +34,7 @@ function signalItem([label, kind, visibleText]) {
   icon.setAttribute("aria-hidden", "true");
   icon.setAttribute("focusable", "false");
   const use = document.createElementNS(ns, "use");
-  use.setAttribute("href", `/app-icons/sprite.svg#${signalIcons[kind] || "check"}`);
+  use.setAttribute("href", `/public/app-icons/sprite.svg#${signalIcons[kind] || "check"}`);
   icon.append(use);
   const item = document.createElement("li");
   item.dataset.signalIcon = kind;

@@ -100,7 +100,7 @@ function showPlansPricing() {
   const status = host.querySelector("[role=status]");
   status.textContent = "Carregando planos…";
   const finishLoading = appLoading.begin('plans');
-  loadingPlans = import("../public/plans-pricing.v1.js?v=plans-dark-icons-20261212")
+  loadingPlans = import("../public/plans-pricing.v1.js?v=plans-public-icons-20261212")
     .then(({ renderPlansPricing }) => renderPlansPricing(host, "app", {
       access: usageWorkspace.getAccess(),
       selectedPlan,

@@ -27,6 +27,10 @@ As capturas foram observadas ao vivo, mas não exportadas para arquivos locais. 
 - **Navegação:** estado ativo azul é fácil de localizar; os tooltips identificam os ícones compactos. As regras responsivas mantêm alvos de toque de 44 px em [dashboard-shell.v1.css](../public/dashboard-shell.v1.css).
 - **Indicações:** a tela mostra claramente que o programa ainda não está ativo e que os números são uma prévia, sem sugerir bônus já ganhos. Conteúdo em [referrals.js](../app/referrals.js).
 
+## Falha encontrada na integração dos ícones
+
+A primeira publicação da biblioteca de ícones deixou os círculos da sidebar e da topbar sem glifos. O app usa arquivos estáticos publicados com o prefixo `/public/` (por exemplo, `/public/brand-cat-v1-192.png`), mas as novas referências apontavam para `/app-icons/...`. A verificação HTTP em produção confirmou `404` em `/app-icons/sprite.svg` e `200` em `/public/app-icons/sprite.svg`. Corrigi as referências estáticas e dinâmicas, a folha de estilos, o bundle de Planos e a chave do cache do service worker. A raiz do sprite também não deve usar `display:none` quando chamada por referências externas. A verificação visual final ainda depende da implantação que contém esses ajustes.
+
 ## Princípios considerados
 
 | Princípio | Observação |
@@ -49,6 +53,7 @@ As capturas foram observadas ao vivo, mas não exportadas para arquivos locais. 
 1. Corrigido o contraste de títulos, descrições, preços, cotas e recursos apenas no contexto autenticado de Planos, preservando a paleta da landing page.
 2. Substituídos os três ícones Lucide restantes do componente de preços pelos símbolos sólidos compartilhados (`check`, `company`, `crm`). A tela de Planos e a seção de preços da landing usam o mesmo componente.
 3. Atualizada a versão da folha e do módulo para renovar o cache do navegador.
+4. Corrigidos os caminhos da biblioteca para `/public/app-icons/` após confirmar o `404` no endereço antigo e o `200` no caminho usado pelo projeto. O bundle de Planos e os ícones dinâmicos de Configurações e detalhes do CRM também usam o caminho correto.
 
 ## Verificação
 
@@ -57,4 +62,5 @@ As capturas foram observadas ao vivo, mas não exportadas para arquivos locais. 
 - `node --test service-worker.test.mjs`: passou.
 - `node --test shared/usage-model.test.mjs`: 2 testes falharam por divergência preexistente entre expectativas e modelo atual (espera 5 cartões, o modelo retorna 4; espera “leads por busca”, recebe “de 10 empresas”). Nenhum dos arquivos envolvidos foi alterado nesta tarefa.
 - A validação oficial Python da biblioteca de ícones não executou: o ambiente bloqueou a inicialização do Python instalado pelo Windows Store. A checagem estrutural com Node passou.
-- A nova aparência em desktop e a responsividade mobile ainda precisam ser verificadas após publicar. Nenhuma busca real foi disparada.
+- A renderização visual dos ícones precisa ser conferida após a publicação da correção dos caminhos; a última captura ainda mostrava círculos vazios.
+- A responsividade mobile foi examinada no CSS, mas não visualmente em viewport móvel nesta sessão. Nenhuma busca real foi disparada.

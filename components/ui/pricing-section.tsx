@@ -43,7 +43,7 @@ const included = ["CRM em lista e quadro", "Funil personalizável", "Analytics"]
 
 function ProductGlyph({ name, className }: { name: "check" | "company" | "crm"; className: string }) {
   return <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <use href={`/app-icons/sprite.svg#${name}`} />
+    <use href={`/public/app-icons/sprite.svg#${name}`} />
   </svg>;
 }
 
