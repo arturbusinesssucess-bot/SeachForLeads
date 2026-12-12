@@ -22,7 +22,7 @@ body.dashboard-app {
 
 .dashboard-app .app-view :is(
   .stat-card, .home-panel, .home-hero, .metric-card, .analytics-card,
-  .crm-table-wrap, .crm-empty, .plans-card, .plan-access-notice,
+  .crm-table-wrap, .crm-empty, .plans-card,
   .account-usage-card, .account-usage-rules, .referral-card,
   .referral-summary article, .settings-card, .settings-shortcut,
   .ai-pane, .ai-result-card, .trial-stage-form

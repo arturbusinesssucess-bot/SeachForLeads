@@ -116,7 +116,6 @@ function showPlansPricing() {
 function showView(name, updateUrl = true) {
   const view = viewNames[name] ? name : "home";
   activeView = view;
-  usageWorkspace.setView(view);
   appLoading.setView(view);
   notifications.close();
   closeAccountPanel();

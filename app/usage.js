@@ -38,30 +38,7 @@ function accessPresentation(signedIn, access) {
 
 export function initializeUsage() {
   const hosts = [...document.querySelectorAll('[data-usage-panel]')];
-  const appMain = document.querySelector('.app-main');
-  const planNotice = element('aside', 'plan-access-notice');
-  planNotice.setAttribute('role', 'status');
-  const planNoticeCopy = element('p', '', '');
-  const planNoticeButton = element('button', 'plan-access-notice-action app-button app-button--primary');
-  planNoticeButton.type = 'button';
-  const plansIconSource = document.querySelector('[data-view-link="plans"] svg');
-  if (plansIconSource) {
-    const plansIcon = plansIconSource.cloneNode(true);
-    plansIcon.removeAttribute('id');
-    plansIcon.setAttribute('class', 'app-button-icon');
-    plansIcon.setAttribute('aria-hidden', 'true');
-    plansIcon.setAttribute('focusable', 'false');
-    planNoticeButton.append(plansIcon);
-  }
-  planNoticeButton.append(element('span', 'app-button-label', 'Ver planos'));
-  planNoticeButton.type = 'button';
-  planNoticeButton.addEventListener('click', () => document.querySelector('[data-view-link="plans"]')?.click());
-  planNotice.append(planNoticeCopy, planNoticeButton);
-  planNotice.hidden = true;
-  appMain?.prepend(planNotice);
   let uid = null;
-  let activeView = 'home';
-  let planNoticeEligible = false;
   let state = {};
   const panels = hosts.map((host, index) => {
     const section = element('section', 'account-usage');
@@ -91,20 +68,6 @@ export function initializeUsage() {
 
   function render() {
     const cards = buildUsageCards({ ...state, signedIn: Boolean(uid) });
-    const access = state.access;
-    planNoticeEligible = Boolean(uid && access != null && !access.verificationFailed && !(access.available === true && access.planStatus !== 'trialing'));
-    planNotice.hidden = !planNoticeEligible || activeView === 'analytics' || activeView === 'plans';
-    if (planNoticeEligible) {
-      if (access.planStatus === 'trial_expired') {
-        planNoticeCopy.textContent = 'Seus 14 dias grátis do Reach terminaram. Assine o Reach para continuar usando Busca e IA ou escolha outro plano.';
-      } else if (access.planStatus === 'trialing') {
-        const end = access.accessUntil ? new Date(access.accessUntil) : null;
-        const date = end && Number.isFinite(end.getTime()) ? end.toLocaleDateString('pt-BR') : 'em 14 dias';
-        planNoticeCopy.textContent = `Teste grátis do Reach ativo até ${date}. Depois, escolha um plano para continuar usando Busca e IA.`;
-      } else {
-        planNoticeCopy.textContent = 'Sem plano ativo: Busca e IA ficam bloqueadas. Escolha Start, Reach (14 dias grátis) ou Expansion.';
-      }
-    }
     for (const grid of panels) {
       const content = document.createDocumentFragment();
       for (const card of cards) {
@@ -175,10 +138,6 @@ export function initializeUsage() {
   });
   render();
   return {
-    setView(view) {
-      activeView = view;
-      planNotice.hidden = !planNoticeEligible || activeView === 'analytics' || activeView === 'plans';
-    },
     setUser(user) {
       uid = user?.uid ?? null;
       state = {};
