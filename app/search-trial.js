@@ -72,7 +72,7 @@ async function waitForTrialStep(startedAt, offset, signal) {
   signal.throwIfAborted();
 }
 
-export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, leadDetails, onCRMReady, onProgress = () => {}, onAccess = () => {}, onUsageCRM = () => {}, onSearchResult = () => {} }) {
+export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, leadDetails, onCRMReady, onProgress = () => {}, onAccess = () => {}, onUsageCRM = () => {}, onSearchResult = () => {}, onLeadDeleted = () => {} }) {
   const status = document.querySelector("#search-status");
   const searchSubmit = form.querySelector('button[type="submit"]');
   const notice = document.querySelector("#trial-search-notice");
@@ -488,7 +488,10 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     syncStageControls();
     try {
       const deleted = await deleteLead(id);
-      if (session === revision && deleted) closeEditor(false);
+      if (session === revision && deleted) {
+        closeEditor(false);
+        onLeadDeleted();
+      }
     } catch {
       // Keep the drawer open if the delete request fails.
     } finally {

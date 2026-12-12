@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="/public/animated-shader-background.v1.css?v=search-card-blur-20261210" />
     <link rel="stylesheet" href="/public/app-selects.v1.css?v=crm-stage-counts" data-app-select-styles />
     <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=workspace-polish" />
-    <link rel="stylesheet" href="/public/app-tabs-background.v1.css?v=solid-black-tabs-20261206" />
     <link rel="stylesheet" href="/public/analytics-activity.v1.css?v=monthly-bars-20261205" />
     <link rel="stylesheet" href="/public/app-buttons.v1.css" />
     <link rel="stylesheet" href="/public/home-quick-actions.v1.css?v=20261117-split" />
@@ -41,9 +40,10 @@
     <link rel="stylesheet" href="/public/app-card-borders.v1.css" />
     <link rel="stylesheet" href="/public/view-skeletons.v1.css" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
+    <link rel="stylesheet" href="/public/dashboard-shell.v1.css?v=20261211" />
 
   </head>
-  <body class="product-app sidebar-ui typeset-app" data-auth="checking" data-loading="true">
+  <body class="product-app sidebar-ui typeset-app dashboard-app" data-auth="checking" data-loading="true">
     <svg aria-hidden="true" focusable="false" width="0" height="0">
       <symbol id="sfl-brand-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
       <symbol id="sfl-brand-google-maps" viewBox="0 0 24 24"><path fill="currentColor" d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></symbol>
@@ -57,88 +57,42 @@
         <button class="app-button app-button--primary app-loading-retry" id="app-loading-retry" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg><span class="app-button-label">Recarregar</span></button>
       </div>
     </div>
-    <header class="sidebar-mobile-bar">
-      <a class="app-brand" href="/app/#home" aria-label="SearchForLeads, início">
-        <img src="/public/brand-cat-v1-192.png" alt="" />
-        <span class="app-brand-word"><span class="app-brand-search">Search</span><span class="app-brand-for">For</span>Leads</span>
-      </a>
-      <button id="sidebar-menu-button" class="sidebar-icon-button sidebar-menu-button" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="app-sidebar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-    </header>
-    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true" hidden></div>
-    <div class="app-frame">
-      <aside class="app-sidebar" id="app-sidebar" aria-label="Menu principal" data-expanded="true">
-        <header class="sidebar-brand-row">
-          <a class="app-brand" href="/app/#home" aria-label="SearchForLeads, início">
-            <img src="/public/brand-cat-v1-192.png" alt="" />
-            <span class="app-brand-word"><span class="app-brand-search">Search</span><span class="app-brand-for">For</span>Leads</span>
-          </a>
-          <button id="sidebar-toggle" class="sidebar-icon-button sidebar-toggle" type="button" aria-label="Recolher menu" title="Recolher menu" aria-expanded="true" aria-controls="app-sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
-          </button>
-          <button id="sidebar-close" class="sidebar-icon-button sidebar-close" type="button" aria-label="Fechar menu">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </header>
-        <nav class="app-nav" aria-label="Navegação do app">
-          <a href="#home" data-view-link="home" aria-label="Home" title="Home">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-            <span class="sidebar-label">Home</span>
-          </a>
-          <a href="#crm" data-view-link="crm" aria-label="CRM" title="CRM">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11h3.75a2 2 0 0 1 1.6.8l.45.6a4 4 0 0 0 6.4 0l.45-.6a2 2 0 0 1 1.6-.8H21"/><path d="M3 7h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-            <span class="sidebar-label">CRM</span>
-            <span class="nav-count" id="lead-count" hidden>0</span>
-          </a>
-          <a href="#search" data-view-link="search" aria-label="Busca" title="Busca">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="stroke-width:1.5" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
-            <span class="sidebar-label">Busca</span>
-          </a>
-          <a href="#analytics" data-view-link="analytics" aria-label="Analytics" title="Analytics">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column-increasing preview-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><path d="M13 17V9"/><path d="M18 17V5"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/></svg>
-            <span class="sidebar-label">Analytics</span>
-          </a>
-          <a href="#plans" data-view-link="plans" aria-label="Planos" title="Planos">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke-width:1.5" aria-hidden="true" focusable="false">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m9 7.5 3 4.5m0 0 3-4.5M12 12v5.25M15 12H9m6 3H9m12-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-            </svg>
-            <span class="sidebar-label">Planos</span>
-          </a>
-          <a href="#referrals" data-view-link="referrals" aria-label="Indique e ganhe" title="Indique e ganhe">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" style="stroke-width:1.5" aria-hidden="true" focusable="false">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 1 0 9.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1 1 14.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/>
-            </svg>
-            <span class="sidebar-label">Indique e ganhe</span>
-          </a>
-          <a href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span class="sidebar-label">Configurações</span>
-          </a>
-        </nav>
-        <footer class="sidebar-bottom account-row">
-          <span class="account-avatar" id="account-avatar" aria-hidden="true"></span>
-          <div class="account-copy">
-            <strong id="account-name">Sua conta</strong>
-            <span id="account-email">Carregando…</span>
+    <div class="dashboard-shell">
+      <header class="dashboard-topbar">
+        <a class="app-brand dashboard-brand" href="/app/#home" aria-label="SearchForLeads, início">
+          <img src="/public/brand-cat-v1-192.png" alt="" />
+          <span class="app-brand-word"><span class="app-brand-search">Search</span><span class="app-brand-for">For</span>Leads</span>
+        </a>
+        <form class="dashboard-search" id="workspace-search" role="search" aria-label="Iniciar busca de empresas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.7 13.35l4.22 4.22a1 1 0 0 0 1.42-1.42l-4.22-4.22A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
+          <input id="workspace-search-query" type="search" maxlength="100" placeholder="Buscar empresas…" aria-label="Segmento de empresas" autocomplete="off" />
+          <button type="submit" aria-label="Abrir formulário de busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 7 7-7 7 1.4 1.4L17.8 12 9.4 3.6 8 5Z"/></svg></button>
+        </form>
+        <div class="dashboard-actions">
+          <a class="dashboard-action" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58-2-3.46-2.39.96a7.3 7.3 0 0 0-1.63-.94L14.78 3h-4l-.36 3.04c-.59.23-1.14.55-1.63.94l-2.4-.96-2 3.46 2.04 1.58a6.7 6.7 0 0 0 0 1.88l-2.04 1.58 2 3.46 2.4-.96c.49.39 1.04.71 1.63.94l.36 3.04h4l.36-3.04c.59-.23 1.14-.55 1.63-.94l2.4.96 2-3.46-2.03-1.58ZM12.78 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg></a>
+          <div class="dashboard-notifications">
+            <button class="dashboard-action" id="notifications-toggle" type="button" aria-label="Notificações" aria-controls="notifications-panel" aria-expanded="false" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm7-5V11a7 7 0 0 0-6-6.92V3a1 1 0 0 0-2 0v1.08A7 7 0 0 0 5 11v6l-2 2v1h18v-1l-2-2Z"/></svg><span id="notifications-badge" hidden></span></button>
+            <section class="dashboard-popover" id="notifications-panel" aria-label="Notificações" hidden><h2>Notificações</h2><ul id="notifications-list"></ul></section>
           </div>
-          <button id="sign-out" class="sidebar-icon-button sign-out" type="button" aria-label="Sair da conta" title="Sair da conta">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-9h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-8"/></svg>
-          </button>
-        </footer>
-      </aside>
-
-      <main class="app-main">
-        <div class="app-tabs-background" aria-hidden="true">
-          <span class="app-tabs-background__base"></span>
-          <span class="app-tabs-background__streak app-tabs-background__streak--one"></span>
-          <span class="app-tabs-background__streak app-tabs-background__streak--two"></span>
-          <span class="app-tabs-background__streak app-tabs-background__streak--three"></span>
-          <span class="app-tabs-background__streak app-tabs-background__streak--four"></span>
-          <span class="app-tabs-background__streak app-tabs-background__streak--five"></span>
-          <span class="app-tabs-background__highlight"></span>
+          <div class="dashboard-account">
+            <button class="dashboard-avatar-button" id="account-toggle" type="button" aria-label="Conta" aria-controls="account-panel" aria-expanded="false" title="Conta"><span class="account-avatar" id="account-avatar" aria-hidden="true"></span></button>
+            <section class="dashboard-popover dashboard-account-panel" id="account-panel" aria-label="Conta" hidden><div class="account-copy"><strong id="account-name">Sua conta</strong><span id="account-email">Carregando…</span></div><button id="sign-out" type="button">Sair da conta</button></section>
+          </div>
         </div>
+      </header>
+      <div class="app-frame dashboard-frame">
+        <aside class="app-sidebar dashboard-rail" id="app-sidebar" aria-label="Menu principal">
+          <nav class="app-nav dashboard-nav" aria-label="Navegação do app">
+            <a class="dashboard-nav-link" href="#home" data-view-link="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 11h2v10h7v-6h2v6h7V11h2L12 2Z"/></svg><span class="dashboard-tip">Home</span></a>
+            <a class="dashboard-nav-link" href="#crm" data-view-link="crm" aria-label="CRM" title="CRM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3Zm2 2v3h14V5H5Zm0 5v9h14v-9h-4l-1.5 3h-3L9 10H5Z"/></svg><span class="dashboard-tip">CRM</span><span class="nav-count" id="lead-count" hidden>0</span></a>
+            <a class="dashboard-nav-link" href="#search" data-view-link="search" aria-label="Busca" title="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2a8.5 8.5 0 1 0 5.27 15.17l4.53 4.53 1.4-1.4-4.53-4.53A8.5 8.5 0 0 0 10.5 2Zm0 2a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"/></svg><span class="dashboard-tip">Busca</span></a>
+            <a class="dashboard-nav-link" href="#analytics" data-view-link="analytics" aria-label="Analytics" title="Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2v18H3V3Zm4 11h4v7H7v-7Zm6-5h4v12h-4V9Zm6-6h4v18h-4V3Z"/></svg><span class="dashboard-tip">Analytics</span></a>
+            <a class="dashboard-nav-link" href="#plans" data-view-link="plans" aria-label="Planos" title="Planos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-.8 2v1.2A3.3 3.3 0 0 0 8.5 10c0 1.9 1.4 2.6 3.3 3.1 1.7.4 2.2.8 2.2 1.5 0 .8-.8 1.4-2 1.4-1.1 0-2-.5-2.8-1.2l-1.1 1.7c.8.7 1.8 1.2 3.1 1.4V19h2v-1.2c1.8-.3 3-1.6 3-3.3 0-2-1.4-2.7-3.4-3.2-1.6-.4-2.1-.8-2.1-1.5 0-.7.7-1.3 1.8-1.3.8 0 1.6.3 2.4.9l1.1-1.7c-.8-.6-1.7-1-2.8-1.1V6h-2Z"/></svg><span class="dashboard-tip">Planos</span></a>
+            <a class="dashboard-nav-link" href="#referrals" data-view-link="referrals" aria-label="Indique e ganhe" title="Indique e ganhe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8h-2.2A3.5 3.5 0 1 0 12 4.3 3.5 3.5 0 1 0 6.2 8H4a2 2 0 0 0-2 2v3h2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h2v-3a2 2 0 0 0-2-2ZM8.5 4A1.5 1.5 0 0 1 10 5.5V8H8.5a2 2 0 1 1 0-4Zm7 0a2 2 0 1 1 0 4H14V5.5A1.5 1.5 0 0 1 15.5 4ZM4 10h7v2H4v-2Zm2 4h5v6H6v-6Zm7 6v-6h5v6h-5Zm7-8h-7v-2h7v2Z"/></svg><span class="dashboard-tip">Indique e ganhe</span></a>
+          </nav>
+        </aside>
 
+      <main class="app-main dashboard-main">
         <section class="app-view" data-view="home" aria-labelledby="home-title" hidden>
           <div class="welcome-row">
             <div>
@@ -203,10 +157,10 @@
             
           </div>
           <div class="stat-grid" aria-label="Resumo do CRM">
-            <article class="stat-card"><p class="stat-card-label">Leads no CRM</p><strong id="home-lead-total">0</strong></article>
-            <article class="stat-card"><p class="stat-card-label">Para contatar</p><strong id="home-new-total">0</strong></article>
-            <article class="stat-card"><p class="stat-card-label">Em acompanhamento</p><strong id="home-following-total">0</strong></article>
-            <article class="stat-card"><p class="stat-card-label">Fechados</p><strong id="home-won-total">0</strong></article>
+            <article class="stat-card"><div class="dashboard-metric-heading"><span class="dashboard-metric-icon" aria-hidden="true">▦</span><p class="stat-card-label">Leads no CRM</p><a href="#crm" data-view-link="crm" aria-label="Abrir CRM">···</a></div><strong id="home-lead-total">0</strong></article>
+            <article class="stat-card"><div class="dashboard-metric-heading"><span class="dashboard-metric-icon" aria-hidden="true">◉</span><p class="stat-card-label">Para contatar</p><a href="#crm" data-view-link="crm" aria-label="Abrir CRM">···</a></div><strong id="home-new-total">0</strong></article>
+            <article class="stat-card"><div class="dashboard-metric-heading"><span class="dashboard-metric-icon" aria-hidden="true">▥</span><p class="stat-card-label">Em acompanhamento</p><a href="#crm" data-view-link="crm" aria-label="Abrir CRM">···</a></div><strong id="home-following-total">0</strong></article>
+            <article class="stat-card"><div class="dashboard-metric-heading"><span class="dashboard-metric-icon" aria-hidden="true">★</span><p class="stat-card-label">Fechados</p><a href="#crm" data-view-link="crm" aria-label="Abrir CRM">···</a></div><strong id="home-won-total">0</strong></article>
           </div>
 
           
@@ -587,7 +541,7 @@
         </section>
       </main>
     </div>
-    <div id="mobile-tab-bar"></div>
+    </div>
 
     <script>
       // Resolve the initial view before the application modules finish loading.
@@ -602,7 +556,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=plan-notice-button-20261209"></script>
+    <script type="module" src="app.js?v=dashboard-shell-20261211"></script>
   </body>
 </html>
 

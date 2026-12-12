@@ -20,11 +20,11 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-co
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=board-drag";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
+import { initializeNotifications } from "./notifications.js?v=dashboard-shell-20261211";
 
-import { initializeSidebar } from "../public/app-sidebar.v1.js?v=mobile-glass";
-const sidebar = initializeSidebar();
 initializeAppSelects();
 const usageWorkspace = initializeUsage();
+const notifications = initializeNotifications();
 initializeNumberCards();
 
 const authView = document.body;
@@ -33,8 +33,6 @@ const viewLinks = [...document.querySelectorAll("[data-view-link]")];
 const searchForm = document.querySelector("#lead-search-form");
 const searchCriteria = initializeSearchCriteria(searchForm);
 const viewNames = { home: "Home", search: "Busca", crm: "CRM", analytics: "Analytics", plans: "Planos", referrals: "Indique e ganhe", settings: "Configurações" };
-const mobileViewport = window.matchMedia("(max-width: 767px)");
-const tabBarHost = document.querySelector("#mobile-tab-bar");
 const planOptions = ["Start", "Reach", "Expansion"];
 let selectedPlan = new URLSearchParams(location.search).get("selectedPlan");
 if (!planOptions.includes(selectedPlan || "")) {
@@ -45,32 +43,34 @@ if (selectedPlan) {
   try { sessionStorage.removeItem("sfl:pending-plan"); } catch { /* Keep app navigation working without session storage. */ }
 }
 let activeView = selectedPlan ? "plans" : viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
-let mobileNavigation;
+const accountToggle = document.querySelector("#account-toggle");
+const accountPanel = document.querySelector("#account-panel");
+
+function closeAccountPanel() {
+  accountPanel.hidden = true;
+  accountToggle.setAttribute("aria-expanded", "false");
+}
+
+accountToggle.addEventListener("click", () => {
+  const opening = accountPanel.hidden;
+  accountPanel.hidden = !opening;
+  accountToggle.setAttribute("aria-expanded", String(opening));
+  if (opening) notifications.close();
+});
+document.addEventListener("click", (event) => {
+  if (!accountPanel.hidden && !(event.target instanceof Element && event.target.closest(".dashboard-account"))) closeAccountPanel();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !accountPanel.hidden) {
+    closeAccountPanel();
+    accountToggle.focus();
+  }
+});
 
 function rememberAppLocation() {
   const returnPath = `${location.pathname}${location.search}${location.hash}`;
   document.cookie = `sfl_return_to=${encodeURIComponent(returnPath)}; Max-Age=900; Path=/admin; Secure; SameSite=Strict`;
 }
-
-async function syncMobileNavigation() {
-  if (!mobileViewport.matches) {
-    mobileNavigation?.unmount();
-    mobileNavigation = undefined;
-    return;
-  }
-  if (!sidebar || !tabBarHost || mobileNavigation) return;
-  try {
-    const { mountMobileNavigation } = await import("../public/mobile-navigation.v1.js?v=mobile-more-20261127");
-    if (!mobileViewport.matches || mobileNavigation) return;
-    mobileNavigation = mountMobileNavigation(tabBarHost, showView, signOutAccount);
-    mobileNavigation.setView(activeView);
-  } catch (error) {
-    console.warn("Não foi possível carregar a barra de navegação móvel.", error);
-  }
-}
-
-mobileViewport.addEventListener("change", syncMobileNavigation);
-syncMobileNavigation();
 
 const onboarding = initializeHomeOnboarding((view) => {
   showView(view);
@@ -118,7 +118,8 @@ function showView(name, updateUrl = true) {
   activeView = view;
   usageWorkspace.setView(view);
   appLoading.setView(view);
-  mobileNavigation?.setView(view);
+  notifications.close();
+  closeAccountPanel();
   if (view !== "crm") document.querySelector("#crm-lead-drawer")?.close();
   if (view !== "search" && searchScreen === "form" && searchFormReturn === "results") {
     showSearchScreen("results", false);
@@ -183,6 +184,13 @@ function openSearchEditor() {
 openSearchForm.addEventListener("click", openSearchEditor);
 document.querySelector("#trial-new-search").addEventListener("click", openSearchEditor);
 closeSearchForm.addEventListener("click", () => showSearchScreen(searchFormReturn));
+document.querySelector("#workspace-search").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const query = document.querySelector("#workspace-search-query").value.trim();
+  showView("search");
+  openSearchEditor();
+  if (query) document.querySelector("#search-niche").value = query;
+});
 showView(selectedPlan ? "plans" : location.hash.slice(1) || "home", false);
 
 
@@ -300,9 +308,16 @@ const searchTrial = initializeSearchTrial({
   showSearchScreen,
   leadDetails,
   onProgress: onboarding.complete,
-  onAccess: usageWorkspace.setAccess,
-  onUsageCRM: usageWorkspace.setCRM,
+  onAccess(access) {
+    usageWorkspace.setAccess(access);
+    notifications.setAccess(access);
+  },
+  onUsageCRM(leads, context) {
+    usageWorkspace.setCRM(leads, context);
+    notifications.setCRM(leads, context);
+  },
   onSearchResult: usageWorkspace.setSearch,
+  onLeadDeleted: notifications.leadDeleted,
   onCRMReady(ready) {
     if (crmReady === ready) return;
     crmReady = ready;
@@ -515,6 +530,7 @@ async function applyAuthUser(user) {
     referralUser = user;
     if (activeView === 'referrals') showReferrals();
     usageWorkspace.setUser(user);
+    notifications.setUser(user.uid);
     onboarding.setUser(user.uid);
     const name = user.displayName?.trim() || user.email?.split("@")[0] || "Sua conta";
     document.querySelector("#account-name").textContent = name;
