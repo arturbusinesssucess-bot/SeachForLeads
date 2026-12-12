@@ -14,14 +14,13 @@ export async function mountReferrals(host, user) {
       <h2 id="referral-share-title"><label for="referral-link">Seu link de indicação</label></h2>
       <input id="referral-link" readonly type="url" spellcheck="false">
       <div class="referral-share-actions">
-        <button type="button" class="app-button app-button--primary" id="referral-copy" aria-describedby="referral-program-status">
+        <button type="button" class="app-button app-button--primary" id="referral-copy">
           <span class="app-button-label">Copiar link</span>
         </button>
-        <a class="app-button referral-whatsapp" id="referral-whatsapp" target="_blank" rel="noopener noreferrer" aria-describedby="referral-program-status">
+        <a class="app-button referral-whatsapp" id="referral-whatsapp" target="_blank" rel="noopener noreferrer">
           <span class="app-button-label">Compartilhar no WhatsApp</span>
         </a>
       </div>
-      <p class="referral-share-help" id="referral-program-status">Prévia do seu link. O registro de novos clientes e a liberação de bônus ainda não estão ativos.</p>
       <p class="referral-feedback" id="referral-feedback" role="status"></p>
     </section>
     <section class="referral-balance referral-card" aria-labelledby="referral-balance-title"><div><span class="referral-eyebrow">Suas recompensas</span><h2 id="referral-balance-title">Dias extras para ir mais longe</h2><p>Suas indicações e bônus aparecerão aqui quando o programa estiver ativo.</p></div><div class="referral-balance-value"><strong>—</strong><span>dias disponíveis</span></div><button class="app-button" type="button" disabled><span class="app-button-label">Resgate em breve</span></button></section>

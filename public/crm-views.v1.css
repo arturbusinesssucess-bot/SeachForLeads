@@ -68,13 +68,33 @@
 }
 
 .crm-view-toggle {
-  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 196px;
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--app-line);
   border-radius: 10px;
   background: var(--app-surface);
 }
+
+.crm-view-toggle::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 0;
+  width: calc((100% - 9px) / 2);
+  height: calc(100% - 6px);
+  border-radius: 7px;
+  background: #293953;
+  content: "";
+  pointer-events: none;
+  transform: translateX(0);
+}
+.crm-view-toggle[data-active-mode="list"]::before { transform: translateX(calc(100% + 3px)); }
+.crm-view-toggle.is-ready::before { transition: transform 220ms cubic-bezier(.2, .8, .2, 1); }
 
 .crm-view-toggle button,
 .crm-configure {
@@ -97,6 +117,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.crm-view-toggle button { position: relative; z-index: 1; width: 100%; }
 .crm-configure {
   gap: 8px;
   padding-inline: 12px;
@@ -110,7 +131,7 @@
 .crm-configure svg { flex: none; }
 
 .crm-view-toggle button[aria-pressed="true"] {
-  background: #293953;
+  background: transparent;
   color: #eff5ff;
 }
 
@@ -536,6 +557,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .crm-export-highlight { animation-name: crm-export-click-reduced; }
+  .crm-view-toggle::before { transition: none; }
   .crm-board-column[data-crm-drop-active]::after,
   .crm-lead-card::before { animation: none; }
   .crm-lead-card { transition: none; }

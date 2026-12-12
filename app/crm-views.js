@@ -75,6 +75,13 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
     host.hidden = records.length === 0;
     list.hidden = mode !== "list";
     board.hidden = mode !== "board";
+    const toggleGroup = toggles[0]?.parentElement;
+    if (toggleGroup) {
+      toggleGroup.dataset.activeMode = mode;
+      if (!toggleGroup.classList.contains("is-ready")) {
+        requestAnimationFrame(() => toggleGroup.classList.add("is-ready"));
+      }
+    }
     for (const toggle of toggles) toggle.setAttribute("aria-pressed", String(toggle.dataset.crmMode === mode));
     const stages = getAnalyticsStages();
     const stagesByKey = new Map(stages.map((stage) => [stage.key, stage]));

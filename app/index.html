@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="/public/liquid-glass-tab-bar.v1.css?v=mobile-more-20261127" media="(max-width: 767px)" />
     <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
     <link rel="stylesheet" href="/public/search-trial.v1.css?v=restored-results" />
-    <link rel="stylesheet" href="/public/crm-views.v1.css?v=equal-columns-snap-20261206" />
+    <link rel="stylesheet" href="/public/crm-views.v1.css?v=crm-toggle-slide-20261212" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=plans-dark-icons-20261212" />
     <link rel="stylesheet" href="/public/app-usage.v1.css?v=number-cards" />
@@ -293,7 +293,7 @@
               </form>
               <div class="crm-toolbar-actions">
                 <button class="crm-export" id="export-leads" type="button" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#export"></use></svg>Exportar<span class="crm-export-highlight" aria-hidden="true"></span></button>
-                <div class="crm-view-toggle" role="group" aria-label="Visualização do CRM">
+                <div class="crm-view-toggle" role="group" aria-label="Visualização do CRM" data-active-mode="list">
                   <button type="button" data-crm-mode="board" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#board"></use></svg>Quadro</button>
                   <button type="button" data-crm-mode="list" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#list"></use></svg>Lista</button>
                 </div>
@@ -370,7 +370,7 @@
         </section>
         
         <section class="app-view analytics-view grid-background-view" data-view="analytics" aria-labelledby="analytics-title" hidden>
-          <header class="analytics-page-heading"><h1 id="analytics-title">Analytics</h1><p>Entenda o avanço dos seus leads e onde concentrar o próximo contato.</p></header>
+          <header class="analytics-page-heading"><h1 id="analytics-title">Analytics</h1></header>
           <div class="analytics-toolbar" aria-label="Filtros dos indicadores">
             <button class="analytics-filters-button" id="analytics-filters-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="analytics-filters-panel">Filtros<span id="analytics-filters-count" aria-hidden="true" hidden></span></button>
             <dialog class="analytics-filters-panel" id="analytics-filters-panel" aria-labelledby="analytics-filters-title">
@@ -559,7 +559,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=icons-20261212"></script>
+    <script type="module" src="app.js?v=crm-toggle-slide-20261212"></script>
   </body>
 </html>
 

@@ -18,7 +18,7 @@ import { initializeSearchTrial } from "./search-trial.js?v=plan-quantity-2026121
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
-import { initializeCRMViews } from "./crm-views.js?v=board-drag";
+import { initializeCRMViews } from "./crm-views.js?v=crm-toggle-slide-20261212";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
 import { initializeNotifications } from "./notifications.js?v=dashboard-shell-20261211b";
 
@@ -85,7 +85,7 @@ function showReferrals() {
   const user = referralUser;
   const finishLoading = appLoading.begin('referrals');
   host.dataset.referralUser = user.uid;
-  referralsLoading = import('../public/app-referrals.v1.js?v=workspace-polish')
+  referralsLoading = import('../public/app-referrals.v1.js?v=referral-note-removed-20261212')
     .then(({ mountReferrals }) => mountReferrals(host, user))
     .catch(() => {
       delete host.dataset.referralUser;
