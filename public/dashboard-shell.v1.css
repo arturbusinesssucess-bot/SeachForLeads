@@ -6,21 +6,21 @@ body.dashboard-app {
   --dashboard-control: #242426;
   --dashboard-muted: #a2a2aa;
   --dashboard-blue: #4d91ff;
-  background: #0c0c0e;
+  background: var(--dashboard-shell);
 }
 
 .dashboard-app .dashboard-shell {
   display: flex;
   flex-direction: column;
-  width: calc(100% - 32px);
-  height: calc(100dvh - 32px);
-  min-height: 520px;
-  margin: 16px;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
   overflow: hidden;
-  border: 1px solid #323236;
-  border-radius: 24px;
+  border: 0;
+  border-radius: 0;
   background: var(--dashboard-shell);
-  box-shadow: 0 24px 75px rgb(0 0 0 / 28%);
+  box-shadow: none;
 }
 
 .dashboard-app .dashboard-topbar {
@@ -446,13 +446,6 @@ body.dashboard-app {
 }
 
 @media (max-width: 767px) {
-  .dashboard-app .dashboard-shell {
-    width: calc(100% - 12px);
-    height: calc(100dvh - 12px);
-    min-height: 0;
-    margin: 6px;
-    border-radius: 18px;
-  }
   .dashboard-app .dashboard-topbar { min-height: 64px; gap: 8px; padding-inline: 12px; }
   .dashboard-app .dashboard-brand { min-width: 32px; }
   .dashboard-app .dashboard-brand img { width: 30px; height: 30px; }
