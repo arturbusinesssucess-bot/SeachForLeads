@@ -52,8 +52,8 @@ body.dashboard-app {
   flex: none;
   align-items: center;
   gap: 14px;
-  height: 56px;
-  min-height: 56px;
+  height: 64px;
+  min-height: 64px;
   padding: 0 24px 0 16px;
   border-bottom: 1px solid #303034;
   background: var(--dashboard-shell);
@@ -66,7 +66,7 @@ body.dashboard-app {
   justify-content: center;
   gap: 0;
   width: 40px;
-  min-height: 56px;
+  min-height: 64px;
   margin: 0;
   color: #fff;
   font-size: 16px;
@@ -417,7 +417,7 @@ body.dashboard-app {
 }
 
 @media (max-width: 767px) {
-  .dashboard-app .dashboard-topbar { gap: 8px; padding: 0 12px 0 8px; }
+  .dashboard-app .dashboard-topbar { gap: 8px; height: 56px; min-height: 56px; padding: 0 12px 0 8px; }
   .dashboard-app .dashboard-brand { width: 40px; min-height: 56px; }
   .dashboard-app .dashboard-brand img { width: 30px; height: 30px; }
   .dashboard-app .dashboard-actions { gap: 5px; }
