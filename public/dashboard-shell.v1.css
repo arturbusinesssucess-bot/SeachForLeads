@@ -267,7 +267,7 @@ body.dashboard-app {
   padding: 18px 0;
   overflow: visible;
   border: 0;
-  background: transparent;
+  background: var(--dashboard-shell);
 }
 .dashboard-app .dashboard-nav {
   display: flex;
@@ -375,7 +375,7 @@ body.dashboard-app {
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: transparent !important;
+  background: var(--dashboard-shell) !important;
   box-shadow: none;
 }
 .dashboard-app .dashboard-main::before,
@@ -433,7 +433,7 @@ body.dashboard-app {
     visibility: visible;
     transform: none;
     border: 0;
-    background: transparent;
+    background: var(--dashboard-shell);
   }
   .dashboard-app .dashboard-nav { gap: 9px; }
   body.product-app.sidebar-ui.dashboard-app .dashboard-nav .dashboard-nav-link { width: 44px; height: 44px; min-height: 44px; }
@@ -461,3 +461,14 @@ body.dashboard-app {
     transition: none !important;
   }
 }
+
+/* Keep every outer app area on the same charcoal canvas. */
+.dashboard-app .dashboard-topbar,
+.dashboard-app .dashboard-frame,
+.dashboard-app .dashboard-rail,
+.dashboard-app .dashboard-main,
+.dashboard-app .dashboard-main > .app-view {
+  background: var(--dashboard-shell) !important;
+  background-image: none !important;
+}
+.dashboard-app .search-dimensional-backdrop { display: none !important; }
