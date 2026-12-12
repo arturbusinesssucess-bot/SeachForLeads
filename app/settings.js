@@ -3,7 +3,6 @@ import { getNeonAuth } from "../public/neon-auth-client.v1.js";
 import { createCustomStage, getPipeline, getDefaultPipeline, isCustomStage, isOpenStage, MAX_PIPELINE_STAGES, MAX_STAGE_NAME_LENGTH, savePipeline, STAGE_COLOR_OPTIONS, validatePipeline, validateStageName } from "./pipeline.js?v=mobile-sync-20261126";
 
 const SECTIONS = new Set(["general", "profile", "security", "account", "usage", "pipeline", "feedback"]);
-const RIGHT_ARROW = "M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z";
 const copyStages = (stages) => stages.map(({ key, label, color }) => ({ key, label, color }));
 const equalStages = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
@@ -19,11 +18,9 @@ function moveArrow() {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", RIGHT_ARROW);
-  path.setAttribute("fill-rule", "evenodd");
-  path.setAttribute("clip-rule", "evenodd");
-  svg.append(path);
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "/app-icons/sprite.svg#arrow-right");
+  svg.append(use);
   return svg;
 }
 

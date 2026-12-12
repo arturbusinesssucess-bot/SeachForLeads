@@ -249,3 +249,30 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* App plans use the same dark shell as the rest of the signed-in workspace. */
+.dashboard-app .plans-view {
+  color: #f2f3f5;
+  color-scheme: dark;
+}
+.dashboard-app .plans-view .plans-app-heading > :is(h1, h2),
+.dashboard-app .plans-view .plans-card-title :is(h2, h3),
+.dashboard-app .plans-view .plans-card-amount,
+.dashboard-app .plans-view .plans-card-includes :is(h3, h4) {
+  color: #f2f3f5;
+}
+.dashboard-app .plans-view .plans-app-heading > p,
+.dashboard-app .plans-view .plans-card-heading > p,
+.dashboard-app .plans-view .plans-card-period,
+.dashboard-app .plans-view .plans-card-quotas,
+.dashboard-app .plans-view .plans-card-includes li,
+.dashboard-app .plans-view .plans-load-status {
+  color: #c4c8d0;
+}
+.dashboard-app .plans-view .plans-card-quotas strong { color: #f2f3f5; }
+.dashboard-app .plans-view .plans-card-quotas > li > svg { color: #8bb8ff; }
+.dashboard-app .plans-view .plans-feature-icon,
+.dashboard-app .plans-view .plans-include-icon { --sfl-icon-glyph: currentColor; }
+.dashboard-app .plans-view .plans-card-includes { border-color: #45454b; }
+.dashboard-app .plans-view .plans-feature-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+.dashboard-app .plans-view .plans-include-glyph { width: 15px; height: 15px; }

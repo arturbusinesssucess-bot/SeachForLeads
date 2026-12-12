@@ -1,0 +1,378 @@
+{
+  "name": "@searchforleads/app-icons",
+  "style": "searchforleads-solid",
+  "framework": "svg",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "home",
+      "label": "Home",
+      "group": "navigation",
+      "tags": [
+        "start",
+        "dashboard"
+      ],
+      "component": "HomeIcon"
+    },
+    {
+      "name": "crm",
+      "label": "CRM",
+      "group": "navigation",
+      "tags": [
+        "leads",
+        "contacts"
+      ],
+      "component": "CrmIcon"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "tags": [
+        "find",
+        "companies"
+      ],
+      "component": "SearchIcon"
+    },
+    {
+      "name": "analytics",
+      "label": "Analytics",
+      "group": "navigation",
+      "tags": [
+        "metrics",
+        "reports"
+      ],
+      "component": "AnalyticsIcon"
+    },
+    {
+      "name": "plans",
+      "label": "Plans",
+      "group": "navigation",
+      "tags": [
+        "subscription",
+        "billing"
+      ],
+      "component": "PlansIcon"
+    },
+    {
+      "name": "referrals",
+      "label": "Referrals",
+      "group": "navigation",
+      "tags": [
+        "gift",
+        "invite"
+      ],
+      "component": "ReferralsIcon"
+    },
+    {
+      "name": "settings",
+      "label": "Settings",
+      "group": "navigation",
+      "tags": [
+        "preferences",
+        "configuration"
+      ],
+      "component": "SettingsIcon"
+    },
+    {
+      "name": "notifications",
+      "label": "Notifications",
+      "group": "navigation",
+      "tags": [
+        "bell",
+        "alerts"
+      ],
+      "component": "NotificationsIcon"
+    },
+    {
+      "name": "account",
+      "label": "Account",
+      "group": "account",
+      "tags": [
+        "user",
+        "avatar"
+      ],
+      "component": "AccountIcon"
+    },
+    {
+      "name": "install",
+      "label": "Install app",
+      "group": "actions",
+      "tags": [
+        "download",
+        "pwa"
+      ],
+      "component": "InstallIcon"
+    },
+    {
+      "name": "save",
+      "label": "Save",
+      "group": "actions",
+      "tags": [
+        "store",
+        "lead"
+      ],
+      "component": "SaveIcon"
+    },
+    {
+      "name": "filter",
+      "label": "Filter",
+      "group": "actions",
+      "tags": [
+        "refine",
+        "search"
+      ],
+      "component": "FilterIcon"
+    },
+    {
+      "name": "export",
+      "label": "Export",
+      "group": "actions",
+      "tags": [
+        "download",
+        "file"
+      ],
+      "component": "ExportIcon"
+    },
+    {
+      "name": "board",
+      "label": "Board view",
+      "group": "crm",
+      "tags": [
+        "kanban",
+        "columns"
+      ],
+      "component": "BoardIcon"
+    },
+    {
+      "name": "list",
+      "label": "List view",
+      "group": "crm",
+      "tags": [
+        "rows",
+        "list"
+      ],
+      "component": "ListIcon"
+    },
+    {
+      "name": "profile",
+      "label": "Profile",
+      "group": "settings",
+      "tags": [
+        "person",
+        "identity"
+      ],
+      "component": "ProfileIcon"
+    },
+    {
+      "name": "security",
+      "label": "Security",
+      "group": "settings",
+      "tags": [
+        "shield",
+        "protect"
+      ],
+      "component": "SecurityIcon"
+    },
+    {
+      "name": "feedback",
+      "label": "Feedback",
+      "group": "settings",
+      "tags": [
+        "message",
+        "chat"
+      ],
+      "component": "FeedbackIcon"
+    },
+    {
+      "name": "privacy",
+      "label": "Account privacy",
+      "group": "settings",
+      "tags": [
+        "identity",
+        "data"
+      ],
+      "component": "PrivacyIcon"
+    },
+    {
+      "name": "usage",
+      "label": "Usage",
+      "group": "settings",
+      "tags": [
+        "consumption",
+        "chart"
+      ],
+      "component": "UsageIcon"
+    },
+    {
+      "name": "pipeline",
+      "label": "Pipeline",
+      "group": "crm",
+      "tags": [
+        "stages",
+        "funnel"
+      ],
+      "component": "PipelineIcon"
+    },
+    {
+      "name": "payment-card",
+      "label": "Payment card",
+      "group": "plans",
+      "tags": [
+        "billing",
+        "subscription"
+      ],
+      "component": "PaymentCardIcon"
+    },
+    {
+      "name": "add",
+      "label": "Add",
+      "group": "controls",
+      "tags": [
+        "plus",
+        "create"
+      ],
+      "component": "AddIcon"
+    },
+    {
+      "name": "close",
+      "label": "Close",
+      "group": "controls",
+      "tags": [
+        "dismiss",
+        "remove"
+      ],
+      "component": "CloseIcon"
+    },
+    {
+      "name": "arrow-left",
+      "label": "Back",
+      "group": "controls",
+      "tags": [
+        "previous",
+        "return"
+      ],
+      "component": "ArrowLeftIcon"
+    },
+    {
+      "name": "arrow-right",
+      "label": "Continue",
+      "group": "controls",
+      "tags": [
+        "next",
+        "forward"
+      ],
+      "component": "ArrowRightIcon"
+    },
+    {
+      "name": "chevron-right",
+      "label": "Open",
+      "group": "controls",
+      "tags": [
+        "disclosure",
+        "next"
+      ],
+      "component": "ChevronRightIcon"
+    },
+    {
+      "name": "chevron-down",
+      "label": "Expand",
+      "group": "controls",
+      "tags": [
+        "disclosure",
+        "dropdown"
+      ],
+      "component": "ChevronDownIcon"
+    },
+    {
+      "name": "check",
+      "label": "Complete",
+      "group": "status",
+      "tags": [
+        "success",
+        "done"
+      ],
+      "component": "CheckIcon"
+    },
+    {
+      "name": "star",
+      "label": "Rating",
+      "group": "status",
+      "tags": [
+        "reviews",
+        "rating"
+      ],
+      "component": "StarIcon"
+    },
+    {
+      "name": "phone",
+      "label": "Call",
+      "group": "contact",
+      "tags": [
+        "telephone",
+        "contact"
+      ],
+      "component": "PhoneIcon"
+    },
+    {
+      "name": "globe",
+      "label": "Website",
+      "group": "contact",
+      "tags": [
+        "site",
+        "web"
+      ],
+      "component": "GlobeIcon"
+    },
+    {
+      "name": "location",
+      "label": "Location",
+      "group": "contact",
+      "tags": [
+        "place",
+        "city"
+      ],
+      "component": "LocationIcon"
+    },
+    {
+      "name": "trash",
+      "label": "Delete",
+      "group": "actions",
+      "tags": [
+        "remove",
+        "lead"
+      ],
+      "component": "TrashIcon"
+    },
+    {
+      "name": "refresh",
+      "label": "Retry",
+      "group": "actions",
+      "tags": [
+        "reload",
+        "repeat"
+      ],
+      "component": "RefreshIcon"
+    },
+    {
+      "name": "clock",
+      "label": "Time remaining",
+      "group": "status",
+      "tags": [
+        "trial",
+        "duration"
+      ],
+      "component": "ClockIcon"
+    },
+    {
+      "name": "company",
+      "label": "Company",
+      "group": "leads",
+      "tags": [
+        "business",
+        "store"
+      ],
+      "component": "CompanyIcon"
+    }
+  ]
+}

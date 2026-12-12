@@ -1,0 +1,51 @@
+{
+  "name": "searchforleads-solid",
+  "package": { "name": "@searchforleads/app-icons", "version": "1.0.0" },
+  "description": "Original solid icons for the SearchForLeads product interface.",
+  "grid": 24,
+  "live": 20,
+  "paint": "fill",
+  "minBar": 2,
+  "prefix": "sfl-icon",
+  "radius": { "outer": 3, "inner": 1.2 },
+  "tones": { "glyph": { "fallback": "currentColor", "fallbackOpacity": 1 } },
+  "palette": {
+    "light": {
+      "default": { "glyph": "#616875" },
+      "hover": { "glyph": "#17191D" },
+      "active": { "glyph": { "hex": "#4D91FF", "token": "--dashboard-blue" } },
+      "disabled": { "glyph": "#A2A2AA" }
+    },
+    "dark": {
+      "default": { "glyph": "#FFFFFF" },
+      "hover": { "glyph": "#FFFFFF" },
+      "active": { "glyph": "#000000" },
+      "disabled": { "glyph": "#7C828C" }
+    }
+  },
+  "sizes": [16, 18, 20, 24, 32, 48],
+  "darkMode": "class",
+  "darkSelector": ["body.dashboard-app"],
+  "context": {
+    "font": "Inter, sans-serif",
+    "radius": 20,
+    "brand": "#4D91FF",
+    "onBrand": "#000000",
+    "surface": "#303030",
+    "sidebar": "#0D0D0F",
+    "text": "#FFFFFF",
+    "border": "#2B2B2F",
+    "surfaceDark": "#303030",
+    "sidebarDark": "#0D0D0F",
+    "textDark": "#FFFFFF",
+    "borderDark": "#2B2B2F"
+  },
+  "rationale": [
+    { "decision": "Solid one-tone glyphs", "because": "The requested UI direction uses filled icons, with color carried by the control state.", "source": "User-provided dashboard specification" },
+    { "decision": "24 grid with 20 live area", "because": "Existing application SVGs use 24 by 24 viewBoxes and the rail displays them at 18 to 20 px.", "source": "app/index.html:80-85; public/dashboard-shell.v1.css:311-318" },
+    { "decision": "3-unit outer radius", "because": "The product uses soft 10 to 20 px control and card corners.", "source": "public/dashboard-shell.v1.css:90-101, 143-160" },
+    { "decision": "White inactive and black on blue active", "because": "The dashboard navigation uses white inactive glyphs, #4D91FF selected surfaces, and black selected glyphs.", "source": "public/dashboard-shell.v1.css:283-318" },
+    { "decision": "Inter context", "because": "Inter is the application font.", "source": "app/app.css:15" },
+    { "decision": "Dark application context", "because": "The SearchForLeads shell uses #0D0D0F with #303030 card surfaces.", "source": "public/dashboard-shell.v1.css:1-23" }
+  ]
+}

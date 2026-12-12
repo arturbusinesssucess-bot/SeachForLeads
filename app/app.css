@@ -998,3 +998,11 @@
     scrollbar-gutter: auto;
   }
 }
+
+/* Keep reusable glyphs in step with each existing control's text color. */
+.dashboard-app .dashboard-nav-link svg,
+.dashboard-app .settings-tab-icon svg,
+.dashboard-app .crm-view-toggle [aria-pressed="true"] svg,
+.dashboard-app .crm-lead-signals svg {
+  --sfl-icon-glyph: currentColor;
+}

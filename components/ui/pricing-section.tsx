@@ -1,5 +1,4 @@
 import NumberFlow from "@number-flow/react";
-import { Briefcase, CheckCheck, Database } from "lucide-react";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
@@ -41,6 +40,12 @@ const annualDiscount = 20;
 const numbers = new Intl.NumberFormat("pt-BR");
 const priceFormat = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const included = ["CRM em lista e quadro", "Funil personalizável", "Analytics"];
+
+function ProductGlyph({ name, className }: { name: "check" | "company" | "crm"; className: string }) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <use href={`/app-icons/sprite.svg#${name}`} />
+  </svg>;
+}
 
 export default function PricingSection({ surface = "app", access: initialAccess = null, selectedPlan = null, onStartTrial }: PricingProps) {
   const [yearly, setYearly] = useState(false);
@@ -156,10 +161,7 @@ export default function PricingSection({ surface = "app", access: initialAccess 
                       } finally { setBusyPlan(null); }
                     } else if (checkout) window.location.assign(checkout);
                   }}>
-                  {onLanding && <svg className="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>}
+                  {onLanding && <ProductGlyph name="check" className="app-button-icon" />}
                   <span className="app-button-label">{isCurrentPlan
                     ? "Sendo Usado"
                     : busyPlan === planName
@@ -175,14 +177,14 @@ export default function PricingSection({ surface = "app", access: initialAccess 
                     : "Checkout em configuração"}</span>
                 </button>
                 <ul className="plans-card-quotas">
-                  <li><Briefcase size={20} aria-hidden="true" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
-                  <li><Database size={20} aria-hidden="true" /><span><strong>{numbers.format(plan.crm)}</strong> leads salvos no CRM</span></li>
+                  <li><ProductGlyph name="company" className="plans-feature-icon" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
+                  <li><ProductGlyph name="crm" className="plans-feature-icon" /><span><strong>{numbers.format(plan.crm)}</strong> leads salvos no CRM</span></li>
                 </ul>
                 <div className="plans-card-includes">
                   {onLanding ? <h4>Recursos do plano</h4> : <h3>Recursos do plano</h3>}
                   <ul>
                     {included.map((item) => (
-                      <li key={item}><span className="plans-include-icon"><CheckCheck size={15} aria-hidden="true" /></span>{item}</li>
+                      <li key={item}><span className="plans-include-icon"><ProductGlyph name="check" className="plans-include-glyph" /></span>{item}</li>
                     ))}
                   </ul>
                 </div>

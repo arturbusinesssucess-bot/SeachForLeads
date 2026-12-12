@@ -3,11 +3,7 @@ const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");
 const contactStages = new Set(["contacted", "responded", "won"]);
-const signalPaths = {
-  check: "m4.5 12.75 6 6 9-13.5",
-  missing: "M18 6 6 18M6 6l12 12",
-  star: "m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z",
-};
+const signalIcons = { check: "check", missing: "close", star: "star" };
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -37,9 +33,9 @@ function signalItem([label, kind, visibleText]) {
   icon.setAttribute("viewBox", "0 0 24 24");
   icon.setAttribute("aria-hidden", "true");
   icon.setAttribute("focusable", "false");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", signalPaths[kind]);
-  icon.append(path);
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `/app-icons/sprite.svg#${signalIcons[kind] || "check"}`);
+  icon.append(use);
   const item = document.createElement("li");
   item.dataset.signalIcon = kind;
   const text = element("span", visibleText ?? label);

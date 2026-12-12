@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../styles.css?v=brand-cat" />
-    <link rel="stylesheet" href="app.css?v=plan-search-form-20261212" />
+    <link rel="stylesheet" href="app.css?v=icons-20261212" />
     <link rel="stylesheet" href="/public/animated-shader-background.v1.css?v=search-card-blur-20261210" />
     <link rel="stylesheet" href="/public/app-selects.v1.css?v=crm-stage-counts" data-app-select-styles />
     <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=workspace-polish" />
@@ -26,11 +26,12 @@
     <link rel="stylesheet" href="/public/home-quick-actions.v1.css?v=20261117-split" />
     <link rel="stylesheet" href="/public/home-onboarding.v1.css" />
     <link rel="stylesheet" href="/public/app-mobile.v1.css?v=mobile-more-20261127" />
-    <link rel="stylesheet" href="/public/liquid-glass-tab-bar.v1.css?v=mobile-more-20261127" media="(max-width: 767px)" />    <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
+    <link rel="stylesheet" href="/public/liquid-glass-tab-bar.v1.css?v=mobile-more-20261127" media="(max-width: 767px)" />
+    <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
     <link rel="stylesheet" href="/public/search-trial.v1.css?v=restored-results" />
     <link rel="stylesheet" href="/public/crm-views.v1.css?v=equal-columns-snap-20261206" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
-    <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=pricing-mist" />
+    <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=plans-dark-icons-20261212" />
     <link rel="stylesheet" href="/public/app-usage.v1.css?v=number-cards" />
     <link rel="stylesheet" href="/public/app-referrals.v1.css?v=referral-gradient-card" />
     <link rel="stylesheet" href="/public/typeset.v1.css" />
@@ -41,6 +42,7 @@
     <link rel="stylesheet" href="/public/view-skeletons.v1.css" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
     <link rel="stylesheet" href="/public/dashboard-shell.v1.css?v=shell-bg-0d0d0f-20261212" />
+    <link rel="stylesheet" href="/app-icons/icons.css?v=icons-20261212" />
 
   </head>
   <body class="product-app sidebar-ui typeset-app dashboard-app" data-auth="checking" data-loading="true">
@@ -54,7 +56,7 @@
       <span class="app-loading-status">Carregando o app…</span>
       <div id="app-loading-error" hidden>
         <p></p>
-        <button class="app-button app-button--primary app-loading-retry" id="app-loading-retry" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg><span class="app-button-label">Recarregar</span></button>
+        <button class="app-button app-button--primary app-loading-retry" id="app-loading-retry" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#refresh"></use></svg><span class="app-button-label">Recarregar</span></button>
       </div>
     </div>
     <div class="dashboard-shell">
@@ -63,9 +65,9 @@
           <img src="/public/brand-cat-v1-192.png" alt="" />
         </a>
         <div class="dashboard-actions">
-          <a class="dashboard-action" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58-2-3.46-2.39.96a7.3 7.3 0 0 0-1.63-.94L14.78 3h-4l-.36 3.04c-.59.23-1.14.55-1.63.94l-2.4-.96-2 3.46 2.04 1.58a6.7 6.7 0 0 0 0 1.88l-2.04 1.58 2 3.46 2.4-.96c.49.39 1.04.71 1.63.94l.36 3.04h4l.36-3.04c.59-.23 1.14-.55 1.63-.94l2.4.96 2-3.46-2.03-1.58ZM12.78 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg></a>
+          <a class="dashboard-action" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#settings"></use></svg></a>
           <div class="dashboard-notifications">
-            <button class="dashboard-action" id="notifications-toggle" type="button" aria-label="Notificações" aria-controls="notifications-panel" aria-expanded="false" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm7-5V11a7 7 0 0 0-6-6.92V3a1 1 0 0 0-2 0v1.08A7 7 0 0 0 5 11v6l-2 2v1h18v-1l-2-2Z"/></svg><span id="notifications-badge" hidden></span></button>
+            <button class="dashboard-action" id="notifications-toggle" type="button" aria-label="Notificações" aria-controls="notifications-panel" aria-expanded="false" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#notifications"></use></svg><span id="notifications-badge" hidden></span></button>
             <section class="dashboard-popover" id="notifications-panel" aria-label="Notificações" hidden><h2>Notificações</h2><ul id="notifications-list"></ul></section>
           </div>
           <div class="dashboard-account">
@@ -77,12 +79,12 @@
       <div class="app-frame dashboard-frame">
         <aside class="app-sidebar dashboard-rail" id="app-sidebar" aria-label="Menu principal">
           <nav class="app-nav dashboard-nav" aria-label="Navegação do app">
-            <a class="dashboard-nav-link" href="#home" data-view-link="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 11h2v10h7v-6h2v6h7V11h2L12 2Z"/></svg><span class="dashboard-tip">Home</span></a>
-            <a class="dashboard-nav-link" href="#crm" data-view-link="crm" aria-label="CRM" title="CRM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3Zm2 2v3h14V5H5Zm0 5v9h14v-9h-4l-1.5 3h-3L9 10H5Z"/></svg><span class="dashboard-tip">CRM</span><span class="nav-count" id="lead-count" hidden>0</span></a>
-            <a class="dashboard-nav-link" href="#search" data-view-link="search" aria-label="Busca" title="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2a8.5 8.5 0 1 0 5.27 15.17l4.53 4.53 1.4-1.4-4.53-4.53A8.5 8.5 0 0 0 10.5 2Zm0 2a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"/></svg><span class="dashboard-tip">Busca</span></a>
-            <a class="dashboard-nav-link" href="#analytics" data-view-link="analytics" aria-label="Analytics" title="Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2v18H3V3Zm4 11h4v7H7v-7Zm6-5h4v12h-4V9Zm6-6h4v18h-4V3Z"/></svg><span class="dashboard-tip">Analytics</span></a>
-            <a class="dashboard-nav-link" href="#plans" data-view-link="plans" aria-label="Planos" title="Planos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-.8 2v1.2A3.3 3.3 0 0 0 8.5 10c0 1.9 1.4 2.6 3.3 3.1 1.7.4 2.2.8 2.2 1.5 0 .8-.8 1.4-2 1.4-1.1 0-2-.5-2.8-1.2l-1.1 1.7c.8.7 1.8 1.2 3.1 1.4V19h2v-1.2c1.8-.3 3-1.6 3-3.3 0-2-1.4-2.7-3.4-3.2-1.6-.4-2.1-.8-2.1-1.5 0-.7.7-1.3 1.8-1.3.8 0 1.6.3 2.4.9l1.1-1.7c-.8-.6-1.7-1-2.8-1.1V6h-2Z"/></svg><span class="dashboard-tip">Planos</span></a>
-            <a class="dashboard-nav-link" href="#referrals" data-view-link="referrals" aria-label="Indique e ganhe" title="Indique e ganhe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8h-2.2A3.5 3.5 0 1 0 12 4.3 3.5 3.5 0 1 0 6.2 8H4a2 2 0 0 0-2 2v3h2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7h2v-3a2 2 0 0 0-2-2ZM8.5 4A1.5 1.5 0 0 1 10 5.5V8H8.5a2 2 0 1 1 0-4Zm7 0a2 2 0 1 1 0 4H14V5.5A1.5 1.5 0 0 1 15.5 4ZM4 10h7v2H4v-2Zm2 4h5v6H6v-6Zm7 6v-6h5v6h-5Zm7-8h-7v-2h7v2Z"/></svg><span class="dashboard-tip">Indique e ganhe</span></a>
+            <a class="dashboard-nav-link" href="#home" data-view-link="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#home"></use></svg><span class="dashboard-tip">Home</span></a>
+            <a class="dashboard-nav-link" href="#crm" data-view-link="crm" aria-label="CRM" title="CRM"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#crm"></use></svg><span class="dashboard-tip">CRM</span><span class="nav-count" id="lead-count" hidden>0</span></a>
+            <a class="dashboard-nav-link" href="#search" data-view-link="search" aria-label="Busca" title="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#search"></use></svg><span class="dashboard-tip">Busca</span></a>
+            <a class="dashboard-nav-link" href="#analytics" data-view-link="analytics" aria-label="Analytics" title="Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#analytics"></use></svg><span class="dashboard-tip">Analytics</span></a>
+            <a class="dashboard-nav-link" href="#plans" data-view-link="plans" aria-label="Planos" title="Planos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#plans"></use></svg><span class="dashboard-tip">Planos</span></a>
+            <a class="dashboard-nav-link" href="#referrals" data-view-link="referrals" aria-label="Indique e ganhe" title="Indique e ganhe"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#referrals"></use></svg><span class="dashboard-tip">Indique e ganhe</span></a>
           </nav>
         </aside>
 
@@ -101,7 +103,7 @@
               <p>Instale o SearchForLeads para abrir direto da tela inicial, sem passar pela loja de aplicativos.</p>
               <p class="pwa-install-help" id="pwa-install-help" hidden></p>
             </div>
-            <div class="pwa-install-actions"><button class="app-button app-button--primary" id="pwa-install-button" type="button"><svg class="app-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span class="app-button-label">Instalar app</span></button><button class="pwa-install-dismiss" id="pwa-install-dismiss" type="button" aria-label="Dispensar aviso">×</button></div>
+            <div class="pwa-install-actions"><button class="app-button app-button--primary" id="pwa-install-button" type="button"><svg class="app-button-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#install"></use></svg><span class="app-button-label">Instalar app</span></button><button class="pwa-install-dismiss" id="pwa-install-dismiss" type="button" aria-label="Dispensar aviso">×</button></div>
           </aside>
 
           <section class="home-hero" aria-labelledby="home-hero-title">
@@ -109,7 +111,7 @@
               <span class="home-hero-kicker"><span class="hero-pulse"></span> Seu próximo cliente começa aqui</span>
               <h2 id="home-hero-title">Encontre. Avalie. Inicie a conversa.</h2>
               <p>Busque empresas na sua região e leve os melhores contatos para o CRM.</p>
-              <button class="hero-cta app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Começar uma busca</span></button>
+              <button class="hero-cta app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Começar uma busca</span></button>
             </div>
             <section class="home-onboarding" id="home-onboarding" aria-labelledby="home-onboarding-title" hidden>
               <header class="home-onboarding-heading">
@@ -120,25 +122,25 @@
               <ol class="home-onboarding-steps">
                 <li data-onboarding-step="search">
                   <button class="app-button app-button--quick" type="button" data-onboarding-view="search">
-                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg>
                     <span class="app-button-label">Faça sua primeira busca</span><span class="home-onboarding-check" aria-hidden="true"></span>
                   </button>
                 </li>
                 <li data-onboarding-step="save">
                   <button class="app-button app-button--quick" type="button" data-onboarding-view="search">
-                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11h3.75a2 2 0 0 1 1.6.8l.45.6a4 4 0 0 0 6.4 0l.45-.6a2 2 0 0 1 1.6-.8H21M3 7h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg>
                     <span class="app-button-label">Salve um lead no CRM</span><span class="home-onboarding-check" aria-hidden="true"></span>
                   </button>
                 </li>
                 <li data-onboarding-step="move">
                   <button class="app-button app-button--quick" type="button" data-onboarding-view="crm">
-                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z"/></svg>
+                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#crm"></use></svg>
                     <span class="app-button-label">Mova um lead no funil</span><span class="home-onboarding-check" aria-hidden="true"></span>
                   </button>
                 </li>
                 <li data-onboarding-step="analytics">
                   <button class="app-button app-button--quick" type="button" data-onboarding-view="analytics">
-                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 17V9M18 17V5M3 3v16a2 2 0 0 0 2 2h16M8 17v-3"/></svg>
+                    <svg class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#analytics"></use></svg>
                     <span class="app-button-label">Confira o Analytics</span><span class="home-onboarding-check" aria-hidden="true"></span>
                   </button>
                 </li>
@@ -163,20 +165,20 @@
             <section class="home-panel quick-actions-panel" aria-labelledby="home-quick-actions-title">
               <h2 id="home-quick-actions-title">Ações rápidas</h2>
               <div class="quick-actions-grid">
-                <button class="app-button app-button--quick" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="stroke-width:1.5" aria-hidden="true" focusable="false" class="app-button-icon" stroke-linecap="round" stroke-linejoin="round"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Busca</span></button>
-                <button class="app-button app-button--quick" type="button" data-open-view="crm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="app-button-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><path d="M3 11h3.75a2 2 0 0 1 1.6.8l.45.6a4 4 0 0 0 6.4 0l.45-.6a2 2 0 0 1 1.6-.8H21"/><path d="M3 7h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span class="app-button-label">CRM</span></button>
-                <button class="app-button app-button--quick" type="button" data-open-view="analytics"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column-increasing preview-icon app-button-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><path d="M13 17V9"/><path d="M18 17V5"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/></svg><span class="app-button-label">Analytics</span></button>
+                <button class="app-button app-button--quick" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="stroke-width:1.5" aria-hidden="true" focusable="false" class="app-button-icon" stroke-linecap="round" stroke-linejoin="round"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Busca</span></button>
+                <button class="app-button app-button--quick" type="button" data-open-view="crm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="app-button-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#crm"></use></svg><span class="app-button-label">CRM</span></button>
+                <button class="app-button app-button--quick" type="button" data-open-view="analytics"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column-increasing preview-icon app-button-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#analytics"></use></svg><span class="app-button-label">Analytics</span></button>
               </div>
             </section>
             <section class="home-panel recent-panel" aria-labelledby="home-recent-title">
               <div class="panel-heading"><div><span class="panel-overline">Acompanhamento</span><h2 id="home-recent-title">Leads recentes</h2><p>Empresas que você salvar nas buscas.</p></div></div>
               <div class="recent-empty" id="home-recent-empty">
-                <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
+                <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/app-icons/sprite.svg#search"></use></svg></span>
                 <div class="recent-empty-copy">
                   <h3>Seu CRM começa com o primeiro lead</h3>
                   <p>Faça uma busca e salve as empresas que combinam com sua oferta. Elas ficam reunidas aqui.</p>
                 </div>
-                <button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Começar uma busca</span></button>
+                <button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Começar uma busca</span></button>
               </div>
               <div class="recent-lead-list" id="home-recent-leads" role="list" aria-label="Leads recentes" hidden></div>
             </section>
@@ -194,11 +196,11 @@
             </div>
             <h2>Hora do <span class="search-intro-accent">Search</span></h2>
             <p class="search-intro-copy">Encontre empresas para prospectar, salve leads promissores e acompanhe cada oportunidade no CRM.</p>
-            <button class="app-button app-button--primary" id="open-search-form" type="button" aria-controls="search-editor" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Iniciar nova busca</span></button>
+            <button class="app-button app-button--primary" id="open-search-form" type="button" aria-controls="search-editor" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Iniciar nova busca</span></button>
           </div>
           <div class="search-editor search-editor-dimensional" id="search-editor" hidden>
             <div class="search-glass-card">
-            <button class="search-back" id="close-search-form" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="back-arrow" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg> Voltar</button>
+            <button class="search-back" id="close-search-form" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="back-arrow" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-left"></use></svg> Voltar</button>
             <header class="search-editor-heading"><h2 id="search-form-title">Vamos encontrar seu próximo cliente.</h2><p>Defina o perfil de empresa e onde quer prospectar.</p></header>
             <form class="search-clean-form" id="lead-search-form" aria-labelledby="search-form-title">
               <div class="search-field"><label for="search-niche">Que tipo de empresa você procura?</label><input id="search-niche" name="niche" type="text" maxlength="100" placeholder="Ex.: clínicas odontológicas" required autocomplete="off" aria-describedby="search-niche-help"></div>
@@ -217,7 +219,7 @@
               </div>
               <p class="search-field-help" id="search-quantity-help" role="status" aria-live="polite">A quantidade segue as empresas restantes do seu plano.</p>
               <p class="search-field-help" id="trial-search-notice" hidden>Modo de teste. Os resultados são fictícios; a cota de empresas segue seu plano.</p>
-              <button class="search-clean-submit app-button app-button--primary" type="submit"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Buscar empresas</span></button>
+              <button class="search-clean-submit app-button app-button--primary" type="submit"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Buscar empresas</span></button>
               <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
             </form>
             </div>
@@ -242,8 +244,8 @@
             <div class="trial-results-tools" aria-label="Ações dos resultados">
               <label class="trial-selection"><input id="trial-select-all" type="checkbox" disabled><span>Selecionar todos</span></label>
               <div class="trial-result-actions">
-                <button class="app-button" id="trial-new-search" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg><span class="app-button-label">Nova busca</span></button>
-                <button class="app-button app-button--primary" id="trial-save-selected" type="button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><path d="M3 11h3.75a2 2 0 0 1 1.6.8l.45.6a4 4 0 0 0 6.4 0l.45-.6a2 2 0 0 1 1.6-.8H21"/><path d="M3 7h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span class="app-button-label">Salvar no CRM</span></button>
+                <button class="app-button" id="trial-new-search" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#refresh"></use></svg><span class="app-button-label">Nova busca</span></button>
+                <button class="app-button app-button--primary" id="trial-save-selected" type="button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><use href="/app-icons/sprite.svg#save"></use></svg><span class="app-button-label">Salvar no CRM</span></button>
               </div>
             </div>
             <ul id="trial-result-list"></ul>
@@ -264,7 +266,7 @@
                 <div class="trial-card-actions">
                   <a class="app-button app-button--compact" role="link" data-result-whatsapp target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon brand-icon brand-icon--whatsapp" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-whatsapp"></use></svg><span class="app-button-label">WhatsApp</span></a>
                   <a class="app-button app-button--compact" role="link" data-result-maps target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon brand-icon brand-icon--google-maps" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-google-maps"></use></svg><span class="app-button-label">Google Maps</span></a>
-                  <button class="app-button app-button--compact trial-result-save" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 0 1-3-3m3 3a3 3 0 1 0 0 6h13.5a3 3 0 1 0 0-6m-16.5-3a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3m-19.5 0a4.5 4.5 0 0 1 .9-2.7L5.737 5.1a3.375 3.375 0 0 1 2.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 0 1 .9 2.7m0 0a3 3 0 0 1-3 3m0 3h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Zm-3 6h.008v.008h-.008v-.008Zm0-6h.008v.008h-.008v-.008Z" /></svg><span class="app-button-label">Salvar</span></button>
+                  <button class="app-button app-button--compact trial-result-save" type="button"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#save"></use></svg><span class="app-button-label">Salvar</span></button>
                 </div>
               </li>
             </template>
@@ -285,16 +287,16 @@
                     <option value="all">Todos</option>
                   </select>
                   <input id="crm-filter" type="search" placeholder="Empresa ou cidade" autocomplete="off" />
-                  <button class="crm-search-submit" type="submit" aria-label="Buscar leads"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg></button>
+                  <button class="crm-search-submit" type="submit" aria-label="Buscar leads"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg></button>
                 </div>
               </form>
               <div class="crm-toolbar-actions">
-                <button class="crm-export" id="export-leads" type="button" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Exportar<span class="crm-export-highlight" aria-hidden="true"></span></button>
+                <button class="crm-export" id="export-leads" type="button" disabled aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/app-icons/sprite.svg#export"></use></svg>Exportar<span class="crm-export-highlight" aria-hidden="true"></span></button>
                 <div class="crm-view-toggle" role="group" aria-label="Visualização do CRM">
-                  <button type="button" data-crm-mode="board" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0 0 20.25 18V6A2.25 2.25 0 0 0 18 3.75H6A2.25 2.25 0 0 0 3.75 6v12A2.25 2.25 0 0 0 6 20.25Z" /></svg>Quadro</button>
-                  <button type="button" data-crm-mode="list" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z" /></svg>Lista</button>
+                  <button type="button" data-crm-mode="board" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#board"></use></svg>Quadro</button>
+                  <button type="button" data-crm-mode="list" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#list"></use></svg>Lista</button>
                 </div>
-                <button class="crm-configure" id="crm-configure-pipeline" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>Configurar funil</button>
+                <button class="crm-configure" id="crm-configure-pipeline" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#settings"></use></svg>Configurar funil</button>
               </div>
             </div>
           </div>
@@ -306,7 +308,7 @@
             <p class="crm-board-status" id="crm-board-status" role="status"></p>
             <div role="status">
               <div class="crm-no-results" id="crm-no-results" hidden>
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg>
                 <p>Nenhum lead corresponde à busca</p>
               </div>
             </div>
@@ -328,19 +330,19 @@
             <div class="crm-lead-drawer-content">
               <header class="crm-lead-drawer-heading">
                 <div><p>Detalhes do lead</p><h2 id="trial-stage-title" tabindex="-1" autofocus></h2></div>
-                <button class="trial-stage-close" id="trial-stage-close" type="button" aria-label="Fechar detalhes do lead"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                <button class="trial-stage-close" id="trial-stage-close" type="button" aria-label="Fechar detalhes do lead"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/app-icons/sprite.svg#close"></use></svg></button>
               </header>
               <div class="crm-contact-actions" id="crm-contact-actions" aria-label="Contatos da empresa">
                 <a class="crm-contact-link crm-whatsapp-link" data-lead-action="whatsapp" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="brand-icon brand-icon--whatsapp" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-whatsapp"></use></svg><span>WhatsApp</span></a>
-                <a class="crm-contact-link" data-lead-action="call" role="link" aria-disabled="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.49 2.82a2 2 0 0 1-.57 2.11L7.76 9.92a16 16 0 0 0 6.32 6.32l1.27-1.27a2 2 0 0 1 2.11-.57l2.82.49A2 2 0 0 1 22 16.92Z"/></svg><span>Ligar</span></a>
+                <a class="crm-contact-link" data-lead-action="call" role="link" aria-disabled="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="/app-icons/sprite.svg#phone"></use></svg><span>Ligar</span></a>
                 <a class="crm-contact-link" data-lead-action="maps" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="brand-icon brand-icon--google-maps" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-google-maps"></use></svg><span>Google Maps</span></a>
                 <a class="crm-contact-link" data-lead-action="instagram" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="brand-icon brand-icon--instagram" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-instagram"></use></svg><span>Instagram</span></a>
-                <a class="crm-contact-link" data-lead-action="website" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.54 3.6 5.54 3.6 9s-1.2 6.46-3.6 9c-2.4-2.54-3.6-5.54-3.6-9S9.6 5.54 12 3Z"/></svg><span>Site</span></a>
+                <a class="crm-contact-link" data-lead-action="website" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><use href="/app-icons/sprite.svg#globe"></use></svg><span>Site</span></a>
               </div>
               <form class="crm-lead-stage-form" id="trial-stage-form">
                 <label for="trial-stage">Etapa do lead</label>
                 <select id="trial-stage" required></select>
-                <button type="submit" class="app-button app-button--primary app-button--compact"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><path d="M3 11h3.75a2 2 0 0 1 1.6.8l.45.6a4 4 0 0 0 6.4 0l.45-.6a2 2 0 0 1 1.6-.8H21"/><path d="M3 7h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg><span class="app-button-label">Salvar etapa</span></button>
+                <button type="submit" class="app-button app-button--primary app-button--compact"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><use href="/app-icons/sprite.svg#save"></use></svg><span class="app-button-label">Salvar etapa</span></button>
                 <p id="trial-stage-status" role="status"></p>
               </form>
               <section class="crm-drawer-section" aria-labelledby="crm-lead-analysis-title">
@@ -353,7 +355,7 @@
               </section>
 
               <button id="crm-delete-lead" class="crm-delete-lead" type="button" disabled>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#trash"></use></svg>
                 <span>Deletar Lead</span>
               </button>
             </div>
@@ -362,7 +364,7 @@
           <div class="crm-empty" id="crm-empty" hidden>
             <h2 id="crm-empty-title">Seu CRM começa aqui.</h2>
             <p id="crm-empty-description">Encontre empresas na Busca e salve os contatos que quiser acompanhar por aqui.</p>
-            <button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Começar a busca</span></button>
+            <button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Começar a busca</span></button>
           </div>
         </section>
         
@@ -381,7 +383,7 @@
             </dialog>
             <span class="analytics-result-count" id="analytics-result-count" role="status" aria-live="polite">0 de 0 leads</span>
           </div>
-          <aside class="analytics-notice" id="analytics-empty"><strong>Seus indicadores começam com o primeiro lead.</strong><p>Salve empresas no CRM para acompanhar as etapas, os contatos e a distribuição por localidade.</p><button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg><span class="app-button-label">Começar a busca</span></button></aside>
+          <aside class="analytics-notice" id="analytics-empty"><strong>Seus indicadores começam com o primeiro lead.</strong><p>Salve empresas no CRM para acompanhar as etapas, os contatos e a distribuição por localidade.</p><button class="app-button app-button--primary" type="button" data-open-view="search"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#search"></use></svg><span class="app-button-label">Começar a busca</span></button></aside>
           <p class="analytics-notice" id="analytics-no-matches" role="status" hidden>Nenhum lead corresponde aos filtros. Escolha outra etapa ou localidade.</p>
           <div class="metrics-grid" aria-label="Indicadores do recorte selecionado">
             <article class="metric-card"><p>Leads no CRM</p><strong id="analytics-total">0</strong></article>
@@ -437,26 +439,26 @@
         <section class="app-view settings-view" data-view="settings" aria-labelledby="settings-title" hidden>
           <header class="settings-heading">
             <div><h1 id="settings-title">Configurações</h1><p>Cuide do seu perfil, acesso e funil de vendas.</p></div>
-            <button class="settings-back" type="button" data-open-view="home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg><span>Voltar à Home</span></button>
+            <button class="settings-back" type="button" data-open-view="home"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-left"></use></svg><span>Voltar à Home</span></button>
           </header>
           <div class="settings-layout">
             <aside class="settings-navigation" aria-label="Categorias de configurações">
               <div class="settings-tabs" role="tablist" aria-label="Seções de configurações" aria-orientation="vertical">
                 <div class="settings-tab-group" role="group" aria-labelledby="settings-group-preferences">
                   <h2 id="settings-group-preferences" class="settings-group-title">Preferências</h2>
-                  <button id="settings-tab-general" data-settings-tab="general" type="button" role="tab" aria-controls="settings-panel-general" aria-selected="true" tabindex="0" aria-label="Geral" aria-describedby="settings-tab-description-general"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span><span class="settings-tab-copy"><strong>Geral</strong><small id="settings-tab-description-general">Ajustes principais do seu espaço</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
-                  <button id="settings-tab-profile" data-settings-tab="profile" type="button" role="tab" aria-controls="settings-panel-profile" aria-selected="false" tabindex="-1" aria-label="Perfil" aria-describedby="settings-tab-description-profile"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span class="settings-tab-copy"><strong>Perfil</strong><small id="settings-tab-description-profile">Nome e dados do seu perfil</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
-                  <button id="settings-tab-security" data-settings-tab="security" type="button" role="tab" aria-controls="settings-panel-security" aria-selected="false" tabindex="-1" aria-label="Segurança" aria-describedby="settings-tab-description-security"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="settings-tab-copy"><strong>Segurança</strong><small id="settings-tab-description-security">Acesso e proteção da conta</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
-                  <button id="settings-tab-feedback" data-settings-tab="feedback" type="button" role="tab" aria-controls="settings-panel-feedback" aria-selected="false" tabindex="-1" aria-label="Feedback" aria-describedby="settings-tab-description-feedback"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><span class="settings-tab-copy"><strong>Feedback</strong><small id="settings-tab-description-feedback">Conte o que gostou ou relate um bug</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
+                  <button id="settings-tab-general" data-settings-tab="general" type="button" role="tab" aria-controls="settings-panel-general" aria-selected="true" tabindex="0" aria-label="Geral" aria-describedby="settings-tab-description-general"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#settings"></use></svg></span><span class="settings-tab-copy"><strong>Geral</strong><small id="settings-tab-description-general">Ajustes principais do seu espaço</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
+                  <button id="settings-tab-profile" data-settings-tab="profile" type="button" role="tab" aria-controls="settings-panel-profile" aria-selected="false" tabindex="-1" aria-label="Perfil" aria-describedby="settings-tab-description-profile"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#profile"></use></svg></span><span class="settings-tab-copy"><strong>Perfil</strong><small id="settings-tab-description-profile">Nome e dados do seu perfil</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
+                  <button id="settings-tab-security" data-settings-tab="security" type="button" role="tab" aria-controls="settings-panel-security" aria-selected="false" tabindex="-1" aria-label="Segurança" aria-describedby="settings-tab-description-security"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#security"></use></svg></span><span class="settings-tab-copy"><strong>Segurança</strong><small id="settings-tab-description-security">Acesso e proteção da conta</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
+                  <button id="settings-tab-feedback" data-settings-tab="feedback" type="button" role="tab" aria-controls="settings-panel-feedback" aria-selected="false" tabindex="-1" aria-label="Feedback" aria-describedby="settings-tab-description-feedback"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#feedback"></use></svg></span><span class="settings-tab-copy"><strong>Feedback</strong><small id="settings-tab-description-feedback">Conte o que gostou ou relate um bug</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
                 </div>
                 <div class="settings-tab-group" role="group" aria-labelledby="settings-group-account">
                   <h2 id="settings-group-account" class="settings-group-title">Conta</h2>
-                  <button id="settings-tab-account" data-settings-tab="account" type="button" role="tab" aria-controls="settings-panel-account" aria-selected="false" tabindex="-1" aria-label="Conta" aria-describedby="settings-tab-description-account"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/></svg></span><span class="settings-tab-copy"><strong>Conta</strong><small id="settings-tab-description-account">Dados da conta e privacidade</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
-                  <button id="settings-tab-usage" data-settings-tab="usage" type="button" role="tab" aria-controls="settings-panel-usage" aria-selected="false" tabindex="-1" aria-label="Uso" aria-describedby="settings-tab-description-usage"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19V5M4 19h17"/><path d="m8 15 3-4 3 2 5-7"/></svg></span><span class="settings-tab-copy"><strong>Uso</strong><small id="settings-tab-description-usage">Plano, limites e consumo</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
+                  <button id="settings-tab-account" data-settings-tab="account" type="button" role="tab" aria-controls="settings-panel-account" aria-selected="false" tabindex="-1" aria-label="Conta" aria-describedby="settings-tab-description-account"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#privacy"></use></svg></span><span class="settings-tab-copy"><strong>Conta</strong><small id="settings-tab-description-account">Dados da conta e privacidade</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
+                  <button id="settings-tab-usage" data-settings-tab="usage" type="button" role="tab" aria-controls="settings-panel-usage" aria-selected="false" tabindex="-1" aria-label="Uso" aria-describedby="settings-tab-description-usage"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#usage"></use></svg></span><span class="settings-tab-copy"><strong>Uso</strong><small id="settings-tab-description-usage">Plano, limites e consumo</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
                 </div>
                 <div class="settings-tab-group" role="group" aria-labelledby="settings-group-sales">
                   <h2 id="settings-group-sales" class="settings-group-title">Vendas</h2>
-                  <button id="settings-tab-pipeline" data-settings-tab="pipeline" type="button" role="tab" aria-controls="settings-panel-pipeline" aria-selected="false" tabindex="-1" aria-label="Funil de vendas" aria-describedby="settings-tab-description-pipeline"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg></span><span class="settings-tab-copy"><strong>Funil de vendas</strong><small id="settings-tab-description-pipeline">Etapas do processo comercial</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
+                  <button id="settings-tab-pipeline" data-settings-tab="pipeline" type="button" role="tab" aria-controls="settings-panel-pipeline" aria-selected="false" tabindex="-1" aria-label="Funil de vendas" aria-describedby="settings-tab-description-pipeline"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#pipeline"></use></svg></span><span class="settings-tab-copy"><strong>Funil de vendas</strong><small id="settings-tab-description-pipeline">Etapas do processo comercial</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#chevron-right"></use></svg></button>
                 </div>
               </div>
             </aside>
@@ -464,10 +466,10 @@
               <section id="settings-panel-general" data-settings-panel="general" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-general" tabindex="0">
                 <header class="settings-panel-heading"><h2>Seu espaço de trabalho</h2><p>Escolha o que deseja ajustar.</p></header>
                 <div class="settings-shortcuts">
-                  <button type="button" class="settings-shortcut" data-settings-open="profile"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg><strong>Perfil</strong><span>Atualize o nome que aparece no seu espaço.</span></button>
-                  <button type="button" class="settings-shortcut" data-settings-open="security"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4.8 4.8 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4.8 4.8 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4.8 4.8 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4.8 4.8 0 0 1 0-6.75Z"/><path d="m9 12 2 2 4-4"/></svg><strong>Segurança</strong><span>Confira sua forma de entrada e o acesso à conta.</span></button>
-                  <button type="button" class="settings-shortcut" data-settings-open="account"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg><strong>Conta e privacidade</strong><span>Veja seus dados e as informações legais.</span></button>
-                  <button type="button" class="settings-shortcut" data-settings-open="pipeline"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></svg><strong>Funil de vendas</strong><span>Personalize os nomes e a ordem das etapas abertas.</span></button>
+                  <button type="button" class="settings-shortcut" data-settings-open="profile"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#profile"></use></svg><strong>Perfil</strong><span>Atualize o nome que aparece no seu espaço.</span></button>
+                  <button type="button" class="settings-shortcut" data-settings-open="security"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#security"></use></svg><strong>Segurança</strong><span>Confira sua forma de entrada e o acesso à conta.</span></button>
+                  <button type="button" class="settings-shortcut" data-settings-open="account"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#privacy"></use></svg><strong>Conta e privacidade</strong><span>Veja seus dados e as informações legais.</span></button>
+                  <button type="button" class="settings-shortcut" data-settings-open="pipeline"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#pipeline"></use></svg><strong>Funil de vendas</strong><span>Personalize os nomes e a ordem das etapas abertas.</span></button>
                 </div>
                 <section id="settings-admin-access" class="settings-card settings-stack" hidden>
                   <h3>Administração</h3>
@@ -475,7 +477,7 @@
                   <a id="settings-admin-link" class="app-button app-button--primary" href="/admin/">Abrir área admin</a>
                   <p id="settings-admin-status" class="settings-status" role="status" aria-live="polite"></p>
                 </section>
-                <aside class="settings-card settings-plan-note"><div class="settings-plan-meta"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg></div><h3>Uso e limites</h3><p>Veja o acesso atual, os leads salvos e as vagas disponíveis na aba Uso.</p></aside>
+                <aside class="settings-card settings-plan-note"><div class="settings-plan-meta"><svg class="settings-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#payment-card"></use></svg></div><h3>Uso e limites</h3><p>Veja o acesso atual, os leads salvos e as vagas disponíveis na aba Uso.</p></aside>
               </section>
               <section id="settings-panel-profile" data-settings-panel="profile" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-profile" tabindex="0" hidden>
                 <header class="settings-panel-heading"><h2>Perfil</h2><p>Como você aparece no SearchForLeads.</p></header>
@@ -483,7 +485,7 @@
                   <div class="settings-profile-summary"><span class="settings-profile-avatar" id="settings-profile-avatar" aria-hidden="true"></span><div><strong id="settings-profile-name">Sua conta</strong><span id="settings-profile-email">Carregando…</span></div></div>
                   <div class="settings-field"><label for="settings-display-name">Nome de exibição</label><input id="settings-display-name" name="displayName" type="text" minlength="2" maxlength="80" required autocomplete="name" aria-describedby="settings-name-help" disabled><p id="settings-name-help">Use de 2 a 80 caracteres.</p></div>
                   <div class="settings-field"><label for="settings-email">E-mail</label><input id="settings-email" type="email" readonly autocomplete="email" aria-describedby="settings-email-help"><p id="settings-email-help">O e-mail é usado para entrar na sua conta.</p></div>
-                  <div class="settings-form-actions"><button type="submit" id="settings-profile-save" class="app-button app-button--primary" disabled><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg><span class="app-button-label">Salvar alterações</span></button><button type="button" id="settings-profile-cancel" class="settings-secondary" disabled>Cancelar</button></div>
+                  <div class="settings-form-actions"><button type="submit" id="settings-profile-save" class="app-button app-button--primary" disabled><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-right"></use></svg><span class="app-button-label">Salvar alterações</span></button><button type="button" id="settings-profile-cancel" class="settings-secondary" disabled>Cancelar</button></div>
                   <p id="settings-profile-status" class="settings-status" role="status" aria-live="polite"></p>
                 </form>
               </section>
@@ -495,11 +497,11 @@
                 <section class="settings-card settings-stack" aria-labelledby="settings-password-title">
                   <div><h3 id="settings-password-title">Redefinir senha</h3><p id="settings-password-help">Entre na sua conta para ver as opções de acesso.</p></div>
                   <button type="button" id="settings-password-reset" class="app-button app-button--primary" aria-describedby="settings-password-help" disabled hidden>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-right"></use></svg>
                     <span class="app-button-label">Enviar e-mail para redefinir senha</span>
                   </button>
                   <a id="settings-password-google" class="app-button app-button--primary" href="https://myaccount.google.com/signinoptions/password" target="_blank" rel="noopener noreferrer" aria-describedby="settings-password-help" hidden>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-right"></use></svg>
                     <span class="app-button-label">Gerenciar senha no Google</span>
                   </a>
                   <p id="settings-security-status" class="settings-status" role="status" aria-live="polite"></p>
@@ -523,7 +525,7 @@
                     <span id="settings-pipeline-count">6 de 15 etapas</span>
                   </div>
                   <ol class="settings-pipeline-list" id="settings-pipeline-list" aria-label="Etapas do funil"></ol>
-                  <div class="settings-form-actions"><button type="button" id="settings-pipeline-save" class="app-button app-button--primary" disabled><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg><span class="app-button-label">Salvar funil</span></button><button type="button" id="settings-pipeline-cancel" class="settings-secondary" disabled>Cancelar</button><button type="button" id="settings-pipeline-default" class="settings-secondary" disabled>Restaurar padrão</button></div>
+                  <div class="settings-form-actions"><button type="button" id="settings-pipeline-save" class="app-button app-button--primary" disabled><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none" aria-hidden="true" focusable="false"><use href="/app-icons/sprite.svg#arrow-right"></use></svg><span class="app-button-label">Salvar funil</span></button><button type="button" id="settings-pipeline-cancel" class="settings-secondary" disabled>Cancelar</button><button type="button" id="settings-pipeline-default" class="settings-secondary" disabled>Restaurar padrão</button></div>
                   <p id="settings-pipeline-status" class="settings-status" role="status" aria-live="polite"></p>
                 </section>
               </section>
@@ -556,7 +558,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=trial-banner-removed-20261212"></script>
+    <script type="module" src="app.js?v=icons-20261212"></script>
   </body>
 </html>
 
