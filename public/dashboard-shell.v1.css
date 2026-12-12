@@ -80,6 +80,11 @@ body.dashboard-app {
   object-fit: contain;
 }
 
+.dashboard-app .dashboard-brand,
+.dashboard-app .dashboard-actions {
+  transform: translateY(-4px);
+}
+
 .dashboard-app .dashboard-actions {
   display: flex;
   flex: none;
