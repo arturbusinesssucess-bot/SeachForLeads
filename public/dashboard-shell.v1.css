@@ -1,12 +1,34 @@
 /* SearchForLeads dashboard shell. The view content keeps its existing data and actions. */
 body.dashboard-app {
-  --dashboard-shell: #161618;
-  --dashboard-surface: #202023;
+  --app-bg: #1f1f1f;
+  --app-surface: #303030;
+  --app-surface-raised: #303030;
+  --workspace-card: #303030;
+  --workspace-card-raised: #303030;
+  --dashboard-shell: #1f1f1f;
+  --dashboard-surface: #303030;
   --dashboard-line: #2b2b2f;
   --dashboard-control: #242426;
   --dashboard-muted: #a2a2aa;
   --dashboard-blue: #4d91ff;
-  background: var(--dashboard-shell);
+  background: #1f1f1f;
+}
+
+.dashboard-app .app-frame,
+.dashboard-app .dashboard-main,
+.dashboard-app .app-view {
+  background-color: #1f1f1f;
+}
+
+.dashboard-app .app-view :is(
+  .stat-card, .home-panel, .home-hero, .metric-card, .analytics-card,
+  .crm-table-wrap, .crm-empty, .plans-card, .plan-access-notice,
+  .account-usage-card, .account-usage-rules, .referral-card,
+  .referral-summary article, .settings-card, .settings-shortcut,
+  .ai-pane, .ai-result-card, .trial-stage-form
+) {
+  border-color: transparent;
+  background-color: #303030;
 }
 
 .dashboard-app .dashboard-shell {
