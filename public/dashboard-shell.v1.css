@@ -403,7 +403,7 @@ body.dashboard-app {
   min-height: 0;
   height: 100%;
   margin: 0;
-  padding: 0 22px 18px 8px;
+  padding: 0 clamp(26px, 4vw, 58px);
   overflow: hidden;
   border: 0;
   border-radius: 0;
@@ -414,154 +414,13 @@ body.dashboard-app {
 .dashboard-app .dashboard-main::after,
 .dashboard-app .app-tabs-background { display: none !important; }
 .dashboard-app .dashboard-main > .app-view {
-  position: relative;
-  z-index: 1;
   flex: 1 1 auto;
-  width: 100%;
   min-height: 0;
-  max-width: none;
-  margin: 0;
-  padding: 28px 16px 36px 6px;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: #47474e transparent;
-  scrollbar-width: thin;
 }
 .dashboard-app .dashboard-main > .app-view[hidden] { display: none; }
-.dashboard-app .dashboard-main > .app-view[data-view="settings"] {
-  max-width: 1180px;
-  margin-inline: auto;
-}
-.dashboard-app .dashboard-main > .search-view {
-  background: transparent;
-  border-radius: 0;
-}
 
-/* Bento surfaces retain the existing metrics and CRM content. */
-.dashboard-app [data-view="home"] :is(.stat-card, .home-panel, .home-hero),
-.dashboard-app :is(.metric-card, .analytics-card, .account-usage-card, .settings-card),
-.dashboard-app .crm-view :is(.crm-empty, .crm-workspace),
-.dashboard-app .recent-lead-item,
-.dashboard-app .crm-lead-card {
-  border: 1px solid var(--dashboard-line);
-  border-radius: 20px;
-  background: var(--dashboard-surface);
-  background-image: none;
-  box-shadow: none;
-}
-.dashboard-app :is(.stat-grid, .crm-metrics, .metrics-grid, .home-sections, .analytics-grid, .account-usage-grid) { gap: 16px; }
-.dashboard-app [data-view="home"] .stat-card,
-.dashboard-app .metric-card { min-height: 140px; padding: 22px; }
-.dashboard-app .dashboard-metric-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.dashboard-app .dashboard-metric-heading .stat-card-label {
-  min-width: 0;
-  margin: 0;
-  color: #b7b7bf;
-  font-size: 13px;
-  font-weight: 600;
-}
-.dashboard-app .dashboard-metric-icon {
-  display: grid;
-  flex: 0 0 30px;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #333046;
-  color: #a997ff;
-  font-size: 16px;
-  line-height: 1;
-}
-.dashboard-app .stat-card:nth-child(2) .dashboard-metric-icon { background: #354032; color: #d4f37a; }
-.dashboard-app .stat-card:nth-child(3) .dashboard-metric-icon { background: #40352d; color: #ffb579; }
-.dashboard-app .stat-card:nth-child(4) .dashboard-metric-icon { background: #2c3b48; color: #83c7ff; }
-.dashboard-app .dashboard-metric-heading a {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  border-radius: 50%;
-  color: #b4b4bd;
-  font-size: 20px;
-  line-height: 1;
-  text-decoration: none;
-}
-.dashboard-app .dashboard-metric-heading a:hover,
-.dashboard-app .dashboard-metric-heading a:focus-visible { background: #39393f; color: #fff; }
-.dashboard-app [data-view="home"] .stat-card > strong,
-.dashboard-app .metric-card > strong { color: #fff; }
-.dashboard-app [data-view="home"] .home-panel,
-.dashboard-app .analytics-card { padding: 24px; }
-.dashboard-app [data-view="home"] .home-hero { padding: 28px; }
-.dashboard-app .account-usage-progress {
-  height: 8px;
-  border-radius: 999px;
-  background: #36363d;
-}
-.dashboard-app .account-usage-progress > span {
-  border-radius: inherit;
-  background: var(--dashboard-blue);
-}
-.dashboard-app .crm-view .crm-empty { min-height: 340px; margin: 12px 0 0; }
-.dashboard-app .crm-view .crm-workspace:not([hidden]) { min-height: 250px; padding: 18px; }
-.dashboard-app .referral-card,
-.dashboard-app .referral-summary article,
-.dashboard-app .settings-shortcut {
-  border: 1px solid var(--dashboard-line);
-  border-radius: 20px;
-  background: var(--dashboard-surface);
-}
-
-/* The plans view shares the same graphite surfaces as the rest of the app. */
-.dashboard-app .plans-view { color: #f5f5f7; color-scheme: dark; }
-.dashboard-app .plans-pricing-heading > :is(h1, h2) { color: #fff; }
-.dashboard-app .plans-pricing-heading p,
-.dashboard-app .plans-card-heading > p,
-.dashboard-app .plans-card-period,
-.dashboard-app .plans-card-body ul,
-.dashboard-app .plans-availability,
-.dashboard-app .plans-load-status { color: #aaaab3; }
-.dashboard-app .plans-pricing-heading > :is(h1, h2) > span {
-  border-color: #4d91ff;
-  background: #233a60;
-  color: #fff;
-}
-.dashboard-app .plans-period {
-  border-color: var(--dashboard-line);
-  background: var(--dashboard-control);
-}
-.dashboard-app .plans-period button[aria-pressed="false"] { color: #d5d5dd; }
-.dashboard-app .plans-period button[aria-pressed="false"]:hover { color: #fff; }
-.dashboard-app .plans-savings { background: #233a60; color: #a9cbff; }
-.dashboard-app .plans-card,
-.dashboard-app .plans-card--featured {
-  border: 1px solid var(--dashboard-line);
-  border-radius: 20px;
-  background: var(--dashboard-surface);
-  color: #f5f5f7;
-  box-shadow: none;
-}
-.dashboard-app .plans-card--featured { border-color: #568ff0; }
-.dashboard-app .plans-card-body li > svg,
-.dashboard-app .plans-card-body li strong { color: #e6e6ec; }
-.dashboard-app .plans-card-includes { border-color: var(--dashboard-line); }
-.dashboard-app .plans-include-icon { background: #263f68; color: #b6d2ff; }
-.dashboard-app .plans-view .account-usage {
-  --usage-surface: var(--dashboard-surface);
-  --usage-text: #f5f5f7;
-  --usage-muted: #aaaab3;
-  --usage-line: var(--dashboard-line);
-  --usage-track: #36363d;
-  --usage-accent: var(--dashboard-blue);
-  --usage-soft: #263f68;
-}
 .dashboard-app .crm-lead-drawer {
   position: fixed;
   inset: 94px 38px 24px auto;
@@ -625,30 +484,18 @@ body.dashboard-app {
   body.product-app.sidebar-ui.dashboard-app .dashboard-main {
     min-height: 0;
     height: 100%;
-    padding: 0 8px 10px 0;
+    padding: 0 16px;
   }
-  .dashboard-app .dashboard-main > .app-view { padding: 20px 8px 28px 2px; }
   .dashboard-app .crm-lead-drawer {
     inset: 78px 12px 12px auto;
     width: min(420px, calc(100vw - 76px));
     max-height: calc(100dvh - 90px);
   }
-  .dashboard-app [data-view="home"] .home-panel,
-  .dashboard-app .analytics-card { padding: 18px; }
 }
 
 @media (max-width: 390px) {
   .dashboard-app .dashboard-topbar { gap: 6px; padding-inline: 8px; }
   .dashboard-app .dashboard-actions { gap: 4px; }
-}
-
-@media (max-width: 420px) {
-  .dashboard-app [data-view="home"] .stat-grid,
-  .dashboard-app .metrics-grid { grid-template-columns: minmax(0, 1fr); }
-  .dashboard-app [data-view="home"] .stat-card,
-  .dashboard-app .metric-card { min-height: 112px; padding: 15px; }
-  .dashboard-app [data-view="home"] .stat-card:last-child { grid-column: auto; }
-  .dashboard-app [data-view="home"] .home-hero { padding: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
