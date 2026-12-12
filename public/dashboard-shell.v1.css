@@ -51,9 +51,9 @@ body.dashboard-app {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 20px;
-  height: 56px;
-  min-height: 56px;
+  gap: 14px;
+  height: 48px;
+  min-height: 48px;
   padding: 0 24px;
   border-bottom: 1px solid #303034;
   background: var(--dashboard-shell);
@@ -65,8 +65,8 @@ body.dashboard-app {
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 44px;
-  min-height: 44px;
+  width: 40px;
+  min-height: 40px;
   margin: 0;
   color: #fff;
   font-size: 16px;
@@ -74,8 +74,8 @@ body.dashboard-app {
 }
 
 .dashboard-app .dashboard-brand img {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
@@ -83,7 +83,7 @@ body.dashboard-app {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -92,8 +92,8 @@ body.dashboard-app {
   position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 1px solid #303034;
   border-radius: 50%;
@@ -123,8 +123,8 @@ body.dashboard-app {
 .dashboard-app .dashboard-avatar-button { overflow: hidden; padding: 3px; }
 .dashboard-app .dashboard-avatar-button .account-avatar {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--avatar-gradient, linear-gradient(135deg, #78f59a, #3d9de0));
 }
