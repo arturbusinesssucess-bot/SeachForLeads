@@ -42,7 +42,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=landing-cta-check" />
+    <link rel="stylesheet" href="styles.css?v=landing-clarity-20261211" />
     <script>
       if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver((entries) => {
@@ -62,7 +62,7 @@
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=pricing-mist" />
     <link rel="stylesheet" href="/public/site-navigation.v1.css?v=mobile-nav-20261127" />
     <link rel="stylesheet" href="/public/typeset.v1.css?v=landing-spacing-20261206" />
-    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=landing-rhythm-20261206" />
+    <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=landing-clarity-20261211" />
     <link rel="stylesheet" href="/public/landing-liquid-faq.v1.css?v=liquid-accordion" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
     <link rel="stylesheet" href="/public/landing-media-layout.v1.css?v=landing-spacing-20261206" />
@@ -90,76 +90,47 @@
       <main id="top">
         <section class="hero animar" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <div class="eyebrow landing-rise" style="--i:0"><span>01</span> seu próximo lead começa aqui</div>
-            <h1 class="landing-rise" id="hero-title" style="--i:1"><span class="hero-intro">Conheça o</span> <span class="hero-brand"><img src="/public/brand-cat-v1-192.png" width="88" height="88" alt="" aria-hidden="true" /><span class="hero-search-word">Search</span><span>ForLeads</span></span></h1>
+            <h1 class="landing-rise" id="hero-title" style="--i:1">Encontre empresas por nicho e região.</h1>
             <p class="hero-lede landing-rise" style="--i:2">
-              Está difícil encontrar empresas para prospectar? Busque por nicho, estado e cidade, salve os leads no CRM e acompanhe cada contato no funil.
+              Escolha um segmento e uma área de busca. Revise as empresas encontradas e salve no CRM as que fazem sentido para sua prospecção.
             </p>
 
             <div class="hero-actions landing-rise" style="--i:3">
               <a class="primary-button hero-start" href="/auth?mode=signup">
-                <span class="cta-label">Começar agora</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="cta-label">Criar conta</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </a>
-              <a class="hero-more" href="#como-funciona">Veja mais <span aria-hidden="true">↓</span></a>
+              <a class="hero-more" href="#como-funciona">Como funciona <span aria-hidden="true">↓</span></a>
             </div>
-
-                      </div>
-
-
+          </div>
         </section>
 
-                <section class="landing-brazil animar" aria-labelledby="brazil-title">
+        <section class="landing-brazil animar" aria-labelledby="brazil-title">
           <figure class="landing-brazil-map landing-rise" style="--i:0">
             <img src="/public/mapa-brasil-regioes.v2.png" width="1254" height="1254" alt="Mapa do Brasil com divisões regionais simplificadas e contornos azuis." loading="lazy" decoding="async" />
           </figure>
           <div class="landing-brazil-copy landing-rise" style="--i:1">
-            
-            <h2 class="landing-sharpen" id="brazil-title"><span class="reveal-text">Encontre empresas em cada região do Brasil.</span></h2>
-            <p>Defina o nicho e a região da sua busca. Explore empresas por estado e cidade, encontre oportunidades alinhadas à sua oferta e organize os contatos no mesmo painel.</p>
-          </div>
-        </section>
-
-        <section class="preview-panel" id="preview-panel" aria-labelledby="preview-title" hidden>
-          <div class="preview-heading">
-            <div>
-              <div class="eyebrow"><span>02</span> radar ativado</div>
-              <h2 id="preview-title">Sua prévia está pronta.</h2>
-            </div>
-            <span class="result-count">12 sinais encontrados</span>
-          </div>
-          <div class="progress-shell" aria-live="polite">
-            <div class="progress-copy"><span id="progress-label">Mapeando o mercado...</span><span id="progress-value">0%</span></div>
-            <div class="progress-track"><span id="progress-bar"></span></div>
-          </div>
-          <div class="result-table" id="result-table">
-            <div class="result-row result-head"><span>empresa</span><span>match</span><span>sinal</span></div>
-            <div class="result-row"><span>Clínica Horizonte <small>saúde · São Paulo</small></span><span class="match-high">94%</span><span class="blurred-line">demanda ativa detectada</span></div>
-            <div class="result-row"><span>Orbe Sistemas <small>tecnologia · São Paulo</small></span><span class="match-high">91%</span><span class="blurred-line">decisor identificado</span></div>
-            <div class="result-row"><span>Nova Rota Contábil <small>serviços · São Paulo</small></span><span class="match-mid">87%</span><span class="blurred-line">expansão recente</span></div>
-          </div>
-          <div class="unlock-card">
-            <span class="lock-icon" aria-hidden="true">⌁</span>
-            <div><strong>Conheça o painel completo</strong><p>Crie sua conta para conhecer a Busca e o CRM.</p></div>
-            <a class="secondary-button" href="/auth?mode=signup">Liberar agora <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12.97 3.97a.75.75 0 0 1 1.06 0l7.5 7.5a.75.75 0 0 1 0 1.06l-7.5 7.5a.75.75 0 1 1-1.06-1.06l6.22-6.22H3a.75.75 0 0 1 0-1.5h16.19l-6.22-6.22a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></a>
+            <h2 class="landing-sharpen" id="brazil-title"><span class="reveal-text">Escolha onde quer prospectar.</span></h2>
+            <p>Selecione um estado e refine por cidade quando precisar. A quantidade de resultados depende das empresas e dos dados disponíveis em cada local.</p>
           </div>
         </section>
 
         <section class="landing-product landing-process" id="como-funciona" aria-labelledby="steps-title">
           <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="steps-title"><span class="reveal-text">Da busca ao próximo contato.</span></h2>
-            <p class="landing-rise" style="--i:1">Uma rotina de prospecção que você acompanha no mesmo painel.</p>
+            <h2 class="landing-sharpen" id="steps-title"><span class="reveal-text">Da busca ao acompanhamento.</span></h2>
+            <p class="landing-rise" style="--i:1">Você escolhe as empresas; o painel organiza o trabalho.</p>
           </header>
           <ol class="landing-process-list">
-            <li class="animar landing-rise"><h3>Defina o perfil da empresa</h3><p>Escolha o nicho e a região que fazem sentido para sua oferta.</p></li>
-            <li class="animar landing-rise"><h3>Organize os leads no CRM</h3><p>Configure as etapas do funil de acordo com seu processo comercial.</p></li>
-            <li class="animar landing-rise"><h3>Revise o que avançou</h3><p>Compare as etapas em Analytics e veja onde concentrar os próximos contatos.</p></li>
+            <li class="animar landing-rise"><h3>Pesquise seu segmento</h3><p>Informe o tipo de empresa, o estado e, se quiser, a cidade.</p></li>
+            <li class="animar landing-rise"><h3>Selecione empresas</h3><p>Confira os dados disponíveis e salve no CRM quem deseja contatar.</p></li>
+            <li class="animar landing-rise"><h3>Acompanhe o andamento</h3><p>Atualize as etapas do funil e consulte os indicadores da sua prospecção.</p></li>
           </ol>
         </section>
 
         <section class="landing-product landing-search-detail" id="recursos" aria-labelledby="resources-title">
           <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="resources-title"><span class="reveal-text">Como funciona a Busca</span></h2>
-            <p class="landing-rise" style="--i:1">Pesquise por segmento, selecione o estado e, se quiser, a cidade. Veja os resultados disponíveis e salve no CRM as empresas que quer acompanhar.</p>          </header>
+            <h2 class="landing-sharpen" id="resources-title"><span class="reveal-text">Veja a busca por dentro.</span></h2>
+            <p class="landing-rise" style="--i:1">A tela reúne os filtros e resultados da consulta. Os dados exibidos variam conforme as informações disponíveis para cada empresa.</p>
+          </header>
 
           <div class="landing-search-gallery">
             <figure class="landing-search-media">
@@ -177,7 +148,7 @@
             <p class="landing-preview-label landing-rise">CRM</p>
             <h2 class="landing-sharpen" style="--i:1" id="landing-crm-title"><span class="reveal-text">Conheça a tela inicial do CRM.</span></h2>
             <p class="landing-rise" style="--i:2">Veja o resumo de empresas salvas, leads para contatar e negócios fechados.</p>
-            
+
           </header>
           <figure class="landing-preview-media">
             <picture class="landing-media-frame landing-media-up">
@@ -246,11 +217,11 @@
                 <div class="faq-answer"><p>Pesquise pelo segmento do seu serviço e escolha o estado; a cidade é opcional. Veja as empresas disponíveis e salve no CRM as que quer abordar. No modo de teste, os resultados são fictícios.</p></div>
               </details>
               <details class="faq-item">
-                <details class="faq-item">
                 <summary>A ferramenta consegue clientes para mim?<span class="faq-toggle" aria-hidden="true">+</span></summary>
                 <div class="faq-answer"><p>O SearchForLeads ajuda você a encontrar empresas e organizar a prospecção. Você escolhe quem abordar e conduz a conversa; a ferramenta não garante clientes ou vendas.</p></div>
               </details>
-              <summary>O que aparece nos resultados?<span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <details class="faq-item">
+                <summary>O que aparece nos resultados?<span class="faq-toggle" aria-hidden="true">+</span></summary>
                 <div class="faq-answer"><p>No modo de teste, você recebe empresas fictícias para explorar os resultados e experimentar o salvamento no CRM. Telefone e avaliação aparecem quando esses dados estão disponíveis.</p></div>
               </details>
               <details class="faq-item">
@@ -267,10 +238,10 @@
         <section class="final-cta animar" aria-labelledby="final-cta-title">
           <div>
             <div class="eyebrow"><span>06</span> seu próximo movimento</div>
-            <h2 class="landing-sharpen" id="final-cta-title" style="--i:0"><span class="reveal-text">Seu próximo cliente começa com uma busca.</span></h2>
-            <p class="landing-rise" style="--i:1">Explore a busca, organize seus leads e acompanhe cada próximo passo.</p>
+            <h2 class="landing-sharpen" id="final-cta-title" style="--i:0"><span class="reveal-text">Conheça o fluxo da sua próxima prospecção.</span></h2>
+            <p class="landing-rise" style="--i:1">Crie sua conta para explorar a Busca, o CRM e os indicadores.</p>
           </div>
-          <a class="primary-button landing-rise" style="--i:2" href="/auth?mode=signup"><span class="cta-label">Começar agora</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="primary-button landing-rise" style="--i:2" href="/auth?mode=signup"><span class="cta-label">Criar conta</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </section>
 
       </main>

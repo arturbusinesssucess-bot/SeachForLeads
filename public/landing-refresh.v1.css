@@ -17,17 +17,9 @@
 .typeset-landing .site-shell .topbar .login-link { border:0; border-radius:999px; min-width:90px; min-height:44px; padding:0 16px; gap:8px; background:#f5f5f5; color:#171717; font-weight:550; transition:background 180ms,transform 150ms,box-shadow 180ms; }
 .typeset-landing .site-shell .topbar .login-link:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 .typeset-landing .site-shell .topbar .login-link svg { display:block; width:15px; height:15px; transition:transform 180ms cubic-bezier(.23,1,.32,1); }
-.typeset-landing .hero { min-height:clamp(660px, calc(100svh - 80px), 1040px); padding:100px 24px 120px; }
-.typeset-landing .hero { overflow:hidden; }
+.typeset-landing .hero { min-height:0; overflow:hidden; padding:clamp(72px, 10vw, 120px) 24px; }
 .typeset-landing .hero-copy { width:100%; max-width:1260px; }
-.typeset-landing .hero .eyebrow { font-family:inherit; color:#aeb4c0; font-size:12px; letter-spacing:.04em; text-transform:none; }
-.typeset-landing .hero .eyebrow > span { display:none; }
-.typeset-landing .hero #hero-title { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; column-gap:.18em; row-gap:.04em; max-width:none; margin:25px auto; font-size:clamp(40px,6.5vw,88px); font-weight:550; line-height:1.12; letter-spacing:-.04em; text-wrap:balance; }
-.typeset-landing .hero #hero-title .hero-brand { display:inline-flex; align-items:center; gap:0; white-space:nowrap; color:#f5f5f5; }
-.typeset-landing .hero #hero-title .hero-intro,.typeset-landing .hero #hero-title .hero-brand > span:last-child { color:#f5f5f5; }
-.typeset-landing .hero #hero-title .hero-search-word { background-image:linear-gradient(110deg,#1b6ee9,#8144da,#245bdf,#1b6ee9); }
-.typeset-landing .hero #hero-title .hero-brand img { display:block; width:.88em; height:.88em; flex:none; margin-right:.16em; border-radius:.23em; object-fit:contain; }
-.typeset-landing .hero #hero-title .hero-search-word { display:inline-block; color:transparent; background:linear-gradient(110deg,#63c4ff 0%,#7b8cff 32%,#b76dff 55%,#4d9cff 78%,#63c4ff 100%); background-size:240% 100%; background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:hero-search-gradient 4s linear infinite; }
+.typeset-landing .hero #hero-title { display:block; max-width:18ch; margin:25px auto; font-size:clamp(40px,6.5vw,88px); font-weight:550; line-height:1.12; letter-spacing:-.04em; text-align:center; text-wrap:balance; }
 .typeset-landing .hero-lede { max-width:630px; margin:0 auto 30px; color:#aeb4c0; font-size:clamp(16px,1.5vw,19px); line-height:1.65; }
 .typeset-landing .primary-button { display:inline-flex; width:auto; min-width:185px; min-height:52px; gap:22px; padding:6px 6px 6px 22px; border:0; border-radius:999px; background:#f5f5f5; color:#171717; box-shadow:0 8px 24px #0003,inset 0 1px 0 #fff; transform:none; transition:background 200ms,color 200ms,transform 150ms; }
 .typeset-landing .primary-button .cta-label { margin:0; opacity:1; transform:none; color:inherit; }
@@ -39,8 +31,7 @@
 .typeset-landing .hero-more span { color:inherit; }
 .typeset-landing :is(.primary-button,.hero-more):focus-visible { outline:2px solid #99baff; outline-offset:5px; }
 .typeset-landing .primary-button:active { transform:scale(.97); }
-.typeset-landing .landing-product { margin-top:clamp(152px, 13vw, 200px); }
-.typeset-landing .hero + .preview-panel + .landing-process { margin-top:clamp(176px, 16vw, 224px); }
+.typeset-landing .landing-product { margin-top:clamp(104px, 9vw, 144px); }
 .typeset-landing .landing-product-heading h2 { font-weight:550; letter-spacing:-.035em; line-height:1.12; }
 .typeset-landing .landing-product-heading p { color:#aeb4c0; max-width:58ch; }
 .typeset-landing .landing-process-list { gap:28px; }
@@ -71,15 +62,13 @@
   .typeset-landing .site-shell .topbar .login-link svg { width:12px; height:12px; }
   .typeset-landing .topbar .brand { width:38px; }
   .typeset-landing .topbar .brand-logo { width:32px; height:32px; }
-  .typeset-landing .hero { min-height:clamp(600px, calc(100svh - 104px), 780px); padding:76px 18px 96px; }
+  .typeset-landing .hero { min-height:0; padding:72px 18px 84px; }
   .typeset-landing .hero #hero-title { font-size:clamp(30px,7.2vw,54px); line-height:1.25; }
-  .typeset-landing .hero #hero-title .hero-brand { display:flex; justify-content:center; }
   .typeset-landing .hero-lede { max-width:36ch; }
   .typeset-landing .hero-actions { gap:10px; }
   .typeset-landing .primary-button { min-width:0; gap:12px; padding-left:18px; font-size:13px; }
   .typeset-landing .hero-more { padding-inline:18px; font-size:13px; }
-  .typeset-landing .landing-product { margin-top:clamp(112px, 18vw, 144px); }
-  .typeset-landing .hero + .preview-panel + .landing-process { margin-top:clamp(128px, 20vw, 160px); }
+  .typeset-landing .landing-product { margin-top:clamp(76px, 16vw, 112px); }
   .typeset-landing .landing-media-frame { border-radius:14px; }
 }
 @media(max-width:360px) {
@@ -88,7 +77,6 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .typeset-landing .primary-button,.cta-orbit svg,.typeset-landing .hero-more,.typeset-landing .site-shell .topbar,.typeset-landing .site-shell .topbar :is(.topnav > a,.login-link),.typeset-landing .site-shell .topbar .login-link svg,.typeset-landing .topbar .topnav > a::after { transition:none; }
-  .typeset-landing .hero #hero-title .hero-search-word { animation:none; background-position:50% 50%; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .motion-ready .animar:not(.run).landing-rise,
