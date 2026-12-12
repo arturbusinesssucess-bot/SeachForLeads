@@ -371,7 +371,7 @@ body.dashboard-app {
   min-height: 0;
   height: 100%;
   margin: 0;
-  padding: 0 clamp(26px, 4vw, 58px);
+  padding: 0 clamp(26px, 4vw, 58px) 0 16px;
   overflow: hidden;
   border: 0;
   border-radius: 0;
