@@ -195,9 +195,8 @@ async function searchPlaces(criteria) {
     : criteria.stateName;
   const variants = queryVariants(criteria.niche);
   const queryCount = Math.min(variants.length, Math.ceil(criteria.quantity / (PLACES_PAGE_SIZE * MAX_PLACES_PAGES)));
-  const queries = variants.slice(0, queryCount).map((variant) => `${variant} em ${location}, Brasil`);
-
-  const results = await Promise.all(queries.map(async (textQuery) => {
+  const searchVariant = async (variant) => {
+    const textQuery = `${variant} em ${location}, Brasil`;
     const found = new Map();
     let pageToken = null;
     for (let page = 0; page < MAX_PLACES_PAGES; page += 1) {
@@ -211,17 +210,29 @@ async function searchPlaces(criteria) {
       if (!pageToken || found.size >= criteria.quantity) break;
     }
     return { leads: [...found.values()] };
-  }));
+  };
+
+  const results = await Promise.all(variants.slice(0, queryCount).map(searchVariant));
 
   const unique = new Map();
   let succeeded = false;
-  for (const result of results) {
+  const collect = (result) => {
     if (!result.error) succeeded = true;
     for (const lead of result.leads) {
       unique.set(lead.id, lead);
       if (unique.size >= criteria.quantity) break;
     }
+  };
+  for (const result of results) {
+    collect(result);
     if (unique.size >= criteria.quantity) break;
+  }
+
+  if (unique.size === 0) {
+    for (const variant of variants.slice(queryCount, queryCount + 2)) {
+      collect(await searchVariant(variant));
+      if (unique.size) break;
+    }
   }
   if (!succeeded) return { error: "upstream-unavailable" };
   return { leads: [...unique.values()].slice(0, criteria.quantity) };
