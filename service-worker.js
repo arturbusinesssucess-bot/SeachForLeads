@@ -1,13 +1,13 @@
-const CACHE_NAME = "sfl-pwa-v37";
+const CACHE_NAME = "sfl-pwa-v38";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=single-pane-scroll-20261208",
-  "/app/app.js?v=dashboard-shell-20261211b",
+  "/app/app.js?v=dashboard-shell-20261212-topbar",
   "/app/notifications.js?v=dashboard-shell-20261211b",
   "/app/app-loading.js?v=app-loading-skeleton-v2",
   "/public/app-loading.v1.css",
   "/public/view-skeletons.v1.css",
-  "/public/dashboard-shell.v1.css?v=20261211d",
+  "/public/dashboard-shell.v1.css?v=20261212-topbar",
   "/public/neon-auth-client.v1.js",
   "/public/app-mobile.v1.css?v=mobile-more-20261127",
   "/public/typeset.v1.css",

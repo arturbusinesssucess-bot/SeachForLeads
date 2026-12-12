@@ -184,13 +184,6 @@ function openSearchEditor() {
 openSearchForm.addEventListener("click", openSearchEditor);
 document.querySelector("#trial-new-search").addEventListener("click", openSearchEditor);
 closeSearchForm.addEventListener("click", () => showSearchScreen(searchFormReturn));
-document.querySelector("#workspace-search").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const query = document.querySelector("#workspace-search-query").value.trim();
-  showView("search");
-  openSearchEditor();
-  if (query) document.querySelector("#search-niche").value = query;
-});
 showView(selectedPlan ? "plans" : location.hash.slice(1) || "home", false);
 
 

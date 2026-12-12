@@ -30,7 +30,8 @@ body.dashboard-app {
   flex: none;
   align-items: center;
   gap: 20px;
-  min-height: 74px;
+  height: 56px;
+  min-height: 56px;
   padding: 0 24px;
   border-bottom: 1px solid #303034;
   background: var(--dashboard-shell);
@@ -40,8 +41,9 @@ body.dashboard-app {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 9px;
-  width: auto;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
   min-height: 44px;
   margin: 0;
   color: #fff;
@@ -54,62 +56,6 @@ body.dashboard-app {
   height: 34px;
   object-fit: contain;
 }
-
-.dashboard-app .dashboard-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: clamp(190px, 24vw, 340px);
-  min-width: 0;
-  height: 40px;
-  padding: 0 8px 0 13px;
-  border: 1px solid #303034;
-  border-radius: 999px;
-  background: var(--dashboard-control);
-  transition: border-color 200ms ease-out, background-color 200ms ease-out;
-}
-
-.dashboard-app .dashboard-search:focus-within {
-  border-color: var(--dashboard-blue);
-  background: #29292d;
-}
-
-.dashboard-app .dashboard-search > svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  fill: #b4b4bb;
-}
-
-.dashboard-app .dashboard-search input {
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-}
-
-.dashboard-app .dashboard-search input::placeholder { color: #98989f; }
-.dashboard-app .dashboard-search input::-webkit-search-cancel-button { cursor: pointer; }
-.dashboard-app .dashboard-search button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #e7e7eb;
-  cursor: pointer;
-}
-.dashboard-app .dashboard-search button:hover { background: #39393f; }
-.dashboard-app .dashboard-search button svg { width: 16px; height: 16px; fill: currentColor; }
 
 .dashboard-app .dashboard-actions {
   display: flex;
@@ -435,7 +381,7 @@ body.dashboard-app {
 }
 .dashboard-app .crm-lead-drawer[open] { animation: dashboard-popover-in 200ms ease-out; }
 
-.dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-search button, .dashboard-nav-link, .notification-dismiss, #sign-out):focus-visible {
+.dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-nav-link, .notification-dismiss, #sign-out):focus-visible {
   outline: 2px solid #a8c9ff;
   outline-offset: 3px;
 }
@@ -446,12 +392,8 @@ body.dashboard-app {
 }
 
 @media (max-width: 767px) {
-  .dashboard-app .dashboard-topbar { min-height: 64px; gap: 8px; padding-inline: 12px; }
-  .dashboard-app .dashboard-brand { min-width: 32px; }
+  .dashboard-app .dashboard-topbar { gap: 8px; padding-inline: 12px; }
   .dashboard-app .dashboard-brand img { width: 30px; height: 30px; }
-  .dashboard-app .dashboard-brand .app-brand-word { display: none; }
-  .dashboard-app .dashboard-search { flex: 1 1 auto; width: auto; height: 37px; padding-left: 10px; }
-  .dashboard-app .dashboard-search input { font-size: 12px; }
   .dashboard-app .dashboard-actions { gap: 5px; }
   .dashboard-app .dashboard-action,
   .dashboard-app .dashboard-avatar-button { width: 36px; height: 36px; }
@@ -492,7 +434,7 @@ body.dashboard-app {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-search, .dashboard-nav-link, .dashboard-tip, .notification-item, .dashboard-popover) {
+  .dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-nav-link, .dashboard-tip, .notification-item, .dashboard-popover) {
     animation: none !important;
     transition: none !important;
   }
