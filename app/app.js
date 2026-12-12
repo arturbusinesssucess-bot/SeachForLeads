@@ -20,7 +20,7 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-co
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=board-drag";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
-import { initializeNotifications } from "./notifications.js?v=dashboard-shell-20261211";
+import { initializeNotifications } from "./notifications.js?v=dashboard-shell-20261211b";
 
 initializeAppSelects();
 const usageWorkspace = initializeUsage();

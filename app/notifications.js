@@ -1,6 +1,6 @@
 const STORAGE_PREFIX = "sfl:notifications:v1:";
 const CRM_MILESTONES = [5, 10, 25, 50, 100];
-const MAX_ACTIONS = 30;
+const MAX_ACTIONS = 150;
 
 function remainingTime(isoDate) {
   const end = new Date(isoDate).getTime();
@@ -9,6 +9,7 @@ function remainingTime(isoDate) {
   const totalHours = Math.ceil(milliseconds / 3_600_000);
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
+  if (days > 0 && hours === 0) return `${days} ${days === 1 ? "dia restante" : "dias restantes"}`;
   if (days > 0) return `${days} ${days === 1 ? "dia" : "dias"} e ${hours} ${hours === 1 ? "hora" : "horas"} restantes`;
   if (hours > 0) return `${hours} ${hours === 1 ? "hora restante" : "horas restantes"}`;
   return "Período encerrado";
