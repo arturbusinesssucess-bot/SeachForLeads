@@ -6,7 +6,9 @@ const TOKEN = process.env.LEAD_SEARCH_TOKEN?.trim() ?? "";
 const GOOGLE_API_KEY = process.env.GOOGLE_MAPS_API_KEY?.trim() ?? "";
 const MAX_PER_MINUTE = Math.min(120, Math.max(1, Number.parseInt(process.env.MAX_SEARCHES_PER_MINUTE ?? "20", 10) || 20));
 const MAX_BODY_BYTES = 16 * 1024;
-const MAX_RESULTS = 10;
+const MAX_RESULTS = 900;
+const PLACES_PAGE_SIZE = 20;
+const MAX_PLACES_PAGES = 3;
 const VALID_STATES = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 const FIELD_MASK = [
   "places.id",
@@ -15,6 +17,7 @@ const FIELD_MASK = [
   "places.googleMapsUri",
   "places.nationalPhoneNumber",
   "places.websiteUri",
+  "nextPageToken",
 ].join(",");
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
@@ -128,11 +131,34 @@ function normalizePlace(place, criteria) {
   return lead;
 }
 
-async function searchPlaces(criteria) {
-  if (!GOOGLE_API_KEY) return { error: "not-configured" };
-  const location = criteria.cityName
-    ? criteria.cityName + ", " + criteria.stateName + ", Brasil"
-    : criteria.stateName + ", Brasil";
+function queryVariants(niche) {
+  const variants = [
+    niche,
+    `empresas de ${niche}`,
+    `${niche} empresas`,
+    `serviços de ${niche}`,
+    `profissionais de ${niche}`,
+    `estabelecimentos de ${niche}`,
+    `fornecedores de ${niche}`,
+    `${niche} comércio`,
+    `${niche} negócios`,
+    `lojas de ${niche}`,
+    `locais de ${niche}`,
+    `${niche} atendimento`,
+    `${niche} empresa local`,
+    `${niche} empresas locais`,
+    `${niche} serviços locais`,
+  ];
+  const seen = new Set();
+  return variants.filter((value) => {
+    const key = value.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("pt-BR").replace(/\s+/gu, " ").trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+async function searchPlacesPage(textQuery, pageToken) {
   let upstream;
   try {
     upstream = await fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -144,12 +170,7 @@ async function searchPlaces(criteria) {
         "X-Goog-Api-Key": GOOGLE_API_KEY,
         "X-Goog-FieldMask": FIELD_MASK,
       },
-      body: JSON.stringify({
-        textQuery: criteria.niche + " em " + location,
-        pageSize: criteria.quantity,
-        regionCode: "BR",
-        languageCode: "pt-BR",
-      }),
+      body: JSON.stringify({ textQuery, pageSize: PLACES_PAGE_SIZE, regionCode: "BR", languageCode: "pt-BR", ...(pageToken ? { pageToken } : {}) }),
     });
   } catch {
     return { error: "upstream-unavailable" };
@@ -164,14 +185,46 @@ async function searchPlaces(criteria) {
   } catch {
     return { error: "upstream-unavailable" };
   }
-  const places = Array.isArray(data?.places) ? data.places : [];
+  return { places: Array.isArray(data?.places) ? data.places : [], nextPageToken: typeof data?.nextPageToken === "string" ? data.nextPageToken : null };
+}
+
+async function searchPlaces(criteria) {
+  if (!GOOGLE_API_KEY) return { error: "not-configured" };
+  const location = criteria.cityName
+    ? `${criteria.cityName}, ${criteria.stateName}`
+    : criteria.stateName;
+  const variants = queryVariants(criteria.niche);
+  const queryCount = Math.min(variants.length, Math.ceil(criteria.quantity / (PLACES_PAGE_SIZE * MAX_PLACES_PAGES)));
+  const queries = variants.slice(0, queryCount).map((variant) => `${variant} em ${location}, Brasil`);
+
+  const results = await Promise.all(queries.map(async (textQuery) => {
+    const found = new Map();
+    let pageToken = null;
+    for (let page = 0; page < MAX_PLACES_PAGES; page += 1) {
+      const response = await searchPlacesPage(textQuery, pageToken);
+      if (response.error) return { leads: [...found.values()], error: response.error };
+      for (const place of response.places) {
+        const lead = normalizePlace(place, criteria);
+        if (lead) found.set(lead.id, lead);
+      }
+      pageToken = response.nextPageToken;
+      if (!pageToken || found.size >= criteria.quantity) break;
+    }
+    return { leads: [...found.values()] };
+  }));
 
   const unique = new Map();
-  for (const place of places.slice(0, criteria.quantity)) {
-    const lead = normalizePlace(place, criteria);
-    if (lead) unique.set(lead.id, lead);
+  let succeeded = false;
+  for (const result of results) {
+    if (!result.error) succeeded = true;
+    for (const lead of result.leads) {
+      unique.set(lead.id, lead);
+      if (unique.size >= criteria.quantity) break;
+    }
+    if (unique.size >= criteria.quantity) break;
   }
-  return { leads: [...unique.values()] };
+  if (!succeeded) return { error: "upstream-unavailable" };
+  return { leads: [...unique.values()].slice(0, criteria.quantity) };
 }
 
 async function handleRequest(request, response) {

@@ -5,16 +5,17 @@ import { readJsonLimited } from '../server/request-body.mjs';
 import { ensureCaktoSchema, getAccountPlan, reserveSearchUsage, adjustSearchUsage } from '../server/cakto-billing.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 
-const limit = 10;
+const maxSearchQuantity = 900;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 
 function validText(value, max) {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 }
 
-function readCriteria(input) {
+function readCriteria(input, planLimit) {
   if (!input || !validText(input.niche, 100) || !states.has(input.state) || !validText(input.stateName, 45)
-    || !Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > limit) return null;
+    || !Number.isInteger(planLimit) || planLimit < 1 || !Number.isInteger(input.quantity)
+    || input.quantity < 1 || input.quantity > Math.min(maxSearchQuantity, planLimit)) return null;
   if (input.cityId === null ? input.cityName !== null
     : !Number.isInteger(input.cityId) || !/^\d{7}$/.test(String(input.cityId)) || !validText(input.cityName, 75)) return null;
   return { niche: input.niche.trim(), state: input.state, stateName: input.stateName.trim(),
@@ -24,7 +25,7 @@ function readCriteria(input) {
 function makeResults({ niche, state, stateName, cityId, cityName, quantity }) {
   const normalized = niche.toLocaleLowerCase("pt-BR").replace(/\s+/gu, " ");
   const location = cityName ? `${cityName}, ${state}` : stateName;
-  return Array.from({ length: Math.min(limit, quantity) }, (_, index) => ({
+  return Array.from({ length: Math.min(maxSearchQuantity, quantity) }, (_, index) => ({
     id: JSON.stringify([normalized, state, cityId, index]),
     company: `Empresa de teste ${String(index + 1).padStart(2, "0")} · ${niche}`,
     location, category: niche, stage: "new", contacted: false,
@@ -78,7 +79,7 @@ export function createSearchTrialHandler({ env = process.env, fetchSearch = fetc
       }, { headers });
       if (request.method !== 'POST') return Response.json({ error: 'METHOD_NOT_ALLOWED' }, { status: 405, headers });
       if (!account.access) return Response.json({ error: 'PLAN_REQUIRED', available: false }, { status: 403, headers });
-      const criteria = readCriteria(await readJsonLimited(request, 4_000));
+      const criteria = readCriteria(await readJsonLimited(request, 4_000), account.limits.companies);
       if (!criteria) return Response.json({ error: 'invalid-search' }, { status: 400, headers });
       const usedAfterReserve = await reserveSearchUsage(sql, claims.sub, account.usage.period, criteria.quantity, account.limits.companies);
       if (usedAfterReserve === null) return Response.json({

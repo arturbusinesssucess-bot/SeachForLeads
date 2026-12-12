@@ -2,7 +2,7 @@ import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-conta
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 
-const limit = 10;
+const limit = 900;
 let crmLimit = 10;
 const trialLoadingMs = 10000;
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -34,15 +34,25 @@ function readLeads(value) {
   return [...unique.values()];
 }
 
+function readSearchResults(value) {
+  const unique = new Map();
+  for (const lead of Array.isArray(value) ? value : []) {
+    if (!isLead(lead) || unique.has(lead.id)) continue;
+    unique.set(lead.id, lead);
+    if (unique.size === limit) break;
+  }
+  return [...unique.values()];
+}
+
 function readLastSearch(uid) {
   try {
     const raw = localStorage.getItem(lastSearchKey(uid));
-    if (!raw || raw.length > 50000) return null;
+    if (!raw || raw.length > 1_500_000) return null;
     const result = JSON.parse(raw);
     if (!result || !Array.isArray(result.leads) || result.leads.length > limit || typeof result.scope !== "string"
       || !result.scope.trim() || result.scope.length > 220 || !["trial", "live"].includes(result.mode)) return null;
     if (!result.leads.every(isLead)) return null;
-    return { leads: readLeads(result.leads), scope: result.scope, mode: result.mode };
+    return { leads: readSearchResults(result.leads), scope: result.scope, mode: result.mode };
   } catch { return null; }
 }
 
@@ -74,6 +84,9 @@ async function waitForTrialStep(startedAt, offset, signal) {
 
 export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, leadDetails, onCRMReady, onProgress = () => {}, onAccess = () => {}, onUsageCRM = () => {}, onSearchResult = () => {}, onLeadDeleted = () => {} }) {
   const status = document.querySelector("#search-status");
+  const quantityInput = form.querySelector("#search-quantity");
+  const quantityHelp = form.querySelector("#search-quantity-help");
+  const quantityPresets = [...form.querySelectorAll("[data-search-quantity]")];
   const searchSubmit = form.querySelector('button[type="submit"]');
   const notice = document.querySelector("#trial-search-notice");
   const loaderHost = document.querySelector("#trial-search-flux");
@@ -139,7 +152,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   }
 
   function syncButtons() {
-    searchSubmit.disabled = !trialUser;
+    searchSubmit.disabled = !trialUser || remainingSearchQuantity() < 1;
     const savedIds = new Set(saved.map((lead) => lead.id));
     const availableChoices = [];
     for (const [id, { button, label, choice }] of resultButtons) {
@@ -416,10 +429,21 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload?.error === "MONTHLY_SEARCH_LIMIT" ? "monthly-limit" : "search-response");
+      if (!response.ok) {
+        if (payload?.error === "MONTHLY_SEARCH_LIMIT") {
+          if (accessPlan && Number.isInteger(payload.used) && Number.isInteger(payload.limit)) {
+            accessPlan = { ...accessPlan, limits: { ...accessPlan.limits, companies: payload.limit }, usage: { ...accessPlan.usage, companies: payload.used } };
+            syncSearchQuantity();
+            onAccess(accessPlan);
+          }
+          throw new Error("monthly-limit");
+        }
+        throw new Error("search-response");
+      }
       const { leads, mode, usage } = payload;
       if (usage && accessPlan) {
         accessPlan = { ...accessPlan, usage };
+        syncSearchQuantity();
         onAccess(accessPlan);
       }
       if (pendingSearch !== controller) return;
@@ -427,7 +451,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const demo = mode === "trial";
       if (demo) await waitForTrialStep(startedAt, 3500, controller.signal);
       updateSearchLoader("Organizando resultados", 68);
-      const batch = readLeads(leads);
+      const batch = readSearchResults(leads);
       if (demo) await waitForTrialStep(startedAt, 7000, controller.signal);
       if (demo) updateSearchLoader("Preparando resultados", 92);
       if (demo) await waitForTrialStep(startedAt, trialLoadingMs, controller.signal);
@@ -543,6 +567,54 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
 
   let accessPlan = null;
 
+  function remainingSearchQuantity() {
+    if (!trialUser || !Number.isInteger(accessPlan?.limits?.companies)) return 0;
+    const used = Number.isInteger(accessPlan.usage?.companies) ? accessPlan.usage.companies : 0;
+    return Math.max(0, accessPlan.limits.companies - used);
+  }
+
+  function syncSearchQuantity({ clamp = true } = {}) {
+    const available = Boolean(trialUser && Number.isInteger(accessPlan?.limits?.companies));
+    const remaining = remainingSearchQuantity();
+    const maximum = Math.min(limit, remaining);
+    quantityInput.max = String(Math.max(1, maximum));
+    quantityInput.disabled = !available || maximum < 1;
+    searchSubmit.disabled = !available || maximum < 1;
+
+    if (maximum < 1) {
+      quantityInput.value = "1";
+    } else if (clamp && (!Number.isInteger(Number(quantityInput.value)) || Number(quantityInput.value) < 1 || Number(quantityInput.value) > maximum)) {
+      quantityInput.value = String(maximum);
+    }
+
+    const presetValues = [Math.ceil(remaining * 0.25), Math.ceil(remaining * 0.5), remaining];
+    quantityPresets.forEach((button, index) => {
+      const value = Math.min(maximum, presetValues[index] ?? remaining);
+      button.dataset.value = String(value);
+      button.disabled = !available || value < 1;
+      const label = index === 2 ? "Máximo" : index === 0 ? "25%" : "50%";
+      button.textContent = value > 0 ? `${label} · ${countFormat.format(value)}` : label;
+      button.setAttribute("aria-pressed", Number(quantityInput.value) === value && value > 0 ? "true" : "false");
+    });
+
+    const planName = accessPlan?.plan || "plano";
+    quantityHelp.textContent = !available
+      ? "Escolha um plano ativo para liberar a quantidade de leads por busca."
+      : maximum > 0
+        ? `${planName}: ${countFormat.format(remaining)} empresas restantes neste mês. A busca pode retornar menos resultados que o solicitado.`
+        : `${planName}: cota mensal atingida. A quantidade será renovada no próximo mês.`;
+  }
+
+  quantityPresets.forEach((button) => button.addEventListener("click", () => {
+    if (button.disabled) return;
+    quantityInput.value = button.dataset.value;
+    quantityInput.setCustomValidity("");
+    syncSearchQuantity();
+    quantityInput.focus();
+  }));
+  quantityInput.addEventListener("input", () => syncSearchQuantity({ clamp: false }));
+  syncSearchQuantity();
+
   async function checkSearchAccess(user, current) {
     const requestAccess = (token) => fetch("/api/search-trial", {
       headers: { Authorization: `Bearer ${token}` },
@@ -569,6 +641,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         trialUser = user;
         trialMode = access.mode !== "live";
         crmLimit = Number.isInteger(access.limits?.crm) && access.limits.crm > 0 ? access.limits.crm : 10;
+        notice.textContent = `Modo de teste. Os resultados são fictícios. O CRM permite salvar até ${countFormat.format(crmLimit)} leads conforme seu plano.`;
       } else {
         accessPlan = null;
       }
@@ -592,6 +665,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     accessStatus.textContent = message;
     accessStatus.hidden = !message;
     notice.hidden = !trialUser || !trialMode;
+    syncSearchQuantity();
     onAccess(trialUser ? { available: true, mode: trialMode ? "trial" : "live", plan: accessPlan?.plan, planStatus: accessPlan?.planStatus, billingPeriod: accessPlan?.billingPeriod, accessUntil: accessPlan?.accessUntil, limits: accessPlan?.limits, usage: accessPlan?.usage } : { available: false, verificationFailed });
     syncButtons();
   }
@@ -649,6 +723,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       onAccess(null);
       onSearchResult(null);
       trialUser = undefined;
+      syncSearchQuantity();
       pendingSearch?.abort();
       pendingSearch = undefined;
       stopSearchLoader();

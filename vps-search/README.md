@@ -1,6 +1,8 @@
 # Serviço de busca do SearchForLeads
 
-Este serviço implementa o contrato usado por api/search-trial.mjs: recebe os critérios de busca do Vercel, consulta o Google Places API (New) e devolve até 10 empresas no formato esperado pelo app.
+Este serviço implementa o contrato usado por api/search-trial.mjs: recebe os critérios de busca do Vercel, consulta o Google Places API (New) e devolve até a quantidade solicitada, limitada a 900 empresas e à cota mensal restante da conta. O Google pode retornar menos resultados por disponibilidade e duplicidade entre consultas.
+
+Para ampliar uma busca, o VPS usa consultas relacionadas ao nicho e páginas do Google Places (até 20 empresas por página e 3 páginas por consulta). A quantidade cobrada da cota é ajustada ao número de empresas únicas que o serviço realmente devolve.
 
 ## Segurança e cobrança
 

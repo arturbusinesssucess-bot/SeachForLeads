@@ -35,9 +35,14 @@ export function initializeSearchCriteria(form) {
   const retry = form?.querySelector("#retry-search-cities");
   const submit = form?.querySelector('[type="submit"]');
   const niche = form?.querySelector("#search-niche");
-  if (!state || !city || !quantity || !help || !retry || !submit || !niche) return null;
+  const nicheHelp = form?.querySelector("#search-niche-help");
+  if (!state || !city || !quantity || !help || !retry || !submit || !niche || !nicheHelp) return null;
   let revision = 0;
   let selectedState = null;
+
+  function updateNicheCount() {
+    nicheHelp.textContent = `${niche.value.length}/${niche.maxLength} caracteres usados.`;
+  }
 
   async function populateCities() {
     const currentRevision = ++revision;
@@ -85,7 +90,11 @@ export function initializeSearchCriteria(form) {
   retry.addEventListener("click", populateCities);
   city.addEventListener("change", () => city.setCustomValidity(""));
   quantity.addEventListener("input", () => quantity.setCustomValidity(""));
-  niche.addEventListener("input", () => niche.setCustomValidity(""));
+  niche.addEventListener("input", () => {
+    niche.setCustomValidity("");
+    updateNicheCount();
+  });
+  updateNicheCount();
   form.addEventListener("reset", () => window.queueMicrotask(populateCities));
   if (state.value) populateCities();
 

@@ -13,8 +13,8 @@ import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208"
 import { initializeUsage } from "./usage.js?v=remove-trial-banner-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
-import { initializeSearchCriteria } from "./search-criteria.js?v=crm-trial";
-import { initializeSearchTrial } from "./search-trial.js?v=access-state-20261208";
+import { initializeSearchCriteria } from "./search-criteria.js?v=plan-search-form-20261212";
+import { initializeSearchTrial } from "./search-trial.js?v=plan-quantity-20261212";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
