@@ -52,9 +52,9 @@ body.dashboard-app {
   flex: none;
   align-items: center;
   gap: 14px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 24px 0 0;
+  height: 56px;
+  min-height: 56px;
+  padding: 0 24px 0 16px;
   border-bottom: 1px solid #303034;
   background: var(--dashboard-shell);
 }
@@ -65,8 +65,8 @@ body.dashboard-app {
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 72px;
-  min-height: 44px;
+  width: 40px;
+  min-height: 56px;
   margin: 0;
   color: #fff;
   font-size: 16px;
@@ -74,8 +74,8 @@ body.dashboard-app {
 }
 
 .dashboard-app .dashboard-brand img {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
 }
 
@@ -417,8 +417,8 @@ body.dashboard-app {
 }
 
 @media (max-width: 767px) {
-  .dashboard-app .dashboard-topbar { gap: 8px; padding: 0 12px 0 0; }
-  .dashboard-app .dashboard-brand { width: 56px; min-height: 48px; }
+  .dashboard-app .dashboard-topbar { gap: 8px; padding: 0 12px 0 8px; }
+  .dashboard-app .dashboard-brand { width: 40px; min-height: 56px; }
   .dashboard-app .dashboard-brand img { width: 30px; height: 30px; }
   .dashboard-app .dashboard-actions { gap: 5px; }
   .dashboard-app .dashboard-action,
@@ -455,7 +455,7 @@ body.dashboard-app {
 }
 
 @media (max-width: 390px) {
-  .dashboard-app .dashboard-topbar { gap: 6px; padding: 0 8px 0 0; }
+  .dashboard-app .dashboard-topbar { gap: 6px; padding: 0 8px; }
   .dashboard-app .dashboard-actions { gap: 4px; }
 }
 
