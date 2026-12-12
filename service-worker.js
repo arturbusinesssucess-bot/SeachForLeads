@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v47";
+const CACHE_NAME = "sfl-pwa-v48";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=icons-20261212",
@@ -10,8 +10,8 @@ const APP_SHELL = [
   "/public/view-skeletons.v1.css",
   "/public/dashboard-shell.v1.css?v=shell-bg-0d0d0f-20261212",
   "/public/app-icons/icons.css?v=duotone-filled-20261212",
-  "/public/app-icons/sprite.svg?v=duotone-filled-20261212",
-  "/public/app-icons/duotone-filled/sprite.svg?v=duotone-filled-20261212",
+  "/public/app-icons/sprite.svg?v=duotone-filled-20261212b",
+  "/public/app-icons/duotone-filled/sprite.svg?v=duotone-filled-20261212b",
   "/public/app-icons/duotone-filled/icons.css?v=duotone-filled-20261212",
   "/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212",
   "/public/neon-auth-client.v1.js",
