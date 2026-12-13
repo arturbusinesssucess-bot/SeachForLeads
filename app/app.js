@@ -8,7 +8,7 @@ import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
-import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=restore-glass-nav-20261212";
+import { mountMobileNavigation } from "../public/mobile-navigation.v1.js?v=restore-glass-nav-20261212b";
 
 import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
