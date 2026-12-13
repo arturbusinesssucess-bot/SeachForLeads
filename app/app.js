@@ -8,6 +8,7 @@ import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
+import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=restore-glass-nav-20261212";
 
 import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
@@ -43,6 +44,7 @@ if (selectedPlan) {
   try { sessionStorage.removeItem("sfl:pending-plan"); } catch { /* Keep app navigation working without session storage. */ }
 }
 let activeView = selectedPlan ? "plans" : viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
+let mobileNavigation = null;
 const accountToggle = document.querySelector("#account-toggle");
 const accountPanel = document.querySelector("#account-panel");
 
@@ -116,6 +118,7 @@ function showPlansPricing() {
 function showView(name, updateUrl = true) {
   const view = viewNames[name] ? name : "home";
   activeView = view;
+  mobileNavigation?.setView(view);
   appLoading.setView(view);
   notifications.close();
   closeAccountPanel();
@@ -397,6 +400,18 @@ async function signOutAccount() {
   if (!auth) return;
   await auth.signOut();
   window.location.replace("/");
+}
+
+const mobileTabHost = document.querySelector("#mobile-tab-bar");
+if (mobileTabHost) {
+  mobileNavigation = mountMobileNavigation({
+    host: mobileTabHost,
+    sidebar: document.querySelector("#app-sidebar"),
+    settingsLink: document.querySelector('.dashboard-actions a[data-view-link="settings"]'),
+    onNavigate: showView,
+    signOut: signOutAccount,
+  });
+  mobileNavigation.setView(activeView);
 }
 
 document.querySelector("#sign-out").addEventListener("click", async () => {
