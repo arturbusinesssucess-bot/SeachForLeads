@@ -664,3 +664,14 @@ body.dashboard-app *::-webkit-scrollbar {
   .dashboard-app .account-delete-card { padding: 22px; }
   .dashboard-app .account-delete-actions button { flex: 1 1 0; }
 }
+
+
+/* Let the fixed glass tab bar overlay the scrollable cards on mobile. */
+@media (max-width: 767px) {
+  body.product-app.sidebar-ui.dashboard-app:has(> #mobile-tab-bar:not(:empty)) .dashboard-main {
+    padding-bottom: 0;
+  }
+  body.product-app.sidebar-ui.dashboard-app:has(> #mobile-tab-bar:not(:empty)) .dashboard-main > .app-view {
+    padding-bottom: var(--mobile-tabs-clearance, 100px);
+  }
+}
