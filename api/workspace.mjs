@@ -3,6 +3,7 @@ import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
 import { ensureCaktoSchema, getAccountPlan } from '../server/cakto-billing.mjs';
+import { readNotificationSync, writeNotificationSync } from '../server/notification-sync.mjs';
 
 const headers = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' };
 const emptyWorkspace = { leads: [], pipeline: undefined };
@@ -27,6 +28,9 @@ async function readWorkspace(sql, uid) {
 export async function GET(request) {
   try {
     const claims = await authenticate(request);
+    if (new URL(request.url).searchParams.get('resource') === 'notifications') {
+      return await readNotificationSync(claims);
+    }
     const sql = await ensureNeonSchema();
     return Response.json(await readWorkspace(sql, claims.sub), { headers });
   } catch (error) {
@@ -38,6 +42,9 @@ export async function GET(request) {
 export async function PATCH(request) {
   try {
     const claims = await authenticate(request);
+    if (new URL(request.url).searchParams.get('resource') === 'notifications') {
+      return await writeNotificationSync(request, claims);
+    }
     const sql = await ensureCaktoSchema(await ensureNeonSchema());
     const body = await readJsonLimited(request, 400_000);
     const plan = await getAccountPlan(sql, claims);

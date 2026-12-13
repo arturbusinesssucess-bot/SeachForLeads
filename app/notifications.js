@@ -99,6 +99,7 @@ export function initializeNotifications() {
   let data = readStored("");
   let access = null;
   let syncPromise = null;
+  let lastSyncAt = 0;
 
   function persist() {
     if (!uid) return;
@@ -116,8 +117,8 @@ export function initializeNotifications() {
     try {
       const token = await tokenProvider();
       if (!token || uid !== currentUid || getIdToken !== tokenProvider) return false;
-      const response = await fetch("/api/notifications", {
-        method: "POST",
+      const response = await fetch("/api/workspace?resource=notifications", {
+        method: "PATCH",
         cache: "no-store",
         credentials: "same-origin",
         signal: AbortSignal.timeout(12000),
@@ -133,18 +134,20 @@ export function initializeNotifications() {
   async function syncRemote() {
     if (!uid || !getIdToken) return;
     if (syncPromise) return syncPromise;
+    if (Date.now() - lastSyncAt < 15_000) return;
     const currentUid = uid;
     syncPromise = (async () => {
       try {
         const token = await getIdToken();
         if (!token || uid !== currentUid) return;
-        const response = await fetch("/api/notifications", {
+        const response = await fetch("/api/workspace?resource=notifications", {
           cache: "no-store",
           credentials: "same-origin",
           signal: AbortSignal.timeout(12000),
           headers: { Authorization: "Bearer " + token },
         });
         if (!response.ok || uid !== currentUid) return;
+        lastSyncAt = Date.now();
         const remote = normalizeRemote(await response.json());
         const local = data;
         data = mergeData(local, remote);
@@ -298,6 +301,7 @@ export function initializeNotifications() {
 
   return {
     setUser(nextUid, tokenProvider) {
+      if (uid !== (nextUid || null)) lastSyncAt = 0;
       uid = nextUid || null;
       getIdToken = typeof tokenProvider === "function" ? tokenProvider : null;
       data = uid ? readStored(uid) : readStored("");

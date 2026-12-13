@@ -1,7 +1,6 @@
-import { AdminError } from '../server/admin-auth.mjs';
-import { verifyNeonToken } from '../server/neon-auth.mjs';
-import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
-import { readJsonLimited } from '../server/request-body.mjs';
+import { AdminError } from './admin-auth.mjs';
+import { ensureNeonSchema, neonSql } from './neon-db.mjs';
+import { readJsonLimited } from './request-body.mjs';
 
 const headers = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -16,16 +15,6 @@ function responseError(error, status) {
   return Response.json({ error }, { status, headers });
 }
 
-async function authenticate(request) {
-  const origin = request.headers.get('origin');
-  if ((origin && origin !== new URL(request.url).origin)
-    || (!origin && request.headers.get('sec-fetch-site') === 'cross-site')) throw new AdminError(403, 'ACCESS_DENIED');
-  const token = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1];
-  if (!token || token.length > 8192) throw new AdminError(401, 'AUTH_REQUIRED');
-  const claims = await verifyNeonToken(token);
-  if (claims.role !== 'authenticated') throw new AdminError(403, 'ACCESS_DENIED');
-  return claims;
-}
 
 function clientError(error) {
   if (error instanceof AdminError) return responseError(error.code, error.status);
@@ -56,24 +45,18 @@ function serializeRows(rows) {
   };
 }
 
-export async function GET(request) {
-  try {
-    const claims = await authenticate(request);
-    const sql = await ensureNeonSchema(neonSql());
-    const rows = await sql`SELECT notification_id, kind, milestone, created_at, seen, dismissed
-      FROM sfl_user_notifications
-      WHERE user_id = ${claims.sub}
-      ORDER BY created_at DESC
-      LIMIT 500`;
-    return Response.json(serializeRows(rows), { headers });
-  } catch (error) {
-    return clientError(error);
-  }
+export async function readNotificationSync(claims) {
+  const sql = await ensureNeonSchema(neonSql());
+  const rows = await sql`SELECT notification_id, kind, milestone, created_at, seen, dismissed
+    FROM sfl_user_notifications
+    WHERE user_id = ${claims.sub}
+    ORDER BY created_at DESC
+    LIMIT 500`;
+  return Response.json(serializeRows(rows), { headers });
 }
 
-export async function POST(request) {
+export async function writeNotificationSync(request, claims) {
   try {
-    const claims = await authenticate(request);
     const body = await readJsonLimited(request, 40_000);
     const events = Array.isArray(body?.events) ? body.events : [];
     const states = Array.isArray(body?.states) ? body.states : [];
@@ -123,6 +106,3 @@ export async function POST(request) {
   }
 }
 
-export function OPTIONS() {
-  return new Response(null, { status: 204, headers });
-}
