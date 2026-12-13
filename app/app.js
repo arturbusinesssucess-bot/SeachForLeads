@@ -8,7 +8,8 @@ import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
-import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=restore-glass-nav-20261212";
+import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=app-presence-20261213";
+import { animatePresence } from "./presence.js?v=app-presence-20261213";
 
 import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
@@ -21,7 +22,7 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-co
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=crm-toggle-slide-20261212";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
-import { initializeNotifications } from "./notifications.js?v=neon-notification-sync-20261212b";
+import { initializeNotifications } from "./notifications.js?v=app-presence-20261213";
 
 initializeAppSelects();
 const usageWorkspace = initializeUsage();
@@ -45,6 +46,7 @@ if (selectedPlan) {
 }
 let activeView = selectedPlan ? "plans" : viewNames[location.hash.slice(1)] ? location.hash.slice(1) : "home";
 let mobileNavigation = null;
+let hasShownAppView = false;
 const accountToggle = document.querySelector("#account-toggle");
 const accountPanel = document.querySelector("#account-panel");
 const accountDeleteDialog = document.querySelector("#account-delete-dialog");
@@ -54,8 +56,8 @@ const accountDeleteError = document.querySelector("#account-delete-error");
 const accountActionStatus = document.querySelector("#account-action-status");
 
 function closeAccountPanel() {
-  accountPanel.hidden = true;
   accountToggle.setAttribute("aria-expanded", "false");
+  void animatePresence(accountPanel, false, "popover");
 }
 
 function showAccountActionError(message) {
@@ -64,9 +66,9 @@ function showAccountActionError(message) {
 }
 
 accountToggle.addEventListener("click", () => {
-  const opening = accountPanel.hidden;
-  accountPanel.hidden = !opening;
+  const opening = accountToggle.getAttribute("aria-expanded") !== "true";
   accountToggle.setAttribute("aria-expanded", String(opening));
+  void animatePresence(accountPanel, opening, "popover");
   if (opening) accountActionStatus.hidden = true;
   if (opening) notifications.close();
 });
@@ -137,8 +139,13 @@ function showView(name, updateUrl = true) {
   if (view !== "search" && searchScreen === "form" && searchFormReturn === "results") {
     showSearchScreen("results", false);
   }
-  views.forEach((panel) => { panel.hidden = panel.dataset.view !== view; });
   const activePanel = views.find((panel) => panel.dataset.view === view);
+  if (!hasShownAppView) {
+    views.forEach((panel) => { panel.hidden = panel !== activePanel; panel.inert = panel !== activePanel; });
+    hasShownAppView = true;
+  } else {
+    views.forEach((panel) => { void animatePresence(panel, panel === activePanel, "view"); });
+  }
   if (activePanel) activePanel.scrollTop = 0;
   viewLinks.forEach((link) => {
     if (link.dataset.viewLink === view) link.setAttribute("aria-current", "page");
@@ -184,7 +191,7 @@ let searchFormReturn = "intro";
 function showSearchScreen(screen, restoreFocus = true) {
   searchScreen = screen;
   if (screen === "loading") searchFormReturn = "intro";
-  for (const [key, panel] of Object.entries(searchScreens)) panel.hidden = key !== screen;
+  for (const [key, panel] of Object.entries(searchScreens)) void animatePresence(panel, key === screen, "panel");
   openSearchForm.setAttribute("aria-expanded", String(screen === "form"));
   if (!restoreFocus || searchIntro.closest("[data-view]").hidden) return;
   window.scrollTo({ top: 0, behavior: "instant" });
