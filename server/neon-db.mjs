@@ -35,6 +35,17 @@ export async function ensureNeonSchema(sql = neonSql()) {
       )`;
       await sql`CREATE INDEX IF NOT EXISTS sfl_user_feedback_user_created_idx ON sfl_user_feedback (user_id, created_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS sfl_user_feedback_created_idx ON sfl_user_feedback (created_at DESC)`;
+      await sql`CREATE TABLE IF NOT EXISTS sfl_user_notifications (
+        user_id text NOT NULL,
+        notification_id text NOT NULL,
+        kind text NOT NULL CHECK (kind IN ('lead_deleted', 'crm_milestone', 'plan_state')),
+        milestone integer,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        seen boolean NOT NULL DEFAULT false,
+        dismissed boolean NOT NULL DEFAULT false,
+        PRIMARY KEY (user_id, notification_id)
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS sfl_user_notifications_user_created_idx ON sfl_user_notifications (user_id, created_at DESC)`;
     })().catch((error) => { schemaReady = undefined; throw error; });
   }
   await schemaReady;

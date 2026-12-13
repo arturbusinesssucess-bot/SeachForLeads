@@ -21,7 +21,7 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-co
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=crm-toggle-slide-20261212";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
-import { initializeNotifications } from "./notifications.js?v=dashboard-shell-20261211b";
+import { initializeNotifications } from "./notifications.js?v=neon-notification-sync-20261212";
 
 initializeAppSelects();
 const usageWorkspace = initializeUsage();
@@ -605,7 +605,7 @@ async function applyAuthUser(user) {
     referralUser = user;
     if (activeView === 'referrals') showReferrals();
     usageWorkspace.setUser(user);
-    notifications.setUser(user.uid);
+    notifications.setUser(user.uid, () => user.getIdToken());
     onboarding.setUser(user.uid);
     const name = user.displayName?.trim() || user.email?.split("@")[0] || "Sua conta";
     document.querySelector("#account-name").textContent = name;

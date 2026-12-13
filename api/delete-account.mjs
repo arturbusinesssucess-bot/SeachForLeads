@@ -78,6 +78,9 @@ export async function POST(request) {
         deleted_feedback AS (
           DELETE FROM sfl_user_feedback WHERE user_id = ${claims.sub} RETURNING 1
         ),
+        deleted_notifications AS (
+          DELETE FROM sfl_user_notifications WHERE user_id = ${claims.sub} RETURNING 1
+        ),
         deleted_workspace AS (
           DELETE FROM sfl_workspaces WHERE user_id = ${claims.sub} RETURNING 1
         )
