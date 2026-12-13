@@ -181,16 +181,6 @@
 @media (hover: hover) {
   .mobile-more-link:hover { background-color: rgb(50 88 152 / 9%); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .mobile-more-panel:not([hidden]) {
-    transform-origin: bottom center;
-    animation: mobile-more-open 160ms ease-out;
-  }
-  @keyframes mobile-more-open {
-    from { opacity: 0; transform: translateY(5px) scale(.985); }
-    to { opacity: 1; transform: none; }
-  }
-}
 
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass-track, .mobile-more-panel { background: #edf2fa; -webkit-backdrop-filter: none; backdrop-filter: none; }
