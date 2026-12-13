@@ -185,7 +185,6 @@ body.dashboard-app *::-webkit-scrollbar {
   background: #202023;
   color: #fff;
   box-shadow: 0 24px 65px rgb(0 0 0 / 46%);
-  animation: dashboard-popover-in 200ms ease-out;
 }
 .dashboard-app .dashboard-popover[hidden] { display: none; }
 .dashboard-app .dashboard-popover h2 {
@@ -432,16 +431,10 @@ body.dashboard-app *::-webkit-scrollbar {
   background: #202023;
   box-shadow: 0 24px 75px rgb(0 0 0 / 45%);
 }
-.dashboard-app .crm-lead-drawer[open] { animation: dashboard-popover-in 200ms ease-out; }
 
 .dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-nav-link, .notification-dismiss, #sign-out):focus-visible {
   outline: 2px solid #a8c9ff;
   outline-offset: 3px;
-}
-
-@keyframes dashboard-popover-in {
-  from { opacity: 0; transform: translateY(-7px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 767px) {
@@ -674,4 +667,25 @@ body.dashboard-app *::-webkit-scrollbar {
   body.product-app.sidebar-ui.dashboard-app:has(> #mobile-tab-bar:not(:empty)) .dashboard-main > .app-view {
     padding-bottom: var(--mobile-tabs-clearance, 100px);
   }
+}
+
+
+/* Shared entry and exit motion for native dialogs across app screens. */
+.dashboard-app dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(.99);
+  transition: opacity 180ms ease-out, transform 180ms ease-out, overlay 180ms allow-discrete, display 180ms allow-discrete;
+}
+.dashboard-app dialog[open] { opacity: 1; transform: none; }
+.dashboard-app dialog.crm-lead-drawer { transform: translateX(14px); }
+.dashboard-app dialog.crm-lead-drawer[open] { transform: translateX(0); }
+.dashboard-app dialog::backdrop { background: rgb(0 0 0 / 0); transition: background-color 180ms ease-out; }
+.dashboard-app dialog[open]::backdrop { background: rgb(0 0 0 / 58%); }
+@starting-style {
+  .dashboard-app dialog[open] { opacity: 0; transform: translateY(8px) scale(.99); }
+  .dashboard-app dialog.crm-lead-drawer[open] { transform: translateX(14px); }
+  .dashboard-app dialog[open]::backdrop { background: rgb(0 0 0 / 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-app dialog, .dashboard-app dialog::backdrop { transition: none !important; }
 }
