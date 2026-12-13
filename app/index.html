@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="/public/app-card-borders.v1.css" />
     <link rel="stylesheet" href="/public/view-skeletons.v1.css" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
-    <link rel="stylesheet" href="/public/dashboard-shell.v1.css?v=app-scrollbar-hidden-all-20261212" />
+    <link rel="stylesheet" href="/public/dashboard-shell.v1.css?v=account-menu-delete-20261212" />
     <link rel="stylesheet" href="/public/app-icons/icons.css?v=duotone-filled-20261212" />
     <link rel="stylesheet" href="/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212" />
 
@@ -74,10 +74,30 @@
           </div>
           <div class="dashboard-account">
             <button class="dashboard-avatar-button" id="account-toggle" type="button" aria-label="Conta" aria-controls="account-panel" aria-expanded="false" title="Conta"><span class="account-avatar" id="account-avatar" aria-hidden="true"></span></button>
-            <section class="dashboard-popover dashboard-account-panel" id="account-panel" aria-label="Conta" hidden><div class="account-copy"><strong id="account-name">Sua conta</strong><span id="account-email">Carregando…</span></div><button id="sign-out" type="button">Sair da conta</button></section>
+            <section class="dashboard-popover dashboard-account-panel" id="account-panel" aria-label="Conta" hidden>
+              <div class="account-copy"><strong id="account-name">Sua conta</strong><span id="account-email">Carregando…</span></div>
+              <div class="account-actions">
+                <button class="account-menu-action" id="switch-account" type="button"><span class="account-menu-icon account-switch-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#arrow-left"></use></svg><svg viewBox="0 0 24 24"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#arrow-right"></use></svg></span><span>Trocar de conta</span></button>
+                <button class="account-menu-action" id="sign-out" type="button"><svg class="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#arrow-right"></use></svg><span>Sair da conta</span></button>
+                <button class="account-menu-action account-menu-danger" id="delete-account" type="button"><svg class="account-menu-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#trash"></use></svg><span>Apagar conta</span></button>
+              </div>
+              <p id="account-action-status" class="account-action-status" role="status" hidden></p>
+            </section>
           </div>
         </div>
       </header>
+      <dialog class="account-delete-dialog" id="account-delete-dialog" aria-labelledby="account-delete-title" aria-describedby="account-delete-description">
+        <div class="account-delete-card">
+          <span class="account-delete-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#trash"></use></svg></span>
+          <h2 id="account-delete-title">Apagar sua conta?</h2>
+          <p id="account-delete-description">Isso apagará permanentemente seu acesso, seus leads e o histórico de cobrança. Essa ação não pode ser desfeita.</p>
+          <p id="account-delete-error" class="account-delete-error" role="alert" hidden></p>
+          <div class="account-delete-actions">
+            <button class="account-delete-cancel" id="cancel-account-delete" type="button">Cancelar</button>
+            <button class="account-delete-confirm" id="confirm-account-delete" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#trash"></use></svg><span>Confirmar exclusão</span></button>
+          </div>
+        </div>
+      </dialog>
       <div class="app-frame dashboard-frame">
         <aside class="app-sidebar dashboard-rail" id="app-sidebar" aria-label="Menu principal">
           <nav class="app-nav dashboard-nav" aria-label="Navegação do app">
@@ -562,7 +582,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=mobile-glass-nav-20261212"></script>
+    <script type="module" src="app.js?v=account-menu-delete-20261212"></script>
   </body>
 </html>
 

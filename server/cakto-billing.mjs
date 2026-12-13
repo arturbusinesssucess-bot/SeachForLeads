@@ -31,8 +31,11 @@ export async function ensureCaktoSchema(sql) {
         event_key text PRIMARY KEY,
         event_type text NOT NULL,
         order_id text,
+        email_key text,
         received_at timestamptz NOT NULL DEFAULT now()
       )`;
+      await sql`ALTER TABLE sfl_cakto_events ADD COLUMN IF NOT EXISTS email_key text`;
+      await sql`CREATE INDEX IF NOT EXISTS sfl_cakto_events_email_idx ON sfl_cakto_events (email_key) WHERE email_key IS NOT NULL`;
       await sql`CREATE TABLE IF NOT EXISTS sfl_cakto_orders (
         id text PRIMARY KEY,
         ref_id text,
@@ -251,7 +254,7 @@ async function handleCaktoItem(sql, event, data, now) {
     return false;
   }
 
-  await sql`INSERT INTO sfl_cakto_events (event_key, event_type, order_id) VALUES (${key}, ${event}, ${orderId}) ON CONFLICT (event_key) DO NOTHING`;
+  await sql`INSERT INTO sfl_cakto_events (event_key, event_type, order_id, email_key) VALUES (${key}, ${event}, ${orderId}, ${email}) ON CONFLICT (event_key) DO NOTHING`;
   return true;
 }
 

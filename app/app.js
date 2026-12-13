@@ -47,16 +47,27 @@ let activeView = selectedPlan ? "plans" : viewNames[location.hash.slice(1)] ? lo
 let mobileNavigation = null;
 const accountToggle = document.querySelector("#account-toggle");
 const accountPanel = document.querySelector("#account-panel");
+const accountDeleteDialog = document.querySelector("#account-delete-dialog");
+const accountDeleteButton = document.querySelector("#delete-account");
+const confirmAccountDeleteButton = document.querySelector("#confirm-account-delete");
+const accountDeleteError = document.querySelector("#account-delete-error");
+const accountActionStatus = document.querySelector("#account-action-status");
 
 function closeAccountPanel() {
   accountPanel.hidden = true;
   accountToggle.setAttribute("aria-expanded", "false");
 }
 
+function showAccountActionError(message) {
+  accountActionStatus.textContent = message;
+  accountActionStatus.hidden = false;
+}
+
 accountToggle.addEventListener("click", () => {
   const opening = accountPanel.hidden;
   accountPanel.hidden = !opening;
   accountToggle.setAttribute("aria-expanded", String(opening));
+  if (opening) accountActionStatus.hidden = true;
   if (opening) notifications.close();
 });
 document.addEventListener("click", (event) => {
@@ -396,11 +407,68 @@ new MutationObserver(renderCRM).observe(crmRows, { childList: true, subtree: tru
 renderCRM();
 
 
-async function signOutAccount() {
-  if (!auth) return;
-  await auth.signOut();
-  window.location.replace("/");
+async function signOutAccount(destination = "/") {
+  if (auth) await auth.signOut();
+  window.location.replace(destination);
 }
+
+document.querySelector("#switch-account").addEventListener("click", async () => {
+  try {
+    await signOutAccount("/auth.html?mode=login");
+  } catch {
+    showAccountActionError("Não foi possível encerrar a sessão. Tente novamente.");
+  }
+});
+
+accountDeleteButton.addEventListener("click", () => {
+  closeAccountPanel();
+  accountDeleteError.hidden = true;
+  accountDeleteError.textContent = "";
+  accountDeleteDialog.showModal();
+});
+
+document.querySelector("#cancel-account-delete").addEventListener("click", () => accountDeleteDialog.close());
+accountDeleteDialog.addEventListener("close", () => accountToggle.focus());
+
+confirmAccountDeleteButton.addEventListener("click", async () => {
+  if (!activeUser || !auth) {
+    accountDeleteError.textContent = "Sua sessão expirou. Entre novamente e tente de novo.";
+    accountDeleteError.hidden = false;
+    return;
+  }
+  confirmAccountDeleteButton.disabled = true;
+  confirmAccountDeleteButton.querySelector("span").textContent = "Apagando…";
+  accountDeleteError.hidden = true;
+  try {
+    const token = await activeUser.getIdToken();
+    const response = await fetch("/api/delete-account", {
+      method: "POST",
+      cache: "no-store",
+      credentials: "same-origin",
+      signal: AbortSignal.timeout(20000),
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const messages = {
+        DELETE_ACCOUNT_NOT_CONFIGURED: "A exclusão ainda não foi configurada no servidor. Adicione as variáveis do Neon na Vercel.",
+        AUTH_ACCOUNT_DELETE_FAILED: "Não foi possível concluir a exclusão. Seus dados do app podem já ter sido removidos; tente novamente.",
+        ACCOUNT_DATA_DELETE_FAILED: "Não foi possível apagar os dados da conta. Nada foi concluído; tente novamente.",
+      };
+      throw new Error(messages[result.error] || "Não foi possível apagar a conta. Tente novamente.");
+    }
+    try { await auth.signOut(); } catch { /* The Neon account was already deleted. */ }
+    window.location.replace("/");
+  } catch (error) {
+    accountDeleteError.textContent = error?.name === "TimeoutError"
+      ? "A exclusão demorou demais para responder. Confira sua conexão e tente novamente."
+      : error instanceof Error ? error.message : "Não foi possível apagar a conta. Tente novamente.";
+    accountDeleteError.hidden = false;
+  } finally {
+    confirmAccountDeleteButton.disabled = false;
+    confirmAccountDeleteButton.querySelector("span").textContent = "Confirmar exclusão";
+  }
+});
 
 const mobileTabHost = document.querySelector("#mobile-tab-bar");
 if (mobileTabHost) {

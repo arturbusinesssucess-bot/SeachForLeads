@@ -504,3 +504,174 @@ body.dashboard-app *::-webkit-scrollbar {
   background-image: none !important;
 }
 .dashboard-app .search-dimensional-backdrop { display: none !important; }
+
+/* Account menu actions follow familiar account-menu conventions. */
+.dashboard-app .dashboard-account-panel {
+  width: min(280px, calc(100vw - 24px));
+  padding: 12px;
+}
+.dashboard-app .dashboard-account-panel .account-copy {
+  gap: 4px;
+  padding: 3px 6px 11px;
+  border-bottom: 1px solid #34343a;
+}
+.dashboard-app .dashboard-account-panel .account-actions {
+  display: grid;
+  gap: 3px;
+  padding-top: 7px;
+}
+.dashboard-app .dashboard-account-panel :is(#switch-account, #sign-out, #delete-account).account-menu-action {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f4f6;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.dashboard-app .dashboard-account-panel :is(#switch-account, #sign-out, #delete-account).account-menu-action:hover {
+  background: #303034;
+}
+.dashboard-app .dashboard-account-panel .account-menu-icon {
+  display: inline-flex;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: #aeb0bb;
+}
+.dashboard-app .dashboard-account-panel svg.account-menu-icon {
+  fill: currentColor;
+  stroke: none;
+}
+.dashboard-app .dashboard-account-panel .account-switch-icon { gap: 0; }
+.dashboard-app .dashboard-account-panel .account-switch-icon svg {
+  width: 13px;
+  height: 13px;
+  margin-inline: -1px;
+  fill: currentColor;
+}
+.dashboard-app .dashboard-account-panel #sign-out.account-menu-action {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  color: #f4f4f6;
+  text-align: left;
+}
+.dashboard-app .dashboard-account-panel #sign-out.account-menu-action:hover { background: #303034; }
+.dashboard-app .dashboard-account-panel #delete-account.account-menu-action {
+  --ic-body: #ff5d66;
+  --ic-detail: #ff5d66;
+  --ic-body-opacity: 1;
+  --ic-detail-opacity: 1;
+  color: #ff5d66;
+}
+.dashboard-app .dashboard-account-panel #delete-account.account-menu-action .account-menu-icon { color: currentColor; }
+.dashboard-app .dashboard-account-panel #delete-account.account-menu-action:hover { background: rgb(255 75 85 / 10%); }
+.dashboard-app .account-action-status {
+  margin: 8px 5px 2px;
+  color: #ff9b9f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.dashboard-app .account-action-status[hidden],
+.dashboard-app .account-delete-error[hidden] { display: none; }
+
+.dashboard-app .account-delete-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #3c3c42;
+  border-radius: 20px;
+  background: #202023;
+  color: #f8f8fa;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 62%);
+}
+.dashboard-app .account-delete-dialog::backdrop {
+  background: rgb(0 0 0 / 68%);
+  backdrop-filter: blur(3px);
+}
+.dashboard-app .account-delete-card { padding: 25px; }
+.dashboard-app .account-delete-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 17px;
+  border-radius: 14px;
+  --ic-body: #ff626b;
+  --ic-detail: #ff626b;
+  --ic-body-opacity: 1;
+  --ic-detail-opacity: 1;
+  background: rgb(255 77 87 / 13%);
+  color: #ff626b;
+}
+.dashboard-app .account-delete-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.dashboard-app .account-delete-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+.dashboard-app .account-delete-card > p:not(.account-delete-error) {
+  margin: 9px 0 0;
+  color: #b5b5bd;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.dashboard-app .account-delete-error {
+  margin: 12px 0 0;
+  color: #ff858b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dashboard-app .account-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 23px;
+}
+.dashboard-app .account-delete-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease-out, opacity 180ms ease-out;
+}
+.dashboard-app .account-delete-cancel { background: #303034; color: #f2f2f5; }
+.dashboard-app .account-delete-cancel:hover { background: #3a3a40; }
+.dashboard-app .account-delete-confirm { background: #cf3944; color: #fff; }
+.dashboard-app .account-delete-confirm:hover { background: #e24751; }
+.dashboard-app .account-delete-confirm:disabled { cursor: wait; opacity: .65; }
+.dashboard-app .account-delete-confirm svg { width: 17px; height: 17px; fill: currentColor; }
+.dashboard-app :is(#switch-account, #delete-account, #cancel-account-delete, #confirm-account-delete):focus-visible {
+  outline: 2px solid #a8c9ff;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .dashboard-app .dashboard-account-panel { width: min(280px, calc(100vw - 20px)); }
+  .dashboard-app .account-delete-card { padding: 22px; }
+  .dashboard-app .account-delete-actions button { flex: 1 1 0; }
+}
