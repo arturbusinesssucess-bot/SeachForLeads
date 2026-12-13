@@ -270,6 +270,7 @@ export function initializeNotifications() {
       persist();
       void postChanges({ states: notificationIds.map((id) => ({ id, seen: true, dismissed: false })) });
       render();
+      lastSyncAt = 0;
       void syncRemote();
     }
   });

@@ -21,7 +21,7 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-co
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=crm-toggle-slide-20261212";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
-import { initializeNotifications } from "./notifications.js?v=neon-notification-sync-20261212";
+import { initializeNotifications } from "./notifications.js?v=neon-notification-sync-20261212b";
 
 initializeAppSelects();
 const usageWorkspace = initializeUsage();
