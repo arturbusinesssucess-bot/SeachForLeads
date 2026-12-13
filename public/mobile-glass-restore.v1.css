@@ -126,3 +126,16 @@
     #mobile-tab-bar .mobile-glass-tab[aria-current="page"] { outline: 2px solid Highlight; }
   }
 }
+
+/* Give lead details room to breathe on phones while respecting device safe areas. */
+@media (max-width: 767px) {
+  body.product-app.sidebar-ui.dashboard-app .crm-lead-drawer {
+    inset: calc(56px + max(12px, env(safe-area-inset-top, 0px)))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+    width: auto;
+    max-width: none;
+    max-height: none;
+  }
+}
