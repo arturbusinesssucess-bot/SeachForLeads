@@ -377,10 +377,7 @@
   overscroll-behavior: contain;
 }
 
-.crm-lead-drawer[open] { animation: crm-drawer-enter .24s cubic-bezier(.2,.8,.2,1); }
-.crm-lead-drawer::backdrop { background: #06080ba6; }
 .product-app:has(.crm-lead-drawer[open]) { overflow: hidden; }
-@keyframes crm-drawer-enter { from { transform: translateX(100%); } to { transform: none; } }
 
 .crm-lead-drawer-content {
   padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
@@ -561,7 +558,6 @@
   .crm-board-column[data-crm-drop-active]::after,
   .crm-lead-card::before { animation: none; }
   .crm-lead-card { transition: none; }
-  .crm-lead-drawer[open] { animation: none; }
 }
 
 @media (forced-colors: active) {
