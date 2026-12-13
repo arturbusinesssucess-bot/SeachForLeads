@@ -86,7 +86,10 @@ export async function writeNotificationSync(request, claims) {
           COALESCE(to_timestamp(item.at / 1000.0), now())
         FROM jsonb_to_recordset(${JSON.stringify(events)}::jsonb)
           AS item(id text, kind text, milestone integer, at bigint)
-        ON CONFLICT (user_id, notification_id) DO NOTHING
+        ON CONFLICT (user_id, notification_id) DO UPDATE SET
+        kind = EXCLUDED.kind,
+        milestone = EXCLUDED.milestone,
+        created_at = LEAST(sfl_user_notifications.created_at, EXCLUDED.created_at)
       `;
     }
     if (states.length) {
