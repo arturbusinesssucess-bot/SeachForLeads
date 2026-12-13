@@ -1,4 +1,6 @@
 
+import { animatePresence } from "./presence.js?v=app-presence-20261213";
+
 const STORAGE_PREFIX = "sfl:notifications:v1:";
 const CRM_MILESTONES = [5, 10, 25, 50, 100];
 const MAX_ACTIONS = 150;
@@ -153,7 +155,7 @@ export function initializeNotifications() {
         data = mergeData(local, remote);
         persist();
         await postChanges({ events: remoteEvents(local, remote), states: remoteStates(local, remote) });
-        if (!panel.hidden) {
+        if (button.getAttribute("aria-expanded") === "true") {
           const newlySeen = items().filter((item) => !data.seen.includes(item.id)).map((item) => item.id);
           if (newlySeen.length) {
             data.seen = [...new Set([...data.seen, ...newlySeen])].slice(-MAX_STATE_IDS);
@@ -256,14 +258,14 @@ export function initializeNotifications() {
   }
 
   function close() {
-    panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
+    void animatePresence(panel, false, "popover");
   }
 
   button.addEventListener("click", () => {
-    const opening = panel.hidden;
-    panel.hidden = !opening;
+    const opening = button.getAttribute("aria-expanded") !== "true";
     button.setAttribute("aria-expanded", String(opening));
+    void animatePresence(panel, opening, "popover");
     if (opening) {
       const notificationIds = items().map((item) => item.id);
       data.seen = [...new Set([...data.seen, ...notificationIds])].slice(-MAX_STATE_IDS);
@@ -275,10 +277,10 @@ export function initializeNotifications() {
     }
   });
   document.addEventListener("click", (event) => {
-    if (!panel.hidden && !(event.target instanceof Element && event.target.closest(".dashboard-notifications"))) close();
+    if (button.getAttribute("aria-expanded") === "true" && !(event.target instanceof Element && event.target.closest(".dashboard-notifications"))) close();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) {
+    if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
       close();
       button.focus();
     }
