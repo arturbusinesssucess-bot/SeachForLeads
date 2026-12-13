@@ -1,3 +1,5 @@
+import { animatePresence } from "./presence.js?v=app-presence-20261213";
+
 const MAIN_TABS = ["home", "crm", "search", "analytics"];
 
 function iconFor(source) {
@@ -94,8 +96,8 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
   const buttons = new Map();
 
   function setOpen(open) {
-    morePanel.hidden = !open;
     buttons.get("more")?.setAttribute("aria-expanded", String(open));
+    void animatePresence(morePanel, open, "popover");
     error.textContent = "";
   }
 
@@ -128,7 +130,7 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
     label.textContent = page.label;
     button.append(label);
     button.addEventListener("click", () => {
-      if (page.id === "more") setOpen(morePanel.hidden);
+      if (page.id === "more") setOpen(button.getAttribute("aria-expanded") !== "true");
       else {
         setOpen(false);
         onNavigate(page.id);
@@ -157,7 +159,7 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
     if (!nav.contains(event.target)) setOpen(false);
   };
   const keydown = event => {
-    if (event.key === "Escape" && !morePanel.hidden) {
+    if (event.key === "Escape" && buttons.get("more")?.getAttribute("aria-expanded") === "true") {
       setOpen(false);
       buttons.get("more")?.focus({ preventScroll: true });
     }
