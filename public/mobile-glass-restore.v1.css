@@ -1,5 +1,14 @@
 @media (max-width: 767px) {
-  body.dashboard-app #mobile-tab-bar:not(:empty) { z-index: 80; }
+  body.dashboard-app #mobile-tab-bar:not(:empty) {
+    position: fixed;
+    z-index: 80;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left));
+    display: grid;
+    max-width: 480px;
+    margin-inline: auto;
+  }
   body.dashboard-app .dashboard-frame { display: block; }
   body.dashboard-app .dashboard-rail { display: none; }
   body.dashboard-app .dashboard-main {
@@ -7,5 +16,113 @@
     min-width: 0;
     padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   }
+  #mobile-tab-bar .liquid-glass-tab-bar {
+    position: relative;
+    width: 100%;
+    height: 72px;
+    max-width: 480px;
+    margin: 0 auto;
+    border-radius: 999px;
+    isolation: isolate;
+  }
+  #mobile-tab-bar .liquid-glass-track {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(248 250 255 / 88%), rgb(238 243 252 / 80%) 55%, rgb(247 250 255 / 86%));
+    -webkit-backdrop-filter: blur(24px) saturate(1.85);
+    backdrop-filter: blur(24px) saturate(1.85);
+    box-shadow: 0 14px 36px -10px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 10%),
+      inset 0 1.5px 1.5px rgb(255 255 255 / 94%), inset 0 -1.5px 2px rgb(255 255 255 / 65%),
+      0 0 0 1px rgb(0 0 0 / 6%);
+    pointer-events: none;
+  }
+  #mobile-tab-bar .liquid-glass-track::before {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid rgb(255 255 255 / 70%);
+    border-radius: inherit;
+    content: "";
+    pointer-events: none;
+  }
+  #mobile-tab-bar .mobile-glass-tabs {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    height: 100%;
+    padding: 5px;
+    border-radius: inherit;
+    isolation: isolate;
+  }
+  #mobile-tab-bar .mobile-glass-tabs::before {
+    position: absolute;
+    z-index: -1;
+    top: 5px;
+    bottom: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / 5);
+    border-radius: 999px;
+    background: linear-gradient(145deg, rgb(78 137 235 / 35%), rgb(140 102 226 / 24%));
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 85%), inset 0 0 0 1px rgb(74 111 177 / 20%);
+    content: "";
+    transform: translateX(calc(var(--mobile-active-index) * 100%));
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+  }
+  #mobile-tab-bar .mobile-glass-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 999px;
+    appearance: none;
+    background: transparent;
+    color: #343b48;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #mobile-tab-bar .mobile-glass-icon {
+    display: flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+  #mobile-tab-bar .mobile-glass-icon svg { display: block; width: 22px; height: 22px; }
+  #mobile-tab-bar .mobile-glass-tab[aria-current="page"] { color: #154b9a; font-weight: 700; }
+  #mobile-tab-bar .mobile-glass-tab .liquid-glass-label {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #mobile-tab-bar .mobile-more-panel { z-index: 2; color: #343b48; }
+  #mobile-tab-bar .mobile-more-link { min-height: 48px; }
+  #mobile-tab-bar .mobile-glass-tab:focus-visible,
+  #mobile-tab-bar .mobile-more-link:focus-visible { outline: 2px solid #004593; outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-tab-bar .mobile-glass-tabs::before { transition: none; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #mobile-tab-bar .liquid-glass-track {
+      background: #edf2fa;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (forced-colors: active) {
+    #mobile-tab-bar .liquid-glass-track { border: 1px solid CanvasText; background: Canvas; }
+    #mobile-tab-bar .mobile-glass-tabs::before { display: none; }
+    #mobile-tab-bar .mobile-glass-tab[aria-current="page"] { outline: 2px solid Highlight; }
+  }
 }
-.mobile-nav-icon-source { display: none !important; }
