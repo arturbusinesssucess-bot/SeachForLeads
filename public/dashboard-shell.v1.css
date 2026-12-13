@@ -454,19 +454,8 @@ body.dashboard-app *::-webkit-scrollbar {
   .dashboard-app .dashboard-action svg { width: 17px; height: 17px; }
   .dashboard-app .dashboard-avatar-button .account-avatar { width: 28px; height: 28px; }
   body.product-app.sidebar-ui.dashboard-app .dashboard-frame { display: flex; min-height: 0; height: auto; }
-  body.product-app.sidebar-ui.dashboard-app .dashboard-rail {
-    position: relative;
-    inset: auto;
-    display: flex;
-    flex: 0 0 56px;
-    width: 56px;
-    height: 100%;
-    padding: 14px 0;
-    visibility: visible;
-    transform: none;
-    border: 0;
-    background: var(--dashboard-shell);
-  }
+  /* The fixed glass tab bar replaces the desktop rail on mobile. */
+  body.product-app.sidebar-ui.dashboard-app .dashboard-rail { display: none; }
   .dashboard-app .dashboard-nav { gap: 9px; }
   body.product-app.sidebar-ui.dashboard-app .dashboard-nav .dashboard-nav-link { width: 44px; height: 44px; min-height: 44px; }
   .dashboard-app .dashboard-nav .dashboard-nav-link svg { width: 18px; height: 18px; }
