@@ -74,16 +74,11 @@ test('sales unavailable is explicit and unknown or invalid user queries are reje
   await assert.rejects(loadAdminView('users', new URLSearchParams({ cursor: 'not-a-number' }), {}), { status: 400 });
 });
 
-test('unauthorized admin page returns to the prior app tab and never exposes the panel', async () => {
+test('unauthorized admin page returns 404 and never exposes the panel', async () => {
   const response = await adminPage(new Request('https://example.test/admin/'));
-  assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), '/');
-  const fromAnalytics = await adminPage(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_return_to=%2Fapp%2F%23analytics' } }));
-  assert.equal(fromAnalytics.status, 303);
-  assert.equal(fromAnalytics.headers.get('location'), '/app/#analytics');
-  const external = await adminPage(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_return_to=https%3A%2F%2Fevil.example' } }));
-  assert.equal(external.status, 303);
-  assert.equal(external.headers.get('location'), '/');
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get('location'), null);
+  assert.match(response.headers.get('cache-control'), /no-store/);
 });
 
 test('admin page serves files only to the verified single owner and reports asset failures', async () => {
@@ -95,7 +90,7 @@ test('admin page serves files only to the verified single owner and reports asse
 
   const secondAdmin = createAdminPageHandler({ verifyToken: async () => ({ email: 'other@example.com', emailVerified: true, role: 'authenticated' }), readAsset: async () => { throw new Error('must not read'); } });
   const denied = await secondAdmin(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_admin_session=other' } }));
-  assert.equal(denied.status, 303);
+  assert.equal(denied.status, 404);
 
   const missingAsset = createAdminPageHandler({ verifyToken: async () => ({ email: ADMIN_OWNER.email, emailVerified: true, role: 'authenticated' }), readAsset: async () => { throw new Error('asset missing'); } });
   const unavailable = await missingAsset(new Request('https://example.test/admin/', { headers: { Cookie: 'sfl_admin_session=valid' } }));
