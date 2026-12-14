@@ -17,12 +17,12 @@ import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeSearchCriteria } from "./search-criteria.js?v=plan-search-form-20261212";
-import { initializeSearchTrial } from "./search-trial.js?v=search-quantity-20261214";
+import { initializeSearchTrial } from "./search-trial.js?v=char-limits-20261213";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
-import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
+import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
 import { initializeCRMViews } from "./crm-views.js?v=app-toast-20261214";
-import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
+import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=char-limits-20261213";
 import { initializeNotifications } from "./notifications.js?v=app-presence-20261213";
 
 initializeAppSelects();
