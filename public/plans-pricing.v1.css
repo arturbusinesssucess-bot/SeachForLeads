@@ -456,8 +456,17 @@
   to { --sfl-plan-border-angle: 360deg; }
 }
 .landing-plans {
-  color: #0a0a0a;
-  background: #fff;
+  --plans-bg: var(--plans-bg);
+  --plans-ink: var(--plans-ink);
+  --plans-ink-soft: var(--plans-ink-soft);
+  --plans-muted: var(--plans-muted);
+  --plans-line: #e5e7eb;
+  --plans-control-bg: var(--plans-control-bg);
+  --plans-accent: var(--blue, #2d74ff);
+  --plans-accent-bright: var(--blue-bright, #65b7ff);
+  --plans-accent-strong: #2868db;
+  color: var(--plans-ink);
+  background: var(--plans-bg);
 }
 .landing-plans > .plans-view {
   padding-block: clamp(44px, 6vw, 72px) clamp(52px, 7vw, 88px);
@@ -470,7 +479,7 @@
   margin-bottom: 34px;
 }
 .landing-plans .plans-pricing-heading > :is(h1, h2) {
-  color: #0a0a0a;
+  color: var(--plans-ink);
   font-size: clamp(34px, 5vw, 54px);
   font-weight: 800;
   letter-spacing: -.05em;
@@ -480,17 +489,17 @@
   border: 0;
   padding: 0;
   background: none;
-  color: #bc1888;
+  color: var(--plans-accent);
 }
 .landing-plans .plans-pricing-heading p {
-  color: #60616a;
+  color: var(--plans-muted);
   font-size: clamp(15px, 1.7vw, 17px);
 }
 .landing-plans .plans-period {
   gap: 0;
   padding: 6px;
-  border-color: #e3e4e8;
-  background: #f3f4f6;
+  border-color: var(--plans-line);
+  background: var(--plans-control-bg);
 }
 .landing-plans .plans-period button {
   width: clamp(112px, 15vw, 128px);
@@ -499,16 +508,16 @@
   color: #70717a;
   transition: color 220ms ease;
 }
-.landing-plans .plans-period button[aria-pressed="true"] { color: #fff; }
-.landing-plans .plans-period button[aria-pressed="false"]:hover { color: #111; }
+.landing-plans .plans-period button[aria-pressed="true"] { color: var(--plans-bg); }
+.landing-plans .plans-period button[aria-pressed="false"]:hover { color: var(--plans-ink); }
 .landing-plans .plans-period-highlight {
   border: 0;
-  background: #0a0a0a;
+  background: var(--plans-ink);
   box-shadow: 0 2px 5px rgb(10 10 10 / 18%);
 }
 .landing-plans .plans-savings {
-  background: #fff;
-  color: #34343a;
+  background: var(--plans-bg);
+  color: var(--plans-ink-soft);
   font-size: 10px;
 }
 .landing-plans .plans-cards {
@@ -528,9 +537,9 @@
   position: relative;
   min-height: 100%;
   padding: clamp(22px, 2.5cqw, 32px);
-  border: 1px solid #e7e7eb;
+  border: 1px solid var(--plans-line);
   border-radius: 32px;
-  background: #fff;
+  background: var(--plans-bg);
   box-shadow: 0 10px 32px rgb(16 24 40 / 5%);
   transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
 }
@@ -541,10 +550,10 @@
 }
 .landing-plans .plans-card--featured {
   isolation: isolate;
-  border: 3px solid #bc1888;
+  border: 3px solid var(--plans-accent);
   border-radius: 36px;
-  background: #fff;
-  box-shadow: 0 16px 42px rgb(188 24 136 / 12%);
+  background: var(--plans-bg);
+  box-shadow: 0 16px 42px rgb(45 116 255 / 12%);
 }
 .landing-plans .plans-card--featured::before {
   position: absolute;
@@ -552,38 +561,38 @@
   inset: -3px;
   padding: 3px;
   border-radius: inherit;
-  background: conic-gradient(from var(--sfl-plan-border-angle), #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  background: conic-gradient(from var(--sfl-plan-border-angle), var(--plans-accent-bright) 0%, var(--plans-accent-strong) 25%, var(--plans-accent) 50%, var(--plans-accent-bright) 75%, var(--plans-accent) 100%);
   content: "";
   opacity: 0;
   pointer-events: none;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask: linear-gradient(var(--plans-bg) 0 0) content-box, linear-gradient(var(--plans-bg) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(var(--plans-bg) 0 0) content-box, linear-gradient(var(--plans-bg) 0 0);
   mask-composite: exclude;
   transition: opacity 250ms ease;
 }
 .landing-plans .plans-card-title :is(h2, h3) {
-  color: #111;
+  color: var(--plans-ink);
   font-size: clamp(24px, 2.5cqw, 30px);
   font-weight: 800;
 }
 .landing-plans .plans-card-title > span {
-  background: #0a0a0a;
-  color: #fff;
+  background: var(--plans-ink);
+  color: var(--plans-bg);
   font-size: 10px;
   letter-spacing: .08em;
   text-transform: none;
 }
 .landing-plans .plans-card-heading > p {
-  color: #686972;
+  color: var(--plans-muted);
 }
-.landing-plans .plans-card-amount { color: #0a0a0a; }
-.landing-plans .plans-card-period { color: #6b6c75; }
+.landing-plans .plans-card-amount { color: var(--plans-ink); }
+.landing-plans .plans-card-period { color: var(--plans-muted); }
 .landing-plans .plans-card-body ul { color: #26272c; }
-.landing-plans .plans-card-body li > svg { color: #111; }
-.landing-plans .plans-card-body li strong { color: #111; }
-.landing-plans .plans-card-includes { border-color: #e7e7eb; }
-.landing-plans .plans-card-includes :is(h3, h4) { color: #6d6e76; }
+.landing-plans .plans-card-body li > svg { color: var(--plans-ink); }
+.landing-plans .plans-card-body li strong { color: var(--plans-ink); }
+.landing-plans .plans-card-includes { border-color: var(--plans-line); }
+.landing-plans .plans-card-includes :is(h3, h4) { color: var(--plans-muted); }
 .landing-plans .plans-include-icon {
   border-color: transparent;
   background: transparent;
@@ -592,23 +601,23 @@
 .landing-plans .plans-include-glyph { width: 18px; height: 18px; }
 .landing-plans .plans-card .plans-cta {
   min-height: 52px;
-  border: 2px solid #e5e5e9;
+  border: 2px solid var(--plans-line);
   border-radius: 16px;
-  background: #fff;
-  color: #111;
+  background: var(--plans-bg);
+  color: var(--plans-ink);
   box-shadow: none;
   font-size: 14px;
   transition: transform 200ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 .landing-plans .plans-card .plans-cta:hover:not(:disabled) {
-  border-color: #111;
-  background: #111;
-  color: #fff;
+  border-color: var(--plans-ink);
+  background: var(--plans-ink);
+  color: var(--plans-bg);
 }
 .landing-plans .plans-card--featured .plans-cta {
-  border-color: #0a0a0a;
-  background: #0a0a0a;
-  color: #fff;
+  border-color: var(--plans-ink);
+  background: var(--plans-ink);
+  color: var(--plans-bg);
   box-shadow: 0 8px 20px rgb(10 10 10 / 14%);
 }
 .landing-plans .plans-card--featured .plans-cta:hover:not(:disabled) {
@@ -618,17 +627,17 @@
 .landing-plans .plans-availability {
   max-width: 760px;
   margin: 26px auto 0;
-  color: #666872;
+  color: var(--plans-muted);
 }
 @media (hover: hover) and (pointer: fine) {
   .landing-plans .plans-card:hover {
     transform: translateY(-8px);
-    border-color: #d4d4da;
+    border-color: var(--plans-line);
     box-shadow: 0 24px 56px rgb(16 24 40 / 10%);
   }
   .landing-plans .plans-card--featured:hover {
     border-color: transparent;
-    box-shadow: 0 24px 60px rgb(188 24 136 / 20%);
+    box-shadow: 0 24px 60px rgb(45 116 255 / 20%);
   }
   .landing-plans .plans-card--featured:hover::before,
   .landing-plans .plans-card--featured:focus-within::before {
