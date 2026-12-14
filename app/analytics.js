@@ -317,8 +317,6 @@ export function initializeAnalytics(tbody) {
     const cityEmpty = document.querySelector("#analytics-city-empty");
     cityEmpty.hidden = summary.total > 0;
     setText("#analytics-city-description", summary.total ? `As ${Math.min(5, summary.cities.length)} localidades com mais leads no recorte selecionado.` : "As localidades aparecerão conforme você salvar leads.");
-    const empty = document.querySelector("#analytics-empty");
-    empty.hidden = records.length > 0;
     document.querySelector("#analytics-no-matches").hidden = !records.length || !!summary.total;
   }
 
