@@ -572,7 +572,7 @@
   color: #fff;
   font-size: 10px;
   letter-spacing: .08em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .landing-plans .plans-card-heading > p {
   color: #686972;
