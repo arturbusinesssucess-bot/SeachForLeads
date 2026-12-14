@@ -47,6 +47,7 @@ function enhanceSelect(select) {
   const filter = searchable ? document.createElement("input") : null;
   if (filter) {
     filter.type = "search";
+    filter.maxLength = 100;
     filter.className = "app-select-filter";
     filter.placeholder = select.dataset.selectSearchPlaceholder || `Pesquisar ${fieldName.toLocaleLowerCase("pt-BR")}`;
     filter.setAttribute("aria-label", filter.placeholder);
