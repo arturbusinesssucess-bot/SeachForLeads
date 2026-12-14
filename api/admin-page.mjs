@@ -9,23 +9,6 @@ const files = {
   'admin.js': ['../admin/admin.js', 'text/javascript; charset=utf-8'],
 };
 
-function returnToApp(request) {
-  const requestUrl = new URL(request.url);
-  const fallback = new URL('/', requestUrl.origin);
-  const rawTarget = request.headers.get('cookie')?.match(/(?:^|;\s*)sfl_return_to=([^;]+)/)?.[1];
-  if (rawTarget) {
-    try {
-      const target = new URL(decodeURIComponent(rawTarget), requestUrl.origin);
-      if (target.origin === requestUrl.origin && !/^\/(?:admin|api\/admin)(?:\/|$)/.test(target.pathname)) {
-        fallback.pathname = target.pathname;
-        fallback.search = target.search;
-        fallback.hash = target.hash;
-      }
-    } catch { /* Ignore malformed return cookies and go to the app root. */ }
-  }
-  return new Response(null, { status: 303, headers: { Location: fallback.pathname + fallback.search + fallback.hash, 'Cache-Control': 'private, no-store, max-age=0', 'X-Robots-Tag': 'noindex, nofollow, noarchive' } });
-}
-
 function securityHeaders() {
   return {
     'Cache-Control': 'private, no-store, max-age=0',
@@ -41,7 +24,7 @@ export function createAdminPageHandler({ verifyToken = verifyNeonToken, readAsse
     const headers = securityHeaders();
     const deny = (reason) => {
       console.warn(JSON.stringify({ event: 'admin.page.denied', reason }));
-      return returnToApp(request);
+      return new Response('Not Found', { status: 404, headers });
     };
     const cookie = request.headers.get('cookie')?.match(/(?:^|;\s*)sfl_admin_session=([^;]+)/)?.[1];
     if (!cookie) return deny('session_missing');
