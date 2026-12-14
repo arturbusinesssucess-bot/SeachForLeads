@@ -125,6 +125,16 @@ function showPlansPricing() {
     .finally(finishLoading);
 }
 
+let appViewTransition = 0;
+function transitionAppView(activePanel) {
+  const transitionId = ++appViewTransition;
+  const outgoingPanels = views.filter((panel) => panel !== activePanel && !panel.hidden);
+  void Promise.all(outgoingPanels.map((panel) => animatePresence(panel, false, "view"))).then(() => {
+    if (transitionId !== appViewTransition) return;
+    void animatePresence(activePanel, true, "view");
+  });
+}
+
 function showView(name, updateUrl = true) {
   const view = viewNames[name] ? name : "home";
   activeView = view;
@@ -141,7 +151,7 @@ function showView(name, updateUrl = true) {
     views.forEach((panel) => { panel.hidden = panel !== activePanel; panel.inert = panel !== activePanel; });
     hasShownAppView = true;
   } else {
-    views.forEach((panel) => { void animatePresence(panel, panel === activePanel, "view"); });
+    transitionAppView(activePanel);
   }
   if (activePanel) activePanel.scrollTop = 0;
   viewLinks.forEach((link) => {
@@ -182,16 +192,25 @@ const searchFocusTargets = {
 };
 let searchScreen = "restoring";
 let searchFormReturn = "intro";
+let searchScreenTransition = 0;
 
 
 function showSearchScreen(screen, restoreFocus = true) {
   searchScreen = screen;
   if (screen === "loading") searchFormReturn = "intro";
-  for (const [key, panel] of Object.entries(searchScreens)) void animatePresence(panel, key === screen, "panel");
+  const transitionId = ++searchScreenTransition;
+  const activePanel = searchScreens[screen];
+  const outgoingPanels = Object.entries(searchScreens)
+    .filter(([key, panel]) => key !== screen && panel && !panel.hidden)
+    .map(([, panel]) => panel);
   openSearchForm.setAttribute("aria-expanded", String(screen === "form"));
-  if (!restoreFocus || searchIntro.closest("[data-view]").hidden) return;
-  window.scrollTo({ top: 0, behavior: "instant" });
-  searchFocusTargets[screen]?.focus({ preventScroll: true });
+  void Promise.all(outgoingPanels.map((panel) => animatePresence(panel, false, "panel"))).then(() => {
+    if (transitionId !== searchScreenTransition) return;
+    void animatePresence(activePanel, true, "panel");
+    if (!restoreFocus || searchIntro.closest("[data-view]").hidden) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    searchFocusTargets[screen]?.focus({ preventScroll: true });
+  });
 }
 function openSearchEditor() {
   searchFormReturn = searchScreen;

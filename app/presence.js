@@ -11,7 +11,7 @@ export function animatePresence(element, visible, kind = "panel") {
   if (!(element instanceof HTMLElement)) return Promise.resolve();
   const current = transitions.get(element);
   const isVisible = current ? current.visible : !element.hidden;
-  if (isVisible === visible) return Promise.resolve();
+  if (isVisible === visible) return current?.completion ?? Promise.resolve();
   current?.animation?.cancel();
   const transition = { visible, animation: null };
   transitions.set(element, transition);
@@ -32,11 +32,12 @@ export function animatePresence(element, visible, kind = "panel") {
     : { opacity: 0, transform: `translateY(${offset}px) scale(${preset.scale})` };
   const animation = element.animate([start, end], { duration: preset.duration, easing: preset.easing, fill: "both" });
   transition.animation = animation;
-  return animation.finished.catch(() => {}).then(() => {
+  transition.completion = animation.finished.catch(() => {}).then(() => {
     if (transitions.get(element) !== transition) return;
     animation.cancel();
     transition.animation = null;
     element.hidden = !visible;
     element.inert = false;
   });
+  return transition.completion;
 }
