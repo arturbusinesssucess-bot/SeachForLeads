@@ -1,0 +1,72 @@
+.app-toast-region {
+  position: fixed;
+  z-index: 10000;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  width: min(356px, calc(100vw - 32px));
+  gap: 10px;
+  pointer-events: none;
+}
+.app-toast {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: #f0fbf3;
+  color: #07823c;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+  font: 600 13px/1.4 Inter, system-ui, sans-serif;
+  transform-origin: right center;
+  pointer-events: auto;
+  animation: sfl-toast-enter 220ms cubic-bezier(.2,.8,.2,1) both;
+}
+.app-toast[data-tone="error"] {
+  background: #fff4f4;
+  color: #c62828;
+}
+.app-toast-icon { display: grid; width: 20px; height: 20px; place-items: center; }
+.app-toast-icon svg { display: block; width: 18px; height: 18px; }
+.app-toast-message { min-width: 0; overflow-wrap: anywhere; }
+.app-toast-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  opacity: .62;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.app-toast-close:hover { background: rgb(0 0 0 / 5%); opacity: 1; }
+.app-toast-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.app-toast-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.app-toast.is-leaving { animation: sfl-toast-exit 180ms ease-in both; }
+@keyframes sfl-toast-enter {
+  from { opacity: 0; transform: translateX(14px) scale(.985); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes sfl-toast-exit {
+  from { opacity: 1; transform: translateX(0) scale(1); }
+  to { opacity: 0; transform: translateX(14px) scale(.985); }
+}
+@media (max-width: 600px) {
+  .app-toast-region {
+    top: max(12px, env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-toast, .app-toast.is-leaving { animation: none; }
+}

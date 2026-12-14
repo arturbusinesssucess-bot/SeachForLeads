@@ -1,8 +1,12 @@
-const CACHE_NAME = "sfl-pwa-v65";
+const CACHE_NAME = "sfl-pwa-v66";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
-  "/app/app.js?v=app-presence-20261213",
+  "/app/app.js?v=app-toast-20261214",
+  "/app/toast.js?v=app-toast-20261214",
+  "/app/search-trial.js?v=app-toast-20261214",
+  "/app/settings.js?v=app-toast-20261214",
+  "/app/crm-views.js?v=app-toast-20261214",
   "/app/usage.js?v=trial-banner-removed-20261212",
   "/app/notifications.js?v=app-presence-20261213",
   "/app/presence.js?v=app-presence-20261213",
@@ -18,6 +22,8 @@ const APP_SHELL = [
   "/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212",
   "/public/neon-auth-client.v1.js",
   "/public/app-mobile.v1.css?v=mobile-more-20261127",
+  "/public/app-toast.v1.css?v=app-toast-20261214",
+  "/public/app-referrals.v1.js?v=app-toast-20261214",
   "/public/mobile-glass-restore.v1.css?v=mobile-lead-drawer-20261213",
   "/public/liquid-glass-tab-bar.v1.css?v=app-presence-20261213",
   "/public/crm-views.v1.css?v=app-presence-20261213",

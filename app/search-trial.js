@@ -1,6 +1,7 @@
 import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
+import { showToast } from "./toast.js?v=app-toast-20261214";
 
 const limit = 900;
 let crmLimit = 10;
@@ -323,12 +324,16 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (updated && activeResults === resultButtons) {
         const label = added === 1 ? "Lead salvo no CRM." : added ? `${added} leads salvos no CRM.` : "Esses leads já estão no CRM.";
         resultStatus.textContent = `${label} ${saved.length} de ${crmLimit} leads salvos.`;
+        if (added) showToast(label, "success");
       }
       if (updated && session === revision && added) onProgress("search", "save");
     } catch (error) {
-      if (session === revision && activeResults === resultButtons) resultStatus.textContent = error.message === "trial-limit"
-        ? `A seleção ultrapassa o limite de ${crmLimit} leads no CRM. Selecione menos empresas.`
-        : "Não foi possível sincronizar os leads. Verifique sua conexão e tente novamente.";
+      if (session === revision && activeResults === resultButtons) {
+        resultStatus.textContent = error.message === "trial-limit"
+          ? `A seleção ultrapassa o limite de ${crmLimit} leads no CRM. Selecione menos empresas.`
+          : "Não foi possível sincronizar os leads. Verifique sua conexão e tente novamente.";
+        showToast(resultStatus.textContent, "error");
+      }
     } finally {
       if (session === revision) {
         savingResults = false;
@@ -464,6 +469,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       status.textContent = error?.message === "monthly-limit"
         ? "Você atingiu o limite mensal de empresas do seu plano. A cota será renovada no próximo mês."
         : "Não foi possível concluir a busca. Verifique sua conexão e tente novamente.";
+      showToast(status.textContent, "error");
       showSearchScreen("form");
     } finally {
       if (pendingSearch === controller) {
@@ -486,6 +492,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const updated = await moveLeadStage(id, stage, confirmedStage);
       if (updated && editingId === id) {
         editStatus.textContent = "Etapa atualizada.";
+        showToast("Etapa do lead atualizada.", "success");
       }
     } catch (error) {
       if (session === revision && editingId === id) {
@@ -494,6 +501,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
           : error.message === "trial-stage-conflict"
             ? "O lead mudou de etapa em outro dispositivo. Confira a nova etapa antes de salvar."
             : "Não foi possível sincronizar a etapa. Verifique sua conexão e tente novamente.";
+        showToast(editStatus.textContent, "error");
       }
     } finally {
       if (session === revision) {
@@ -515,8 +523,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (session === revision && deleted) {
         closeEditor(false);
         onLeadDeleted();
+        showToast("Lead removido do CRM.", "success");
       }
     } catch {
+      showToast("Não foi possível apagar o lead. Tente novamente.", "error");
+      editStatus.textContent = "Não foi possível apagar o lead. Tente novamente.";
       // Keep the drawer open if the delete request fails.
     } finally {
       if (session === revision) {
@@ -553,6 +564,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     link.href = url;
     link.download = saved.some((lead) => lead.id.startsWith("vps:")) ? "leads.csv" : "leads-de-teste.csv";
     link.click();
+    showToast("Exportação do CRM iniciada.", "success");
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     const [animation] = exportHighlight.getAnimations();
     if (animation) {

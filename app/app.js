@@ -10,17 +10,18 @@ import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-2
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=app-presence-20261213";
 import { animatePresence } from "./presence.js?v=app-presence-20261213";
+import { showToast } from "./toast.js?v=app-toast-20261214";
 
-import { initializeSettings } from "./settings.js?v=bootstrap-recovery-20261208";
+import { initializeSettings } from "./settings.js?v=app-toast-20261214";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeSearchCriteria } from "./search-criteria.js?v=plan-search-form-20261212";
-import { initializeSearchTrial } from "./search-trial.js?v=plan-quantity-20261212";
+import { initializeSearchTrial } from "./search-trial.js?v=app-toast-20261214";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=crm-stage-counts";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";
-import { initializeCRMViews } from "./crm-views.js?v=crm-toggle-slide-20261212";
+import { initializeCRMViews } from "./crm-views.js?v=app-toast-20261214";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=siri-orb";
 import { initializeNotifications } from "./notifications.js?v=app-presence-20261213";
 
@@ -61,6 +62,7 @@ function closeAccountPanel() {
 }
 
 function showAccountActionError(message) {
+  showToast(message, "error");
   accountActionStatus.textContent = message;
   accountActionStatus.hidden = false;
 }
@@ -100,7 +102,7 @@ function showReferrals() {
   const user = referralUser;
   const finishLoading = appLoading.begin('referrals');
   host.dataset.referralUser = user.uid;
-  referralsLoading = import('../public/app-referrals.v1.js?v=referral-note-removed-20261212')
+  referralsLoading = import('../public/app-referrals.v1.js?v=app-toast-20261214')
     .then(({ mountReferrals }) => mountReferrals(host, user))
     .catch(() => {
       delete host.dataset.referralUser;
@@ -495,6 +497,7 @@ document.querySelector("#sign-out").addEventListener("click", async () => {
   } catch {
     const accountEmail = document.querySelector("#account-email");
     accountEmail.textContent = "Não foi possível sair. Tente novamente.";
+    showToast(accountEmail.textContent, "error");
   }
 });
 
@@ -521,9 +524,14 @@ async function requestReachTrial(user) {
 }
 
 async function startReachTrialFromPlans() {
-  if (!activeUser) return { ok: false, message: 'Entre na sua conta para ativar o teste grátis.' };
+  if (!activeUser) {
+    const result = { ok: false, message: 'Entre na sua conta para ativar o teste grátis.' };
+    showToast(result.message, "error");
+    return result;
+  }
   const result = await requestReachTrial(activeUser);
   if (result.ok) searchTrial.setUser(activeUser);
+  showToast(result.message, result.ok ? "success" : "error");
   return result;
 }
 

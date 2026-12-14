@@ -1,4 +1,5 @@
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
+import { showToast } from "./toast.js?v=app-toast-20261214";
 import { getNeonAuth } from "../public/neon-auth-client.v1.js";
 import { createCustomStage, getPipeline, getDefaultPipeline, isCustomStage, isOpenStage, MAX_PIPELINE_STAGES, MAX_STAGE_NAME_LENGTH, savePipeline, STAGE_COLOR_OPTIONS, validatePipeline, validateStageName } from "./pipeline.js?v=mobile-sync-20261126";
 
@@ -167,9 +168,13 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       nameInput.value = displayName;
       renderIdentity();
       profileStatus.textContent = "Nome atualizado.";
+      showToast("Nome atualizado.", "success");
       try { onProfileUpdated?.(displayName); } catch {}
     } catch {
-      if (revision === userRevision) profileStatus.textContent = "Não foi possível salvar seu nome. Tente novamente.";
+      if (revision === userRevision) {
+        profileStatus.textContent = "Não foi possível salvar seu nome. Tente novamente.";
+        showToast(profileStatus.textContent, "error");
+      }
     } finally {
       if (revision === userRevision) { profileBusy = false; refreshProfileButtons(); }
     }
@@ -200,7 +205,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
     if (!canResetPassword() || passwordBusy || resetSent) return;
     let auth;
     try { auth = await getNeonAuth(); }
-    catch { securityStatus.textContent = "Não foi possível confirmar sua sessão. Entre novamente."; return; }
+    catch { securityStatus.textContent = "Não foi possível confirmar sua sessão. Entre novamente."; showToast(securityStatus.textContent, "error"); return; }
     const user = currentUser, revision = userRevision;
     passwordBusy = true;
     securityStatus.textContent = "Enviando o e-mail de redefinição…";
@@ -210,8 +215,12 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       if (revision !== userRevision || user !== currentUser) return;
       resetSent = true;
       securityStatus.textContent = "E-mail enviado. Confira sua caixa de entrada e a pasta de spam.";
+      showToast("E-mail de redefinição enviado.", "success");
     } catch (error) {
-      if (revision === userRevision) securityStatus.textContent = error?.code === "TOO_MANY_REQUESTS" ? "Muitas tentativas em pouco tempo. Aguarde antes de solicitar outro e-mail." : "Não foi possível enviar o e-mail. Tente novamente.";
+      if (revision === userRevision) {
+        securityStatus.textContent = error?.code === "TOO_MANY_REQUESTS" ? "Muitas tentativas em pouco tempo. Aguarde antes de solicitar outro e-mail." : "Não foi possível enviar o e-mail. Tente novamente.";
+        showToast(securityStatus.textContent, "error");
+      }
     } finally {
       if (revision === userRevision) { passwordBusy = false; refreshSecurity(); }
     }
@@ -503,8 +512,12 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       savedStages = copyStages(getPipeline());
       draftStages = copyStages(savedStages);
       pipelineStatus.textContent = "Funil sincronizado com sua conta.";
+      showToast("Funil salvo.", "success");
     } catch (error) {
-      if (revision === userRevision) pipelineStatus.textContent = error.message || "Não foi possível sincronizar o funil. Tente novamente.";
+      if (revision === userRevision) {
+        pipelineStatus.textContent = error.message || "Não foi possível sincronizar o funil. Tente novamente.";
+        showToast(pipelineStatus.textContent, "error");
+      }
     } finally {
       if (revision === userRevision) { pipelineBusy = false; renderPipeline(); }
     }
@@ -561,6 +574,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
       if (revision !== userRevision) return;
       feedbackForm.reset();
       feedbackStatus.textContent = "Obrigado! Seu feedback foi enviado.";
+      showToast("Feedback enviado. Obrigado!", "success");
     } catch (error) {
       if (revision !== userRevision) return;
       feedbackStatus.textContent = error.message === "RATE_LIMIT"
@@ -568,6 +582,7 @@ export function initializeSettings({ getAuthInstance = () => null, onProfileUpda
         : error.message === "AUTH_REQUIRED"
           ? "Sua sessão expirou. Entre novamente para enviar."
           : "Não foi possível enviar agora. Verifique sua conexão e tente de novo.";
+      showToast(feedbackStatus.textContent, "error");
     } finally {
       if (revision === userRevision) {
         feedbackBusy = false;

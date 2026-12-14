@@ -1,5 +1,6 @@
 import { getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeBoardDrag } from "./crm-board-drag.js";
+import { showToast } from "./toast.js?v=app-toast-20261214";
 
 const modeKey = "sfl:crm:view";
 
@@ -27,13 +28,17 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
     status.textContent = "Movendo lead…";
     try {
       const updated = await moveLeadStage(id, column.dataset.crmDropStage, button.dataset.crmSourceStage);
-      if (updated) status.textContent = `Lead movido para ${column.dataset.crmStageLabel}.`;
+      if (updated) {
+        status.textContent = `Lead movido para ${column.dataset.crmStageLabel}.`;
+        showToast(status.textContent, "success");
+      }
     } catch (error) {
       status.textContent = error.message === "trial-stage-conflict"
         ? "O lead mudou de etapa em outro dispositivo. Confira a etapa atual."
         : error.message === "trial-stage-changed"
           ? "Essa etapa mudou em outro dispositivo. Confira o funil atualizado."
           : "Não foi possível mover o lead. Tente novamente.";
+      showToast(status.textContent, "error");
     } finally {
       moving.delete(id);
       cardButtons.get(id)?.removeAttribute("aria-busy");
