@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="/public/app-toast.v1.css?v=app-toast-20261214" />
     <link rel="stylesheet" href="/public/app-icons/icons.css?v=duotone-filled-20261212" />
     <link rel="stylesheet" href="/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212" />
+    <link rel="stylesheet" href="/public/search-form-redesign.v1.css?v=search-form-20261214" />
 
   </head>
   <body class="product-app sidebar-ui typeset-app dashboard-app" data-auth="checking" data-loading="true">
@@ -236,6 +237,7 @@
               <button class="search-city-retry" id="retry-search-cities" type="button" hidden>Tentar carregar cidades novamente</button>
               <div class="search-field"><label for="search-quantity">Quantidade de leads</label><input class="quantity-input" id="search-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="900" step="1" value="900" required aria-describedby="search-quantity-help"></div>
               <div class="search-quantity-presets" id="search-quantity-presets" role="group" aria-label="Quantidades sugeridas de leads">
+                <p class="search-quantity-presets-label">Sugestões de quantidade</p>
                 <button class="search-quantity-preset" type="button" data-search-quantity="quarter">25%</button>
                 <button class="search-quantity-preset" type="button" data-search-quantity="half">50%</button>
                 <button class="search-quantity-preset" type="button" data-search-quantity="maximum">Máximo</button>
