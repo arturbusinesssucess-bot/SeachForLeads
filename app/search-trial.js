@@ -605,7 +605,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       button.dataset.value = String(value);
       button.disabled = !available || value < 1;
       const label = index === 2 ? "Máximo" : index === 0 ? "25%" : "50%";
-      button.textContent = value > 0 ? `${label} · ${countFormat.format(value)}` : label;
+      button.textContent = countFormat.format(Math.max(0, value));
+      button.setAttribute("aria-label", `${label}: ${countFormat.format(Math.max(0, value))} leads`);
       button.setAttribute("aria-pressed", Number(quantityInput.value) === value && value > 0 ? "true" : "false");
     });
 
