@@ -6,7 +6,7 @@ URL: `/admin/`. O painel contém visão geral, usuários, vendas mensais, analyt
 
 O backend aceita somente JWT do Neon Auth com assinatura JWKS válida, emissor e audiência da Auth Base URL e e-mail verificado `artur.business.sucess@gmail.com`. O navegador só mostra o atalho nas configurações quando a sessão corresponde a essa conta; a autorização real ocorre nas rotas do servidor.
 
-A sessão administrativa usa cookies HttpOnly, Secure e SameSite=Strict por 15 minutos. A URL direta sem sessão retorna ao app, preservando a tela anterior quando o cookie de retorno está disponível. O service worker não armazena `/admin` nem `/api`; respostas do painel usam `no-store`.
+A sessão administrativa usa cookies HttpOnly, Secure e SameSite=Strict por 15 minutos. A rota `/admin/` só entrega o painel e seus arquivos quando o cookie administrativo é válido; sem sessão, com sessão inválida ou em outra conta, responde 404. Faça login no app com a conta autorizada e então abra `/admin/`. A sessão administrativa dura 15 minutos; depois disso, entre novamente no app para renová-la. O service worker não armazena `/admin` nem `/api`; respostas do painel usam `no-store`.
 
 ## Ambiente Vercel
 
