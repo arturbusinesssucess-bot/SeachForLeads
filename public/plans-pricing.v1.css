@@ -1,4 +1,4 @@
-.product-app .app-main:has(> .plans-view:not([hidden])) { background: #fff; }
+.product-app .app-main:has(> .plans-view:not([hidden])) { background: transparent; }
 
 .plans-view {
   container-type: inline-size;
@@ -276,3 +276,171 @@
 .dashboard-app .plans-view .plans-card-includes { border-color: #45454b; }
 .dashboard-app .plans-view .plans-feature-icon { width: 20px; height: 20px; flex: 0 0 20px; }
 .dashboard-app .plans-view .plans-include-glyph { width: 15px; height: 15px; }
+
+
+/* App-only glass pricing treatment. Landing plans keep their existing design. */
+.dashboard-app .plans-view {
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 2.4vw, 30px) 40px;
+  color: #f4f5f7;
+}
+.dashboard-app .plans-view .plans-pricing {
+  max-width: 1180px;
+}
+.dashboard-app .plans-view .plans-app-heading {
+  max-width: 760px;
+  margin: 0 auto 22px;
+  text-align: center;
+}
+.dashboard-app .plans-view .plans-app-heading h1 {
+  margin: 0 0 8px;
+  color: #f5f6f8;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+.dashboard-app .plans-view .plans-app-heading p {
+  margin: 0;
+  color: #aeb4c0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dashboard-app .plans-view .plans-period {
+  gap: 3px;
+  padding: 4px;
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 4%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.dashboard-app .plans-view .plans-period button {
+  color: #c0c5ce;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.dashboard-app .plans-view .plans-period button[aria-pressed="true"] { color: #fff; }
+.dashboard-app .plans-view .plans-period button[aria-pressed="false"]:hover { color: #fff; }
+.dashboard-app .plans-view .plans-savings {
+  background: rgb(59 130 246 / 20%);
+  color: #bcd5ff;
+}
+.dashboard-app .plans-view .plans-cards {
+  width: min(100%, 460px);
+  gap: 18px;
+  margin-top: 26px;
+}
+.dashboard-app .plans-view .plans-cards::before {
+  background: radial-gradient(ellipse closest-side, rgb(65 118 219 / 24%), rgb(65 118 219 / 11%) 52%, transparent 100%);
+}
+@container (min-width: 730px) {
+  .dashboard-app .plans-view .plans-cards { width: 100%; }
+}
+.dashboard-app .plans-view .plans-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 2cqw, 24px);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 2%) 150px, transparent 250px),
+    rgb(30 30 33 / 78%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%), 0 18px 48px rgb(0 0 0 / 22%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.dashboard-app .plans-view .plans-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(255 255 255 / 20%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 7%), 0 22px 54px rgb(0 0 0 / 28%);
+}
+.dashboard-app .plans-view .plans-card--featured {
+  border-color: rgb(72 139 255 / 72%);
+  background:
+    linear-gradient(180deg, rgb(59 130 246 / 19%), rgb(255 255 255 / 3%) 160px, transparent 270px),
+    rgb(28 32 42 / 88%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 9%), 0 0 0 1px rgb(59 130 246 / 22%), 0 20px 54px rgb(0 0 0 / 30%);
+}
+.dashboard-app .plans-view .plans-card--featured:hover {
+  border-color: rgb(105 160 255 / 90%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 9%), 0 0 0 1px rgb(59 130 246 / 30%), 0 24px 60px rgb(0 0 0 / 34%);
+}
+.dashboard-app .plans-view .plans-card-title :is(h2, h3) { color: #f5f6f8; }
+.dashboard-app .plans-view .plans-card-title > span {
+  background: rgb(59 130 246 / 22%);
+  color: #c4dcff;
+}
+.dashboard-app .plans-view .plans-card-heading {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 1%));
+}
+.dashboard-app .plans-view .plans-card-heading > p {
+  min-height: 3em;
+  color: #b6bdc9;
+}
+.dashboard-app .plans-view .plans-card-amount { color: #f7f8fa; }
+.dashboard-app .plans-view .plans-card-period { color: #aeb5c1; }
+.dashboard-app .plans-view .plans-card .plans-cta {
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 8%);
+  color: #f4f6fa;
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%);
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+.dashboard-app .plans-view .plans-card .plans-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgb(255 255 255 / 22%);
+  background: rgb(255 255 255 / 12%);
+}
+.dashboard-app .plans-view .plans-card--featured .plans-cta {
+  border-color: transparent;
+  background: linear-gradient(180deg, #4b8cff, #2868db);
+  color: #fff;
+  box-shadow: 0 8px 22px rgb(40 104 219 / 30%);
+}
+.dashboard-app .plans-view .plans-card--featured .plans-cta:hover:not(:disabled) {
+  background: linear-gradient(180deg, #609aff, #3476e6);
+}
+.dashboard-app .plans-view .plans-card .plans-cta:disabled {
+  opacity: .58;
+  box-shadow: none;
+}
+.dashboard-app .plans-view .plans-card-body ul { color: #c3c9d3; }
+.dashboard-app .plans-view .plans-card-body li > svg { color: #91baff; }
+.dashboard-app .plans-view .plans-card-body li strong { color: #f5f6f8; }
+.dashboard-app .plans-view .plans-card-includes { border-color: rgb(255 255 255 / 12%); }
+.dashboard-app .plans-view .plans-card-includes :is(h3, h4) { color: #eff1f5; }
+.dashboard-app .plans-view .plans-include-icon {
+  border-color: rgb(110 165 255 / 34%);
+  background: rgb(59 130 246 / 14%);
+  color: #9fc3ff;
+}
+.dashboard-app .plans-view .plans-availability,
+.dashboard-app .plans-view .plans-load-status {
+  color: #aeb5c1;
+}
+.dashboard-app .plans-view .plans-load-status { text-align: center; }
+
+@media (max-width: 767px) {
+  .dashboard-app .plans-view {
+    padding: 18px 14px 32px;
+  }
+  .dashboard-app .plans-view .plans-app-heading { margin-bottom: 18px; }
+  .dashboard-app .plans-view .plans-card-heading { padding: 14px; }
+  .dashboard-app .plans-view .plans-card-heading > p { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-app .plans-view .plans-card,
+  .dashboard-app .plans-view .plans-period button,
+  .dashboard-app .plans-view .plans-card .plans-cta {
+    transition: none;
+  }
+  .dashboard-app .plans-view .plans-card:hover,
+  .dashboard-app .plans-view .plans-card .plans-cta:hover:not(:disabled) {
+    transform: none;
+  }
+}
