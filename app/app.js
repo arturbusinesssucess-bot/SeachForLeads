@@ -84,11 +84,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-function rememberAppLocation() {
-  const returnPath = `${location.pathname}${location.search}${location.hash}`;
-  document.cookie = `sfl_return_to=${encodeURIComponent(returnPath)}; Max-Age=900; Path=/admin; Secure; SameSite=Strict`;
-}
-
 const onboarding = initializeHomeOnboarding((view) => {
   showView(view);
   if (view === "search" && searchScreen === "intro") openSearchEditor();
@@ -157,7 +152,6 @@ function showView(name, updateUrl = true) {
   if (view === "plans") showPlansPricing();
   if (view === "referrals") showReferrals();
   if (updateUrl && location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
-  rememberAppLocation();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -552,8 +546,7 @@ async function activatePendingTrial(user) {
 }
 const isAdminAccount = (user) => user?.email?.toLowerCase() === 'artur.business.sucess@gmail.com'
   && user.emailVerified === true;
-async function connectAdminSession(user) {
-  const adminStatus = document.querySelector('#settings-admin-status');
+async function connectAdminSession() {
   const session = await auth.getSession();
   const token = session?.data?.session?.token;
   if (!token) throw new Error('AUTH_INVALID');
@@ -572,7 +565,6 @@ async function connectAdminSession(user) {
     };
     throw new Error(messages[failure.error] || `Falha ao ativar o acesso (HTTP ${response.status}).`);
   }
-  if (adminStatus) adminStatus.textContent = 'Acesso admin ativado para esta conta.';
   return true;
 }
 async function applyAuthUser(user) {
@@ -585,36 +577,9 @@ async function applyAuthUser(user) {
       window.location.replace("/auth?mode=login");
       return;
     }
-    const adminAccess = document.querySelector('#settings-admin-access');
-    const adminLink = document.querySelector('#settings-admin-link');
-    const adminStatus = document.querySelector('#settings-admin-status');
-    const isAdminOwner = isAdminAccount(user);
-    if (adminAccess) adminAccess.hidden = !isAdminOwner;
-    if (isAdminOwner && adminStatus) {
-      adminStatus.textContent = 'Ativando o acesso exclusivo desta conta…';
-      connectAdminSession(user).catch((error) => {
-        adminStatus.textContent = error?.name === 'TimeoutError'
-          ? 'A ativação demorou. Tente abrir a área admin novamente.'
-          : error?.message || 'Não foi possível ativar o acesso admin.';
-      });
-    }
-    if (adminLink && !adminLink.dataset.bound) {
-      adminLink.dataset.bound = 'true';
-      adminLink.addEventListener('click', async (event) => {
-        event.preventDefault();
-        const currentUser = activeUser;
-        if (!isAdminAccount(currentUser)) return;
-        adminLink.setAttribute('aria-busy', 'true');
-        adminStatus.textContent = 'Abrindo a área admin…';
-        try {
-          await connectAdminSession(currentUser);
-          window.location.assign('/admin/');
-        } catch (error) {
-          adminStatus.textContent = error?.name === 'TimeoutError'
-            ? 'A conexão demorou demais. Tente novamente.'
-            : error?.message || 'Não foi possível abrir o admin.';
-          adminLink.removeAttribute('aria-busy');
-        }
+    if (isAdminAccount(user)) {
+      connectAdminSession().catch((error) => {
+        console.error("Admin session activation failed", error);
       });
     }
     referralUser = user;
