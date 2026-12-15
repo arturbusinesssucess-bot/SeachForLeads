@@ -47,8 +47,6 @@
     <link rel="stylesheet" href="/public/app-icons/icons.css?v=duotone-filled-20261212" />
     <link rel="stylesheet" href="/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212" />
     <link rel="stylesheet" href="/public/search-form-redesign.v1.css?v=search-form-20261214" />
-    <link rel="stylesheet" href="/public/app-shell.v3.css?v=1" />
-    <script type="module" src="app-shell.js?v=1"></script>
 
   </head>
   <body class="product-app sidebar-ui typeset-app dashboard-app" data-auth="checking" data-loading="true">
@@ -70,9 +68,8 @@
         <a class="app-brand dashboard-brand" href="/app/#home" aria-label="SearchForLeads, início">
           <img src="/public/brand-cat-v1-192.png" alt="" />
         </a>
-        <button class="shell-toggle" id="shell-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Recolher menu lateral" title="Recolher menu lateral"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#chevron-right"></use></svg></button>
         <div class="dashboard-actions">
-          <a class="app-button app-button--primary app-button--compact topbar-search" href="#search"><svg class="app-button-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#search"></use></svg><span class="app-button-label">Nova busca</span></a>
+          <a class="dashboard-action" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#settings"></use></svg></a>
           <div class="dashboard-notifications">
             <button class="dashboard-action" id="notifications-toggle" type="button" aria-label="Notificações" aria-controls="notifications-panel" aria-expanded="false" title="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#notifications"></use></svg><span id="notifications-badge" hidden></span></button>
             <section class="dashboard-popover" id="notifications-panel" aria-label="Notificações" hidden><h2>Notificações</h2><ul id="notifications-list"></ul></section>
@@ -105,15 +102,13 @@
       </dialog>
       <div class="app-frame dashboard-frame">
         <aside class="app-sidebar dashboard-rail" id="app-sidebar" aria-label="Menu principal">
-          <a class="shell-brand" href="#home" aria-label="SearchForLeads, início"><img src="/public/brand-cat-v1-192.png" alt="" /><span>SearchForLeads</span></a>
           <nav class="app-nav dashboard-nav" aria-label="Navegação do app">
-            <a class="dashboard-nav-link" href="#home" data-view-link="home" aria-label="Início" title="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#home"></use></svg><span class="dashboard-tip">Início</span></a>
-            <a class="dashboard-nav-link" href="#search" data-view-link="search" aria-label="Busca" title="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#search"></use></svg><span class="dashboard-tip">Busca</span></a>
+            <a class="dashboard-nav-link" href="#home" data-view-link="home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#home"></use></svg><span class="dashboard-tip">Home</span></a>
             <a class="dashboard-nav-link" href="#crm" data-view-link="crm" aria-label="CRM" title="CRM"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#crm"></use></svg><span class="dashboard-tip">CRM</span><span class="nav-count" id="lead-count" hidden>0</span></a>
+            <a class="dashboard-nav-link" href="#search" data-view-link="search" aria-label="Busca" title="Busca"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#search"></use></svg><span class="dashboard-tip">Busca</span></a>
             <a class="dashboard-nav-link" href="#analytics" data-view-link="analytics" aria-label="Analytics" title="Analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#analytics"></use></svg><span class="dashboard-tip">Analytics</span></a>
-            <a class="dashboard-nav-link nav-secondary" href="#plans" data-view-link="plans" aria-label="Planos" title="Planos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#plans"></use></svg><span class="dashboard-tip">Planos</span></a>
+            <a class="dashboard-nav-link" href="#plans" data-view-link="plans" aria-label="Planos" title="Planos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#plans"></use></svg><span class="dashboard-tip">Planos</span></a>
             <a class="dashboard-nav-link" href="#referrals" data-view-link="referrals" aria-label="Indique e ganhe" title="Indique e ganhe"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#referrals"></use></svg><span class="dashboard-tip">Indique e ganhe</span></a>
-            <a class="dashboard-nav-link" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=duotone-filled-20261212b#settings"></use></svg><span class="dashboard-tip">Configurações</span></a>
           </nav>
         </aside>
 
