@@ -25,7 +25,6 @@ body.dashboard-app.dashboard-app [data-usage-panel] :is(.account-usage-card, .ac
 body.dashboard-app.dashboard-app .referral-summary article,
 body.dashboard-app.dashboard-app .search-view .search-glass-card,
 body.dashboard-app.dashboard-app .plans-view :is(.plans-card, .plans-card--featured),
-body.dashboard-app.dashboard-app #trial-result-list > li,
 body.dashboard-app.dashboard-app .crm-lead-list .crm-lead-card {
   border: 1px solid var(--card-line);
   border-radius: var(--card-radius);
@@ -108,7 +107,6 @@ body.dashboard-app.dashboard-app .crm-board-column { border: 1px solid var(--car
 body.dashboard-app.dashboard-app .crm-board-cards .crm-lead-card { border-color: transparent; border-radius: 16px; background: var(--card-inner); }
 body.dashboard-app.dashboard-app .crm-board-cards .crm-lead-stage { background: var(--card); }
 body.dashboard-app.dashboard-app .crm-board-count { border-radius: 999px; padding: 3px 9px; background: #000; color: #fff; }
-body.dashboard-app.dashboard-app #trial-result-list > li { padding: 18px; }
 
 /* Plans, usage, settings and referrals */
 body.dashboard-app.dashboard-app .plans-view .plans-card-heading { border-color: transparent; border-radius: 18px; background: var(--card-inner); box-shadow: none; }

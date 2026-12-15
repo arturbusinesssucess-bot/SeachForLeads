@@ -4,6 +4,7 @@ import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
 
 const limit = 900;
+const defaultSearchQuantity = 50;
 let crmLimit = 10;
 const trialLoadingMs = 10000;
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -97,6 +98,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   const resultStatus = document.querySelector("#trial-results-status");
   const results = document.querySelector("#trial-result-list");
   const template = document.querySelector("#trial-result-template");
+  const resultFilters = document.querySelector("#trial-result-filters");
+  const resultFilterButtons = [...resultFilters.querySelectorAll("[data-result-filter]")];
   const drawer = document.querySelector("#crm-lead-drawer");
   const drawerTitle = document.querySelector("#trial-stage-title");
   const editForm = document.querySelector("#trial-stage-form");
@@ -156,13 +159,13 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     searchSubmit.disabled = !trialUser || remainingSearchQuantity() < 1;
     const savedIds = new Set(saved.map((lead) => lead.id));
     const availableChoices = [];
-    for (const [id, { button, label, choice }] of resultButtons) {
+    for (const [id, { button, label, choice, row }] of resultButtons) {
       const stored = savedIds.has(id);
       const full = saved.length >= crmLimit;
       button.disabled = stored || full || !trialUser || !syncClient || savingResults;
       choice.disabled = button.disabled;
       if (stored || full) choice.checked = false;
-      if (!choice.disabled) availableChoices.push(choice);
+      if (!choice.disabled && !row.hidden) availableChoices.push(choice);
       button.dataset.saved = String(stored);
       button.querySelector(".app-button-label").textContent = stored ? "Salvo" : full ? "Limite do plano" : "Salvar";
       button.setAttribute("aria-label", stored ? "Lead salvo no CRM" : full ? `Limite de ${crmLimit} leads salvos atingido` : label);
@@ -172,6 +175,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     selectAll.checked = Boolean(selected) && selected === availableChoices.length;
     selectAll.indeterminate = selected > 0 && !selectAll.checked;
     saveSelected.disabled = selected === 0;
+    saveSelected.querySelector(".app-button-label").textContent = selected ? `Salvar ${countFormat.format(selected)} no CRM` : "Salvar no CRM";
     syncStageControls();
     exportButton.disabled = saved.length === 0;
     exportButton.setAttribute("aria-disabled", String(exportButton.disabled));
@@ -352,29 +356,49 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     link.title = unavailable;
   }
 
+  // Rows hidden by the filter are unchecked, so saving never includes a lead the user cannot see.
+  function applyResultFilter(filter) {
+    for (const button of resultFilterButtons) button.setAttribute("aria-pressed", String(button.dataset.resultFilter === filter));
+    for (const { row, choice, hasPhone } of resultButtons.values()) {
+      row.hidden = filter === "phone" && !hasPhone;
+      if (row.hidden) choice.checked = false;
+    }
+    syncButtons();
+  }
+
+  resultFilterButtons.forEach((button) => button.addEventListener("click", () => applyResultFilter(button.dataset.resultFilter)));
+
   function renderResults(batch, scope, mode, restoreFocus = true) {
     onSearchResult({ count: batch.length, scope });
+    const [niche, ...place] = scope.split(" · ");
     const items = document.createDocumentFragment();
     resultButtons = new Map();
     for (const [index, lead] of batch.entries()) {
       const item = template.content.cloneNode(true);
-      item.firstElementChild.style.setProperty("--lead-enter-delay", `${index * 30}ms`);
+      const row = item.firstElementChild;
+      row.style.setProperty("--lead-enter-delay", `${Math.min(index, 12) * 30}ms`);
       const contact = readLeadContact(lead);
       const dial = dialLeadPhone(contact.phone);
       item.querySelector("h3").textContent = lead.company;
+      item.querySelector("[data-result-initial]").textContent = [...lead.company.trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
       const category = item.querySelector("[data-result-category]");
       category.textContent = lead.category;
-      category.hidden = !lead.category;
-      item.querySelector("[data-result-location]").textContent = lead.location;
+      category.hidden = !lead.category || lead.category === niche;
+      item.querySelector("[data-result-location]").textContent = /^[A-Z]{2}$/u.test(lead.location) ? `${lead.location}, cidade não informada` : lead.location;
       const phone = item.querySelector("[data-result-phone]");
-      phone.textContent = contact.phone ?? "";
-      phone.hidden = !contact.phone;
+      phone.textContent = contact.phone ?? "Sem telefone informado";
+      phone.dataset.missing = String(!contact.phone);
       const rating = item.querySelector("[data-result-rating]");
       const score = contact.rating === undefined ? "" : `${ratingFormat.format(contact.rating)} / 5`;
       const reviews = contact.reviewCount === undefined ? "" : `${countFormat.format(contact.reviewCount)} ${contact.reviewCount === 1 ? "avaliação" : "avaliações"}`;
       rating.textContent = [score, reviews].filter(Boolean).join(" · ");
       rating.parentElement.hidden = !rating.textContent;
-      setContactLink(item.querySelector("[data-result-whatsapp]"), dial ? `https://wa.me/${dial.slice(1)}` : null, "Telefone não informado");
+      const whatsapp = item.querySelector("[data-result-whatsapp]");
+      whatsapp.hidden = !dial;
+      if (dial) whatsapp.href = `https://wa.me/${dial.slice(1)}`;
+      const website = item.querySelector("[data-result-website]");
+      website.hidden = !contact.website;
+      if (contact.website) website.href = contact.website;
       setContactLink(item.querySelector("[data-result-maps]"), leadMapURL(lead, contact), "Localização no Maps indisponível");
       const button = item.querySelector(".trial-result-save");
       const choice = item.querySelector('input[type="checkbox"]');
@@ -382,19 +406,29 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       choice.setAttribute("aria-label", `Selecionar ${lead.company}`);
       choice.addEventListener("change", syncButtons);
       button.addEventListener("click", () => saveResults([lead]));
-      resultButtons.set(lead.id, { button, choice, label, lead });
+      resultButtons.set(lead.id, { button, choice, label, lead, row, hasPhone: Boolean(contact.phone) });
       items.append(item);
     }
     results.replaceChildren(items);
-    document.querySelector("#trial-results-summary").textContent = mode === "trial" ? `${scope} · Resultados fictícios do teste` : scope;
-    document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);    resultStatus.textContent = batch.length ? "" : "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente o estado inteiro, uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota.";
-    syncButtons();
+    document.querySelector("#trial-results-summary").textContent = niche;
+    document.querySelector("#trial-results-place").textContent = [...place, ...(mode === "trial" ? ["Resultados fictícios do teste"] : [])].join(" · ");
+    document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);
+    document.querySelector("#trial-results-tools").hidden = !batch.length;
+    const withPhone = [...resultButtons.values()].filter(({ hasPhone }) => hasPhone).length;
+    resultFilters.hidden = !withPhone || withPhone === batch.length;
+    for (const button of resultFilterButtons) {
+      button.textContent = button.dataset.resultFilter === "phone" ? `Com telefone (${countFormat.format(withPhone)})` : `Todos (${countFormat.format(batch.length)})`;
+    }
+    resultStatus.textContent = !batch.length
+      ? "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente o estado inteiro, uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota."
+      : batch.length <= 3 ? "Para ver mais empresas, aumente a quantidade, tente uma região maior ou um tipo de empresa parecido." : "";
+    applyResultFilter("all");
     onProgress("search");
     showSearchScreen("results", restoreFocus);
   }
 
   selectAll.addEventListener("change", () => {
-    for (const { choice } of resultButtons.values()) if (!choice.disabled) choice.checked = selectAll.checked;
+    for (const { choice, row } of resultButtons.values()) if (!choice.disabled && !row.hidden) choice.checked = selectAll.checked;
     syncButtons();
   });
   saveSelected.addEventListener("click", () => {
@@ -612,7 +646,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       button.dataset.value = String(value);
       button.disabled = !available || value < 1;
       const label = index === 2 ? "Máximo" : index === 0 ? "25%" : "50%";
-      button.textContent = countFormat.format(Math.max(0, value));
+      const amount = document.createElement("strong");
+      amount.textContent = countFormat.format(Math.max(0, value));
+      button.replaceChildren(label, amount);
       button.setAttribute("aria-label", `${label}: ${countFormat.format(Math.max(0, value))} leads`);
       button.setAttribute("aria-pressed", Number(quantityInput.value) === value && value > 0 ? "true" : "false");
     });
@@ -685,6 +721,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     accessStatus.textContent = message;
     accessStatus.hidden = !message;
     notice.hidden = !trialUser || !trialMode;
+    // The field is held at 1 while the plan loads, so it needs a useful default once the quota is known.
+    if (remainingSearchQuantity() > 0) quantityInput.value = String(Math.min(defaultSearchQuantity, remainingSearchQuantity()));
     syncSearchQuantity();
     onAccess(trialUser ? { available: true, mode: trialMode ? "trial" : "live", plan: accessPlan?.plan, planStatus: accessPlan?.planStatus, billingPeriod: accessPlan?.billingPeriod, accessUntil: accessPlan?.accessUntil, limits: accessPlan?.limits, usage: accessPlan?.usage } : { available: false, verificationFailed });
     syncButtons();

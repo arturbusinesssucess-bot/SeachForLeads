@@ -1,275 +1,139 @@
-/* Search form: focused hierarchy, generous controls, and responsive spacing. */
+/* Search form: the whole search fits on one screen, on the same charcoal surfaces as the other app cards. */
 .product-app .search-view .search-editor-dimensional {
-  min-height: max(640px, calc(100svh - 190px));
-  padding: clamp(28px, 4vw, 56px) clamp(16px, 3vw, 36px);
+  align-items: start;
+  min-height: 0;
+  padding: 8px 0 40px;
 }
 .product-app .search-view .search-glass-card {
-  display: grid;
-  gap: 0;
-  width: min(100%, 720px);
-  max-width: 720px;
-  padding: clamp(26px, 4vw, 42px);
-  border: 1px solid rgba(146, 174, 238, .2);
-  border-radius: 24px;
-  background:
-    linear-gradient(145deg, rgba(20, 25, 38, .94), rgba(10, 13, 21, .92));
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  box-shadow:
-    0 28px 90px rgba(0, 0, 0, .46),
-    inset 0 1px 0 rgba(255, 255, 255, .07),
-    0 0 0 1px rgba(255, 255, 255, .018);
+  width: min(100%, 760px);
+  max-width: 760px;
+  padding: clamp(22px, 3vw, 32px);
 }
+.product-app .search-editor-top { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
 .product-app .search-glass-card .search-back {
-  width: fit-content;
-  min-height: 42px;
-  gap: 9px;
-  margin: 0 0 22px;
-  padding: 0 13px;
-  border: 1px solid rgba(181, 197, 231, .12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .035);
-  color: #c0cbe0;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
-}
-.product-app .search-glass-card .search-back:hover {
-  border-color: rgba(132, 164, 255, .4);
-  background: rgba(91, 124, 228, .1);
-  color: #f4f6ff;
-}
-.product-app .search-glass-card .search-back svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  transition: transform 160ms ease;
-}
-.product-app .search-glass-card .search-back:hover svg { transform: translateX(-2px); }
-.product-app .search-glass-card .search-editor-heading h2 {
-  max-width: 18ch;
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
   margin: 0;
-  color: #f5f7fc;
-  font-size: clamp(30px, 3.4vw, 38px);
-  font-weight: 680;
-  letter-spacing: -.045em;
-  line-height: 1.08;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card-inner);
+  color: var(--card-text);
+  transition: background-color 160ms ease;
 }
-.product-app .search-glass-card .search-editor-heading p {
-  max-width: 48ch;
-  margin: 12px 0 28px;
-  color: #aab6cc;
+.product-app .search-glass-card .search-back svg { width: 18px; height: 18px; }
+.product-app .search-glass-card .search-back:hover { background: #3d3c40; color: #fff; }
+.product-app .search-glass-card .search-back:focus-visible { outline: 2px solid #a8b8ff; outline-offset: 3px; }
+.product-app.product-app .search-glass-card .search-editor-heading h2 {
+  max-width: none;
+  margin: 0;
+  color: var(--card-text);
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+.product-app.product-app .search-glass-card .search-editor-heading p {
+  margin: 4px 0 0;
+  color: var(--card-muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
-.product-app .search-glass-card .search-clean-form {
-  display: grid;
-  gap: 17px;
-}
-.product-app .search-glass-card .search-field {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.product-app .search-glass-card .search-field label {
-  color: #e9edf5;
-  font-size: 13px;
-  font-weight: 620;
-  letter-spacing: -.01em;
-}
-.product-app .search-glass-card .search-field input,
-.product-app .search-glass-card .search-field select,
+
+.product-app .search-glass-card .search-clean-form { display: grid; gap: 18px; }
+.product-app .search-glass-card .search-field { display: grid; gap: 8px; min-width: 0; }
+.product-app .search-glass-card .search-field label { color: var(--card-text); font-size: 14px; font-weight: 600; }
+.product-app .search-glass-card .search-field-optional { color: var(--card-muted); font-weight: 400; }
+.product-app .search-glass-card .search-field :is(input, select),
 .product-app .search-glass-card .app-select .app-select-trigger {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 54px;
-  padding: 0 15px;
-  border: 1px solid rgba(161, 180, 219, .2);
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #48474c;
   border-radius: 13px;
-  background: rgba(7, 11, 19, .68);
-  color: #f3f6fc;
+  background-color: #161517;
+  color: var(--card-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease;
 }
-.product-app .search-glass-card .search-field input::placeholder { color: #8491a8; }
-.product-app .search-glass-card .search-field input:hover,
-.product-app .search-glass-card .app-select .app-select-trigger:hover:not(:disabled) {
-  border-color: rgba(165, 185, 230, .38);
-  background-color: rgba(12, 18, 31, .9);
-}
+.product-app .search-glass-card .app-select .app-select-trigger[data-placeholder="true"] { color: var(--card-muted); }
+body.dashboard-app.dashboard-app .search-glass-card .search-field :is(input, .app-select-trigger):hover:not(:disabled, :focus-visible) { border-color: #6b6971; }
 .product-app .search-glass-card .search-field input:focus-visible,
-.product-app .search-glass-card .app-select .app-select-trigger:focus-visible {
-  border-color: #78a4ff;
-  outline: 3px solid rgba(75, 132, 255, .22);
-  outline-offset: 1px;
-  background: rgba(11, 18, 32, .96);
-  box-shadow: 0 0 0 1px rgba(120, 164, 255, .18);
+.product-app .search-glass-card .app-select .app-select-trigger:is(:focus-visible, [aria-expanded="true"]) {
+  border-color: #5c91ff;
+  outline: 2px solid rgba(92, 145, 255, .35);
+  outline-offset: 0;
 }
 .product-app .search-glass-card .search-field input:disabled,
-.product-app .search-glass-card .app-select .app-select-trigger:disabled {
-  cursor: not-allowed;
-  opacity: .58;
-}
+.product-app .search-glass-card .app-select .app-select-trigger:disabled { cursor: not-allowed; opacity: .6; }
+.product-app .search-glass-card .quantity-input { font-variant-numeric: tabular-nums; }
 .product-app .search-glass-card .search-location-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   min-width: 0;
 }
-.product-app .search-glass-card .app-select {
-  --select-surface: rgba(7, 11, 19, .68);
-  --select-panel: #111827;
-  --select-line: rgba(161, 180, 219, .2);
-  --select-text: #f3f6fc;
-  --select-muted: #8491a8;
-  --select-accent: #78a4ff;
-  min-width: 0;
+:is(#search-niche-popup, #search-state-popup, #search-city-popup) {
+  border-color: #48474c;
+  border-radius: 16px;
+  background: #1b1a1c;
 }
-.product-app .search-glass-card .app-select .app-select-trigger { padding-inline: 15px; }
-#search-state-popup,
-#search-city-popup {
-  border-color: rgba(161, 180, 219, .24);
-  border-radius: 15px;
-  background: #111827;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, .58);
-}
-#search-state-popup .app-select-filter,
-#search-city-popup .app-select-filter {
-  min-height: 46px;
-  border-radius: 10px;
-  background: #090e17;
-}
-#search-niche-help {
-  margin: -11px 0 -4px;
-  color: #8f9cb1;
-  font-size: 11px;
-  text-align: right;
-}
-.product-app .search-glass-card .search-field-optional { color: #8491a8; }
-.product-app .search-glass-card .search-field-help {
-  margin: -8px 0 0;
-  color: #a4b0c5;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.product-app .search-glass-card #search-city-help,
-.product-app .search-glass-card #search-quantity-help { margin-top: -6px; }
-.product-app .search-quantity-presets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  margin: -3px 0 0;
-}
-.product-app .search-quantity-presets-label {
-  grid-column: 1 / -1;
-  margin: 0 0 1px;
-  color: #9ba9bf;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .045em;
-  text-transform: uppercase;
-}
+:is(#search-niche-popup, #search-state-popup, #search-city-popup) .app-select-filter { border-color: #48474c; background: #111012; }
+.product-app .search-glass-card .search-field-help { margin: -8px 0 0; color: var(--card-muted); font-size: 13px; line-height: 1.5; }
+
+/* Quantity: type a number or pick a share of what is left in the plan. */
+.product-app .search-quantity-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: end; gap: 14px; }
+.product-app .search-quantity-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .product-app .search-quantity-preset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  gap: 0 7px;
   min-width: 0;
   min-height: 52px;
-  padding: 8px 10px;
-  border: 1px solid rgba(161, 180, 219, .16);
+  padding: 6px 8px;
+  border: 1px solid transparent;
   border-radius: 13px;
-  background: rgba(255, 255, 255, .045);
-  color: #e6ecf7;
-  font-size: 17px;
-  font-weight: 680;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.02em;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
-}
-.product-app .search-quantity-preset:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: rgba(126, 163, 255, .48);
-  background: rgba(64, 105, 204, .14);
-}
-.product-app .search-quantity-preset[aria-pressed="true"] {
-  border-color: rgba(92, 145, 255, .78);
-  background: linear-gradient(145deg, rgba(48, 101, 211, .32), rgba(77, 83, 195, .2));
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 5px 18px rgba(39, 94, 214, .14);
-}
-.product-app .search-quantity-preset:focus-visible {
-  outline: 3px solid rgba(106, 151, 255, .42);
-  outline-offset: 2px;
-}
-.product-app .search-quantity-preset:disabled {
-  transform: none;
-  opacity: .42;
-}
-.product-app .search-glass-card .search-clean-submit {
-  min-height: 56px;
-  margin-top: 2px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 650;
-  box-shadow: 0 10px 28px rgba(36, 103, 228, .22);
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.product-app .search-glass-card .search-clean-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 13px 32px rgba(36, 103, 228, .3);
-}
-.product-app .search-glass-card .search-clean-submit:active:not(:disabled) { transform: translateY(0); }
-.product-app .search-glass-card .search-clean-submit:disabled {
-  transform: none;
-  box-shadow: none;
-  cursor: not-allowed;
-  opacity: .52;
-}
-.product-app .search-glass-card .search-status {
-  margin: 0;
-  color: #d2dced;
+  background: var(--card-inner);
+  color: #c4c3c9;
+  font: inherit;
   font-size: 13px;
-  line-height: 1.5;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
+.product-app .search-quantity-preset strong { color: #fff; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.product-app .search-quantity-preset:hover:not(:disabled) { background: #3d3c40; }
+.product-app .search-quantity-preset[aria-pressed="true"] { border-color: #5c91ff; background: #1d2a44; color: #c9dafd; }
+.product-app .search-quantity-preset:focus-visible { outline: 2px solid #a8b8ff; outline-offset: 2px; }
+.product-app .search-quantity-preset:disabled { cursor: not-allowed; opacity: .45; }
+
+.product-app .search-glass-card .search-clean-submit { width: 100%; min-height: 54px; margin-top: 4px; border-radius: 14px; font-size: 15px; }
+.product-app .search-glass-card .search-status { margin: 0; color: var(--card-text); font-size: 14px; line-height: 1.5; }
 .product-app .search-glass-card .search-status:empty { display: none; }
 
 @media (max-width: 767px) {
-  .product-app .search-view .search-editor-dimensional {
-    place-items: start center;
-    min-height: 0;
-    padding: 16px 8px 28px;
-  }
-  .product-app .search-view .search-glass-card {
-    width: 100%;
-    padding: 23px 19px 22px;
-    border-radius: 21px;
-  }
-  .product-app .search-glass-card .search-back { margin-bottom: 18px; }
-  .product-app .search-glass-card .search-editor-heading h2 {
-    max-width: 17ch;
-    font-size: 29px;
-  }
-  .product-app .search-glass-card .search-editor-heading p {
-    margin: 9px 0 22px;
-    font-size: 14px;
-  }
-  .product-app .search-glass-card .search-clean-form { gap: 16px; }
-  .product-app .search-glass-card .search-location-fields {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .product-app .search-glass-card .search-field input,
-  .product-app .search-glass-card .search-field select,
+  .product-app .search-view .search-editor-dimensional { padding: 4px 0 28px; }
+  .product-app .search-view .search-glass-card { padding: 20px 16px; }
+  .product-app .search-editor-top { align-items: flex-start; gap: 12px; margin-bottom: 22px; }
+  .product-app.product-app .search-glass-card .search-editor-heading h2 { font-size: 21px; }
+  .product-app .search-glass-card .search-clean-form { gap: 18px; }
+  .product-app .search-glass-card .search-location-fields,
+  .product-app .search-quantity-row { grid-template-columns: minmax(0, 1fr); }
+  .product-app .search-quantity-row { gap: 10px; }
+  .product-app .search-quantity-preset { flex-direction: column; align-items: center; justify-content: center; flex-wrap: nowrap; }
+  .product-app .search-glass-card .search-field :is(input, select),
   .product-app .search-glass-card .app-select .app-select-trigger { font-size: 16px; }
-  .product-app .search-glass-card .search-quantity-preset { min-height: 50px; font-size: 16px; }
-  .product-app .search-glass-card .search-clean-submit { min-height: 54px; }
-}
-@media (max-width: 359px) {
-  .product-app .search-view .search-editor-dimensional { padding-inline: 5px; }
-  .product-app .search-view .search-glass-card { padding-inline: 15px; }
-  .product-app .search-quantity-presets { gap: 6px; }
-  .product-app .search-quantity-preset { padding-inline: 5px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .product-app .search-glass-card *,
-  .product-app .search-glass-card *::before,
-  .product-app .search-glass-card *::after { scroll-behavior: auto; transition-duration: .01ms !important; }
+  .product-app .search-glass-card * { transition-duration: .01ms !important; }
 }
