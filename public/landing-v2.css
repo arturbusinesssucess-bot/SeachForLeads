@@ -121,3 +121,56 @@
 
 /* celular estreito: o menu não pode passar por baixo de Entrar */
 @media (max-width:480px) { .lx-page .site-shell .topbar .topnav > a[href="#como-funciona"] { display:none; } }
+
+/* planos: só na landing; o app continua com o estilo dele */
+.lx-page .landing-plans { --plans-bg:#000; --plans-ink:#f3f7ff; --plans-ink-soft:#c5d0e4; --plans-muted:#a3b1c9; --plans-control-bg:#0b0e15; --plans-line:#232b3a; --sfl-icon-glyph:currentColor; margin:0; padding-top:clamp(56px,8vw,112px); background:#000; color:var(--plans-ink); scroll-margin-top:60px; }
+.lx-page .landing-plans > .plans-view { width:min(1240px, calc(100% - 40px)); margin-inline:auto; padding:0; color:var(--plans-ink); color-scheme:dark; }
+.lx-page .landing-plans .plans-pricing-heading > h2 { color:var(--plans-ink); font-size:clamp(34px,5vw,64px); font-weight:600; line-height:1.06; letter-spacing:-.035em; }
+.lx-page .landing-plans .plans-pricing-heading > h2 > span { color:inherit; }
+.lx-page .landing-plans .plans-pricing-heading p { color:var(--plans-muted); }
+.lx-page .landing-plans .plans-period { border-color:var(--plans-line); }
+.lx-page .landing-plans .plans-period button { color:var(--plans-muted); }
+.lx-page .landing-plans .plans-period button[aria-pressed="true"] { color:#0b1020; }
+.lx-page .landing-plans .plans-period button[aria-pressed="false"]:hover { color:#fff; }
+.lx-page .landing-plans .plans-period-highlight { background:#fff; box-shadow:none; }
+.lx-page .landing-plans .plans-savings { background:#1554d8; color:#fff; }
+.lx-page .landing-plans .plans-cards { align-items:stretch; gap:16px; margin-top:44px; }
+.lx-page .landing-plans .plans-cards::before { content:none; }
+.lx-page .landing-plans .plans-card { display:flex; flex-direction:column; padding:clamp(22px,2.6cqw,34px); border:1px solid var(--plans-line); border-radius:16px; background:#0b0e15; box-shadow:none; transition:transform 220ms var(--lx-out), border-color 200ms ease; }
+.lx-page .landing-plans .plans-card--featured { border:1px solid #1554d8; background:#1554d8; --plans-muted:#dbe6ff; --plans-ink-soft:#eef3ff; }
+.lx-page .landing-plans .plans-card--featured::before { content:none; }
+.lx-page .landing-plans .plans-card-title :is(h2,h3) { color:#fff; font-size:22px; font-weight:600; letter-spacing:-.02em; }
+.lx-page .landing-plans .plans-card-title > span { background:#fff; color:#0d3b9e; font-size:11px; letter-spacing:0; }
+.lx-page .landing-plans .plans-card-heading > p { min-height:3em; color:var(--plans-muted); font-size:14px; }
+.lx-page .landing-plans .plans-card-price { margin:22px 0; }
+.lx-page .landing-plans .plans-card-amount { color:#fff; font-size:clamp(36px,4.4cqw,52px); font-weight:600; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.lx-page .landing-plans .plans-card-period { color:var(--plans-muted); }
+.lx-page .landing-plans .plans-card-body { display:flex; flex:1; flex-direction:column; }
+.lx-page .landing-plans .plans-card .plans-cta { min-height:52px; border:1px solid #3a465c; border-radius:999px; background:transparent; color:#fff; box-shadow:none; font-size:14px; font-weight:600; transition:transform 160ms var(--lx-out), background-color 180ms ease, color 180ms ease; }
+.lx-page .landing-plans .plans-card .plans-cta:hover:not(:disabled) { transform:none; border-color:#fff; background:#fff; color:#0b1020; }
+.lx-page .landing-plans .plans-card .plans-cta:active:not(:disabled) { transform:scale(.97); }
+.lx-page .landing-plans .plans-card--featured .plans-cta { border-color:#fff; background:#fff; color:#0d3b9e; }
+.lx-page .landing-plans .plans-card--featured .plans-cta:hover:not(:disabled) { border-color:#dbe6ff; background:#dbe6ff; color:#0d3b9e; }
+.lx-page .landing-plans .app-button-icon { width:18px; height:18px; flex:none; }
+.lx-page .landing-plans .plans-card-body .plans-card-quotas { gap:18px; margin:28px 0; padding-top:26px; border-top:1px solid var(--plans-line); }
+.lx-page .landing-plans .plans-card-quotas li { display:flex; align-items:center; gap:12px; color:var(--plans-ink-soft); }
+.lx-page .landing-plans .plans-feature-icon { width:22px; height:22px; flex:none; color:#7cc4ff; }
+.lx-page .landing-plans .plans-card-quotas strong { margin-right:4px; color:#fff; font-size:22px; font-weight:650; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.lx-page .landing-plans .plans-card-includes { margin-top:auto; padding-top:22px; border-color:var(--plans-line); }
+.lx-page .landing-plans .plans-card-includes :is(h3,h4) { color:var(--plans-muted); font-weight:500; }
+.lx-page .landing-plans .plans-card-includes ul { color:var(--plans-ink-soft); }
+.lx-page .landing-plans .plans-include-icon { flex:0 0 18px; width:18px; height:18px; border:0; background:none; color:#6ff0c2; }
+.lx-page .landing-plans .plans-include-glyph { width:18px; height:18px; }
+.lx-page .landing-plans .plans-card--featured :is(.plans-feature-icon,.plans-include-icon) { color:#fff; }
+.lx-page .landing-plans .plans-card--featured :is(.plans-card-quotas,.plans-card-includes) { border-color:#ffffff40; }
+.lx-page .landing-plans .plans-availability, .lx-page .landing-plans .plans-load-status { color:#8d9bb4; }
+@media (hover:hover) and (pointer:fine) {
+  .lx-page .landing-plans .plans-card:hover { transform:translateY(-6px); border-color:#3f70d6; box-shadow:none; }
+}
+@media (max-width:767px) {
+  .lx-page .landing-plans .plans-card-heading > p { min-height:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .lx-page .landing-plans .plans-card { transition:none; }
+  .lx-page .landing-plans .plans-card:hover { transform:none; }
+}
