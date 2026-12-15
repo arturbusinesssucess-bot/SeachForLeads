@@ -1,0 +1,32 @@
+/* Mobile polish: readable small text, 44px tap targets and press feedback. Phones only. */
+@media (max-width: 767px) {
+  /* Small labels: never below 12px on a phone. */
+  body.dashboard-app.product-app.product-app .metric-card > small,
+  .recent-lead-stage,
+  .account-usage-scope,
+  .referral-summary small,
+  .referral-eyebrow,
+  .crm-whatsapp-link small { font-size: 12px; }
+
+  /* Link-style retry button was 40px tall. */
+  .product-app .search-city-retry { min-height: 44px; padding-block: 10px; }
+
+  /* Press feedback: a quick spring-like squeeze. Transform only, so it never reflows. */
+  .product-app :is(.app-button, .search-quantity-preset, .card-arrow, .liquid-glass-item, .search-city-retry):not(:disabled, [aria-disabled="true"]) {
+    transition: transform 140ms cubic-bezier(.2, .9, .3, 1.25);
+  }
+  .product-app :is(.app-button, .search-quantity-preset, .liquid-glass-item, .search-city-retry):not(:disabled, [aria-disabled="true"]):active {
+    transform: scale(.96);
+    transition-duration: 60ms;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .product-app :is(.app-button, .search-quantity-preset, .card-arrow, .liquid-glass-item, .search-city-retry) { transition: none; }
+  .product-app :is(.app-button, .search-quantity-preset, .liquid-glass-item, .search-city-retry):active { transform: none; }
+}
+
+/* Card titles: 12px where "acompanhamento" still fits on one line; very narrow phones keep 11.5px. */
+@media (min-width: 381px) and (max-width: 767px) {
+  body.dashboard-app.dashboard-app.dashboard-app .card-label > p { font-size: 12px; }
+}
