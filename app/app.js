@@ -17,7 +17,7 @@ import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeSearchCriteria } from "./search-criteria.js?v=niche-select-20261215";
-import { initializeSearchTrial } from "./search-trial.js?v=empty-search-20261215";
+import { initializeSearchTrial } from "./search-trial.js?v=search-retry-20261215";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=crm-lead-drawer";

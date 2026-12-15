@@ -427,13 +427,21 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (pendingSearch !== controller) return;
       if (demoExpected) await waitForTrialStep(startedAt, 1100, controller.signal);
       updateSearchLoader("Buscando empresas", demoExpected ? 34 : undefined);
-      const response = await fetch("/api/search-trial", {
+      const requestSearch = () => fetch("/api/search-trial", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify(input),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
       });
-      const payload = await response.json();
+      let response = await requestSearch();
+      let payload = await response.json();
+      // A busy search server answers 502 and the quota is refunded, so one quiet retry is safe.
+      if (response.status === 502 && payload?.error === "search-unavailable" && !controller.signal.aborted) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+        if (pendingSearch !== controller) return;
+        response = await requestSearch();
+        payload = await response.json();
+      }
       if (!response.ok) {
         if (payload?.error === "MONTHLY_SEARCH_LIMIT") {
           if (accessPlan && Number.isInteger(payload.used) && Number.isInteger(payload.limit)) {
