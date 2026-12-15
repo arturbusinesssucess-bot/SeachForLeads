@@ -51,3 +51,27 @@ body.dashboard-app .rail-signout:focus-visible { outline: 2px solid #a8c9ff; out
   body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-nav-link),
   body.dashboard-app .rail-signout { transition: none; }
 }
+
+/* Desktop scrollbar: a slim pill at the window edge. Its space comes out of the side gutter, so the content does not move. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view {
+    --edge: clamp(26px, 4vw, 58px);
+    --scrollbar: 10px;
+    --view-inset: 0px;
+    width: calc(100% + var(--edge));
+    margin-right: calc(-1 * var(--edge));
+    padding-right: calc(var(--view-inset) + var(--edge) - var(--scrollbar));
+    scrollbar-gutter: stable;
+    scrollbar-width: auto !important;
+  }
+  body.dashboard-app.dashboard-app .dashboard-main > .search-view { --view-inset: clamp(26px, 4vw, 58px); }
+  body.dashboard-app.dashboard-app .dashboard-main > .plans-view { --view-inset: clamp(16px, 2.4vw, 30px); }
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view::-webkit-scrollbar { display: block !important; width: var(--scrollbar) !important; height: 0 !important; }
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view::-webkit-scrollbar-track { margin-block: 6px 12px; background: transparent; }
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view::-webkit-scrollbar-thumb { min-height: 44px; border: 2px solid transparent; border-radius: 999px; background: #4a494e content-box; }
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view::-webkit-scrollbar-thumb:hover { background-color: #77767c; }
+  body.dashboard-app.dashboard-app .dashboard-main > .app-view::-webkit-scrollbar-thumb:active { background-color: #9b9aa0; }
+  @supports not selector(::-webkit-scrollbar) {
+    body.dashboard-app.dashboard-app .dashboard-main > .app-view { scrollbar-width: thin !important; scrollbar-color: #4a494e transparent; }
+  }
+}
