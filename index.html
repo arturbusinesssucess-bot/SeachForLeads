@@ -58,18 +58,15 @@
         }, { once: true });
       }
     </script>
-    <link rel="stylesheet" href="/public/landing-product.v1.css?v=landing-rhythm-20261206" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=pricing-glowing-landing-20261214" />
     <link rel="stylesheet" href="/public/site-navigation.v1.css?v=mobile-nav-20261127" />
     <link rel="stylesheet" href="/public/typeset.v1.css?v=landing-spacing-20261206" />
     <link rel="stylesheet" href="/public/landing-refresh.v1.css?v=landing-clarity-20261211" />
     <link rel="stylesheet" href="/public/landing-liquid-faq.v1.css?v=liquid-accordion" />
     <link rel="stylesheet" href="/public/mobile-experience.v1.css?v=20261205" />
-    <link rel="stylesheet" href="/public/landing-media-layout.v1.css?v=landing-spacing-20261206" />
-    <link rel="stylesheet" href="/public/landing-brazil.v1.css?v=heading-ribbon-20261208" />
-    <link rel="stylesheet" href="/public/orbit-rotation.v1.css?v=orbit-transparent-icons-20261209" />
+    <link rel="stylesheet" href="/public/landing-v2.css?v=3" />
   </head>
-  <body class="typeset-landing">
+  <body class="typeset-landing lx-page">
     <div class="site-shell">
       <header class="topbar" aria-label="Navegação principal">
         <a class="brand" href="/#top" aria-label="SearchForLeads, início">
@@ -88,109 +85,101 @@
       </header>
 
       <main id="top">
-        <section class="hero animar" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <h1 class="landing-rise" id="hero-title" style="--i:1">Encontre empresas por nicho e região.</h1>
-            <p class="hero-lede landing-rise" style="--i:2">
-              Escolha um segmento e uma área de busca. Revise as empresas encontradas e salve no CRM as que fazem sentido para sua prospecção.
-            </p>
-
-            <div class="hero-actions landing-rise" style="--i:3">
-              <a class="primary-button hero-start" href="/auth?mode=signup">
-                <span class="cta-label">Criar conta</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              </a>
-              <a class="hero-more" href="#como-funciona">Como funciona <span aria-hidden="true">↓</span></a>
+        <section class="lx-hero" aria-labelledby="hero-title">
+          <div class="lx-wrap lx-hero-grid">
+            <div class="lx-hero-copy">
+              <h1 id="hero-title"><span class="lx-enter" style="--i:0">Encontre</span> <span class="lx-enter" style="--i:1">empresas</span> <span class="lx-enter" style="--i:2">por</span> <span class="lx-enter" style="--i:3">nicho</span> <span class="lx-enter" style="--i:4">e</span> <span class="lx-enter" style="--i:5">região.</span></h1>
+              <p class="lx-sub lx-enter" style="--i:7">Diga o tipo de empresa e o estado. Depois salve no CRM as que você quer abordar.</p>
+              <div class="lx-actions lx-enter" style="--i:8">
+                <a class="lx-btn lx-btn-main" href="/auth?mode=signup">Criar conta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a class="lx-btn lx-btn-ghost" href="#como-funciona">Como funciona</a>
+              </div>
+              <p class="lx-note lx-enter" style="--i:9">Você pode criar a conta sem cartão.</p>
             </div>
-          </div>
-        </section>
-
-        <section class="landing-brazil animar" aria-labelledby="brazil-title">
-          <figure class="landing-brazil-map landing-rise" style="--i:0">
-            <img src="/public/mapa-brasil-regioes.v2.png" width="1254" height="1254" alt="Mapa do Brasil com divisões regionais simplificadas e contornos azuis." loading="lazy" decoding="async" />
-          </figure>
-          <div class="landing-brazil-copy landing-rise" style="--i:1">
-            <h2 class="landing-sharpen" id="brazil-title"><span class="reveal-text">Escolha onde quer prospectar.</span></h2>
-            <p>Selecione um estado e refine por cidade quando precisar. A quantidade de resultados depende das empresas e dos dados disponíveis em cada local.</p>
-          </div>
-        </section>
-
-        <section class="landing-product landing-process" id="como-funciona" aria-labelledby="steps-title">
-          <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="steps-title"><span class="reveal-text">Da busca ao acompanhamento.</span></h2>
-            <p class="landing-rise" style="--i:1">Você escolhe as empresas; o painel organiza o trabalho.</p>
-          </header>
-          <ol class="landing-process-list">
-            <li class="animar landing-rise"><h3>Pesquise seu segmento</h3><p>Informe o tipo de empresa, o estado e, se quiser, a cidade.</p></li>
-            <li class="animar landing-rise"><h3>Selecione empresas</h3><p>Confira os dados disponíveis e salve no CRM quem deseja contatar.</p></li>
-            <li class="animar landing-rise"><h3>Acompanhe o andamento</h3><p>Atualize as etapas do funil e consulte os indicadores da sua prospecção.</p></li>
-          </ol>
-        </section>
-
-        <section class="landing-product landing-search-detail" id="recursos" aria-labelledby="resources-title">
-          <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="resources-title"><span class="reveal-text">Veja a busca por dentro.</span></h2>
-            <p class="landing-rise" style="--i:1">A tela reúne os filtros e resultados da consulta. Os dados exibidos variam conforme as informações disponíveis para cada empresa.</p>
-          </header>
-
-          <div class="landing-search-gallery">
-            <figure class="landing-search-media">
-              <picture class="landing-media-frame landing-media-up">
-                <source media="(max-width: 600px)" srcset="/public/product-busca-mobile.v2.svg?v=20261205" width="375" height="1084" />
-                <img src="/public/product-busca.webp?v=20261202" width="1280" height="1039" alt="Tela de busca com campos de segmento, estado, cidade e quantidade, sobre o fundo azul e roxo do formulário." loading="lazy" decoding="async" />
-              </picture>
-              
+            <figure class="lx-map lx-enter" style="--i:4;margin:0 auto">
+              <canvas id="lx-map" role="img" aria-label="Mapa do Brasil em pontos, com marcadores acendendo em várias regiões."></canvas>
+              <p class="lx-query" aria-hidden="true"><span id="lx-typed">clínicas odontológicas em Salvador, BA</span></p>
+              <figcaption>Exemplo ilustrativo de busca.</figcaption>
             </figure>
           </div>
         </section>
 
-        <section class="landing-product landing-preview landing-preview-crm" id="painel-crm" aria-labelledby="landing-crm-title">
-          <header class="landing-product-heading animar">
-            <p class="landing-preview-label landing-rise">CRM</p>
-            <h2 class="landing-sharpen" style="--i:1" id="landing-crm-title"><span class="reveal-text">Conheça a tela inicial do CRM.</span></h2>
-            <p class="landing-rise" style="--i:2">Veja o resumo de empresas salvas, leads para contatar e negócios fechados.</p>
+        <div class="lx-marquee" role="group" aria-label="Exemplos de segmentos para buscar">
+          <div class="lx-track"><ul><li>Clínicas odontológicas</li><li>Academias</li><li>Restaurantes</li><li>Escritórios de contabilidade</li><li>Imobiliárias</li><li>Pet shops</li><li>Oficinas mecânicas</li><li>Salões de beleza</li><li>Escolas de idiomas</li><li>Lojas de móveis</li></ul><ul aria-hidden="true"><li>Clínicas odontológicas</li><li>Academias</li><li>Restaurantes</li><li>Escritórios de contabilidade</li><li>Imobiliárias</li><li>Pet shops</li><li>Oficinas mecânicas</li><li>Salões de beleza</li><li>Escolas de idiomas</li><li>Lojas de móveis</li></ul></div>
+        </div>
 
+        <section class="lx-section lx-wrap" id="como-funciona" aria-labelledby="steps-title">
+          <header data-rv>
+            <h2 class="lx-h2" id="steps-title">Como funciona</h2>
+            <p class="lx-sub">Você escolhe quem abordar e acompanha cada contato no painel.</p>
           </header>
-          <figure class="landing-preview-media">
-            <picture class="landing-media-frame landing-media-up">
-                <source media="(max-width: 600px)" srcset="/public/product-crm-capture-mobile.v2.svg?v=20261205" width="375" height="1697" />
-                <img src="/public/product-crm-capture.webp?v=20261202" width="1280" height="1020" alt="Tela do CRM com indicadores, busca por empresa e uma lista de leads ilustrativos em diferentes etapas." loading="lazy" decoding="async" />
+          <ol class="lx-steps" data-rv>
+            <li><span class="lx-step-n" aria-hidden="true">1</span><h3>Pesquise seu segmento</h3><p>Informe o tipo de empresa, o estado e, se quiser, a cidade. A quantidade de resultados depende dos dados disponíveis em cada local.</p></li>
+            <li><span class="lx-step-n" aria-hidden="true">2</span><h3>Selecione empresas</h3><p>Confira os dados disponíveis e salve no CRM quem deseja contatar.</p></li>
+            <li><span class="lx-step-n" aria-hidden="true">3</span><h3>Acompanhe o andamento</h3><p>Atualize as etapas do funil e consulte os indicadores da sua prospecção.</p></li>
+          </ol>
+        </section>
+
+        <section class="lx-section lx-wrap" id="recursos" aria-label="Recursos">
+          <div class="lx-show">
+            <div class="lx-show-copy" data-rv>
+              <h2 class="lx-h2">A busca</h2>
+              <p class="lx-sub">Segmento, estado, cidade e quantidade ficam na mesma tela. O que aparece sobre cada empresa depende do que ela publica.</p>
+            </div>
+            <figure class="lx-stage" style="--glow:#2f7bff55" data-rv>
+              <picture class="lx-screen">
+                <source media="(max-width: 600px)" srcset="/public/product-busca-mobile.v2.svg?v=20261205" width="375" height="1084" />
+                <img src="/public/product-busca.webp?v=20261202" width="1280" height="1039" alt="Tela de busca com campos de segmento, estado, cidade e quantidade." loading="lazy" decoding="async" />
               </picture>
-          </figure>
-        </section>
-
-        <section class="landing-product landing-audiences" aria-labelledby="audience-title">
-          <header class="landing-product-heading animar">
-            <h2 class="landing-sharpen" id="audience-title"><span class="reveal-text">Para quem faz prospecção.</span></h2>
-          </header>
-          <ul class="landing-audience-list">
-            <li class="animar landing-rise"><h3>Agências e consultorias</h3><p>Defina segmentos e regiões que combinam com o serviço que você oferece.</p></li>
-            <li class="animar landing-rise"><h3>Times comerciais</h3><p>Veja quais leads já foram contatados e quais continuam aguardando abordagem.</p></li>
-            <li class="animar landing-rise"><h3>Fundadores e freelancers</h3><p>Acompanhe as oportunidades em um funil ajustado à sua rotina de vendas.</p></li>
-          </ul>
-        </section>
-
-        <section class="landing-product landing-channels animar" aria-labelledby="channels-title">
-          <div id="landing-orbit-rotation" class="landing-channels-orbit" style="min-height: min(52vw, 640px)" aria-hidden="true"></div>
-          <div class="landing-product-heading landing-channels-copy landing-rise" style="--i:1">
-            
-            <h2 class="landing-sharpen" id="channels-title"><span class="reveal-text">Continue a prospecção pelos canais disponíveis.</span></h2>
-            <p>Quando os resultados incluem esses dados, abra o telefone, o WhatsApp, o Google Maps ou o site da empresa. A disponibilidade varia conforme as informações públicas de cada negócio.</p>
+            </figure>
+          </div>
+          <div class="lx-show flip" id="painel-crm">
+            <div class="lx-show-copy" data-rv>
+              <h2 class="lx-h2">O CRM</h2>
+              <p class="lx-sub">Veja o resumo de empresas salvas, leads para contatar e negócios fechados.</p>
+            </div>
+            <figure class="lx-stage" style="--glow:#8b6dff55" data-rv>
+              <picture class="lx-screen">
+                <source media="(max-width: 600px)" srcset="/public/product-crm-capture-mobile.v2.svg?v=20261205" width="375" height="1697" />
+                <img src="/public/product-crm-capture.webp?v=20261202" width="1280" height="1020" alt="Tela do CRM com indicadores e uma lista de leads ilustrativos em diferentes etapas." loading="lazy" decoding="async" />
+              </picture>
+            </figure>
+          </div>
+          <div class="lx-show" id="painel-analytics">
+            <div class="lx-show-copy" data-rv>
+              <h2 class="lx-h2">O Analytics</h2>
+              <p class="lx-sub">Filtre os indicadores por etapa ou localidade e veja quantos leads avançaram para o contato.</p>
+            </div>
+            <figure class="lx-stage" style="--glow:#1fbf9a44" data-rv>
+              <picture class="lx-screen">
+                <source media="(max-width: 600px)" srcset="/public/product-analytics-capture-mobile.v2.svg?v=20261205" width="375" height="2595" />
+                <img src="/public/product-analytics-capture.webp?v=20261202" width="1260" height="1374" alt="Painel de Analytics com indicadores, funil do CRM e cobertura de contato, com dados ilustrativos." loading="lazy" decoding="async" />
+              </picture>
+            </figure>
           </div>
         </section>
 
-        <section class="landing-product landing-preview landing-preview-analytics" id="painel-analytics" aria-labelledby="landing-analytics-title">
-          <header class="landing-product-heading animar">
-            <p class="landing-preview-label landing-rise">Analytics</p>
-            <h2 class="landing-sharpen" style="--i:1" id="landing-analytics-title"><span class="reveal-text">Acompanhe o avanço dos leads.</span></h2>
-            <p class="landing-rise" style="--i:2">Filtre os indicadores por etapa ou localidade e veja quantos leads avançaram para o contato.</p>
-            
-          </header>
-          <figure class="landing-preview-media">
-            <picture class="landing-media-frame landing-media-up">
-                <source media="(max-width: 600px)" srcset="/public/product-analytics-capture-mobile.v2.svg?v=20261205" width="375" height="2595" />
-                <img src="/public/product-analytics-capture.webp?v=20261202" width="1260" height="1374" alt="Painel de Analytics com indicadores, funil do CRM em faixas coloridas e gráfico de cobertura de contato." loading="lazy" decoding="async" />
-              </picture>
-          </figure>
+        <section class="lx-section lx-wrap lx-channels" aria-labelledby="channels-title">
+          <div data-rv>
+            <h2 class="lx-h2" id="channels-title">Fale com a empresa pelo canal que ela tiver.</h2>
+            <p class="lx-sub">Telefone, WhatsApp, Google Maps e site aparecem quando a empresa publica esses dados. Nem toda empresa tem todos.</p>
+          </div>
+          <ul class="lx-list">
+            <li data-rv><span>Telefone</span></li>
+            <li data-rv style="--i:1"><span>WhatsApp</span></li>
+            <li data-rv style="--i:2"><span>Google Maps</span></li>
+            <li data-rv style="--i:3"><span>Site</span></li>
+          </ul>
+        </section>
+
+        <section class="lx-section lx-wrap" aria-labelledby="audience-title">
+          <h2 class="lx-h2" id="audience-title" data-rv>Para quem faz prospecção.</h2>
+          <ul class="lx-people">
+            <li data-rv><h3>Agências e consultorias</h3><p>Busque os segmentos e as regiões que combinam com o serviço que você vende.</p></li>
+            <li data-rv><h3>Times comerciais</h3><p>Veja quem já foi contatado e quem ainda está esperando.</p></li>
+            <li data-rv><h3>Fundadores e freelancers</h3><p>Monte o funil do jeito que você vende.</p></li>
+          </ul>
+          <div class="lx-people-end"></div>
         </section>
 
         <section class="landing-plans" id="planos" aria-label="Planos">
@@ -235,13 +224,13 @@
           </div>
         </section>
 
-        <section class="final-cta animar" aria-labelledby="final-cta-title">
-          <div>
-            <div class="eyebrow"><span>06</span> seu próximo movimento</div>
-            <h2 class="landing-sharpen" id="final-cta-title" style="--i:0"><span class="reveal-text">Conheça o fluxo da sua próxima prospecção.</span></h2>
-            <p class="landing-rise" style="--i:1">Crie sua conta para explorar a Busca, o CRM e os indicadores.</p>
+        <section class="lx-final lx-wrap" aria-labelledby="final-cta-title">
+          <div class="lx-final-box" data-rv>
+            <img src="/public/brand-cat-v1-192.png" alt="" width="84" height="84" loading="lazy" />
+            <h2 class="lx-h2" id="final-cta-title">Faça sua primeira busca.</h2>
+            <p class="lx-sub">Crie a conta sem cartão e conheça a Busca, o CRM e o Analytics.</p>
+            <div class="lx-actions"><a class="lx-btn lx-btn-main" href="/auth?mode=signup">Criar conta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
           </div>
-          <a class="primary-button landing-rise" style="--i:2" href="/auth?mode=signup"><span class="cta-label">Criar conta</span><span class="cta-orbit" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </section>
 
       </main>
@@ -377,7 +366,7 @@
       <button class="privacy-notice-dismiss" id="privacy-notice-dismiss" type="button">Entendi</button>
     </aside>
 
-    <script defer src="/public/orbit-rotation.v1.js?v=orbit-transparent-icons-20261209"></script>
+    <script type="module" src="/public/landing-v2.js?v=2"></script>
     <script type="module" src="script.js?v=reach-trial-20261208"></script>
   </body>
 </html>
