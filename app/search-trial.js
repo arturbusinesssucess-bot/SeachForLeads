@@ -388,6 +388,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     results.replaceChildren(items);
     document.querySelector("#trial-results-summary").textContent = mode === "trial" ? `${scope} · Resultados fictícios do teste` : scope;
     document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);
+    document.querySelector("#trial-results-credit").hidden = mode !== "live" || !batch.length;
     resultStatus.textContent = batch.length ? "" : "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente o estado inteiro, uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota.";
     syncButtons();
     onProgress("search");

@@ -20,6 +20,9 @@
   background: var(--workspace-card, #191919);
 }
 .trial-results { margin: 18px 0 0; }
+.trial-results-credit { margin: 18px 0 0; color: var(--app-muted, #a9a8ae); font-size: .8125rem; line-height: 1.5; }
+.trial-results-credit[hidden] { display: none; }
+.trial-results-credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .search-view:has(> .trial-search-loading:not([hidden])) > .search-page-header {
   display: none;
 }
