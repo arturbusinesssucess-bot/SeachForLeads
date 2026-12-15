@@ -1,0 +1,53 @@
+/* App shell: black canvas, top bar and pill side menu. Cards and views keep their styles. */
+html:has(body.dashboard-app) { background: #000; }
+body.dashboard-app.dashboard-app { --dashboard-shell: #000; --app-bg: #000; --rail: 92px; background: #000; }
+body.dashboard-app > svg[width="0"] { position: absolute; }
+
+body.dashboard-app.dashboard-app .dashboard-topbar { flex-basis: 80px; height: 80px; min-height: 80px; padding: 0 20px 0 0; border: 0; }
+body.dashboard-app.dashboard-app :is(.dashboard-brand, .dashboard-actions) { transform: none; }
+body.dashboard-app.dashboard-app .dashboard-brand { width: var(--rail); min-height: 80px; }
+body.dashboard-app.dashboard-app .dashboard-brand img { width: 40px; height: 40px; }
+body.dashboard-app.dashboard-app .dashboard-actions { gap: 10px; }
+body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button) { width: 48px; height: 48px; border: 0; background: #1c1c1e; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 160ms ease; }
+body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button):hover { background: #2a2a2d; transform: none; }
+body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button):active { transform: scale(.97); }
+body.dashboard-app.dashboard-app .dashboard-action svg { width: 22px; height: 22px; }
+body.dashboard-app.dashboard-app .dashboard-avatar-button .account-avatar { width: 38px; height: 38px; margin: auto; }
+
+body.dashboard-app.dashboard-app .dashboard-rail { flex: 0 0 var(--rail); width: var(--rail); box-sizing: border-box; padding: 4px 0 20px; align-items: stretch; }
+body.dashboard-app.dashboard-app .dashboard-nav { gap: 14px; align-items: center; }
+.rail-group { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 999px; background: #1c1c1e; }
+.rail-group.rail-exit { margin-top: auto; }
+body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link,
+body.dashboard-app .rail-signout { position: relative; display: grid; place-items: center; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; box-shadow: none; cursor: pointer; transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 160ms ease, color 160ms ease; }
+body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link:active,
+body.dashboard-app .rail-signout:active { transform: scale(.97); }
+body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link svg,
+body.dashboard-app .rail-signout svg { width: 22px; height: 22px; color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link:hover:not([aria-current="page"]),
+  body.dashboard-app .rail-signout:hover { background: #2e2e31; color: #fff; transform: none; }
+}
+body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link[aria-current="page"],
+body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link[aria-current="page"]:hover { background: #fff; color: #000; box-shadow: none; }
+body.dashboard-app .rail-signout:focus-visible { outline: 2px solid #a8c9ff; outline-offset: 3px; }
+
+/* short screens: tighten so the sign-out button stays visible */
+@media (min-width: 768px) and (max-height: 700px) {
+  body.dashboard-app.dashboard-app .dashboard-topbar { flex-basis: 64px; height: 64px; min-height: 64px; }
+  body.dashboard-app.dashboard-app .dashboard-brand { min-height: 64px; }
+  body.dashboard-app.dashboard-app .dashboard-nav { gap: 8px; }
+  .rail-group { gap: 2px; padding: 4px; }
+  body.dashboard-app.dashboard-app .dashboard-nav .dashboard-nav-link,
+  body.dashboard-app .rail-signout { width: 40px; height: 40px; min-height: 40px; }
+}
+@media (max-width: 767px) {
+  body.dashboard-app.dashboard-app .dashboard-topbar { flex-basis: 64px; height: 64px; min-height: 64px; padding: 0 12px 0 8px; }
+  body.dashboard-app.dashboard-app .dashboard-brand { width: 48px; min-height: 64px; }
+  body.dashboard-app.dashboard-app .dashboard-brand img { width: 34px; height: 34px; }
+  body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button) { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dashboard-app.dashboard-app :is(.dashboard-action, .dashboard-avatar-button, .dashboard-nav-link),
+  body.dashboard-app .rail-signout { transition: none; }
+}

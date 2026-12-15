@@ -41,9 +41,9 @@ const numbers = new Intl.NumberFormat("pt-BR");
 const priceFormat = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const included = ["CRM em lista e quadro", "Funil personalizável", "Analytics"];
 
-function ProductGlyph({ name, className }: { name: "check" | "company" | "crm"; className: string }) {
+function ProductGlyph({ name, className, landing }: { name: "check" | "company" | "crm"; className: string; landing: boolean }) {
   return <svg className={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <use href={`/public/app-icons/sprite.svg#${name}`} />
+    <use href={`/public/app-icons/${landing ? "sprite-landing.svg" : "sprite.svg?v=heroicons-1"}#${name}`} />
   </svg>;
 }
 
@@ -161,7 +161,7 @@ export default function PricingSection({ surface = "app", access: initialAccess 
                       } finally { setBusyPlan(null); }
                     } else if (checkout) window.location.assign(checkout);
                   }}>
-                  {onLanding && <ProductGlyph name="check" className="app-button-icon" />}
+                  {onLanding && <ProductGlyph landing={onLanding} name="check" className="app-button-icon" />}
                   <span className="app-button-label">{isCurrentPlan
                     ? "Sendo Usado"
                     : busyPlan === planName
@@ -177,14 +177,14 @@ export default function PricingSection({ surface = "app", access: initialAccess 
                     : "Checkout em configuração"}</span>
                 </button>
                 <ul className="plans-card-quotas">
-                  <li><ProductGlyph name="company" className="plans-feature-icon" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
-                  <li><ProductGlyph name="crm" className="plans-feature-icon" /><span><strong>{numbers.format(plan.crm)}</strong> leads salvos no CRM</span></li>
+                  <li><ProductGlyph landing={onLanding} name="company" className="plans-feature-icon" /><span><strong>{numbers.format(plan.companies)}</strong> empresas novas por mês</span></li>
+                  <li><ProductGlyph landing={onLanding} name="crm" className="plans-feature-icon" /><span><strong>{numbers.format(plan.crm)}</strong> leads salvos no CRM</span></li>
                 </ul>
                 <div className="plans-card-includes">
                   {onLanding ? <h4>Recursos do plano</h4> : <h3>Recursos do plano</h3>}
                   <ul>
                     {included.map((item) => (
-                      <li key={item}><span className="plans-include-icon"><ProductGlyph name="check" className="plans-include-glyph" /></span>{item}</li>
+                      <li key={item}><span className="plans-include-icon"><ProductGlyph landing={onLanding} name="check" className="plans-include-glyph" /></span>{item}</li>
                     ))}
                   </ul>
                 </div>

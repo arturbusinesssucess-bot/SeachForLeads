@@ -17,38 +17,21 @@ function getHost() {
   return host;
 }
 
+// Heroicons 24/solid: check-circle and x-circle.
+const ICON_PATHS = {
+  success: "M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z",
+  error: "M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z",
+};
+
 function makeIcon(type) {
   const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  icon.setAttribute("viewBox", "0 0 20 20");
+  icon.setAttribute("viewBox", "0 0 24 24");
   icon.setAttribute("aria-hidden", "true");
-  if (type === "success") {
-    const circle = document.createElementNS(icon.namespaceURI, "circle");
-    circle.setAttribute("cx", "10");
-    circle.setAttribute("cy", "10");
-    circle.setAttribute("r", "9");
-    circle.setAttribute("fill", "currentColor");
-    const check = document.createElementNS(icon.namespaceURI, "path");
-    check.setAttribute("d", "m5.7 10.2 2.7 2.6 5.9-6");
-    check.setAttribute("fill", "none");
-    check.setAttribute("stroke", "#fff");
-    check.setAttribute("stroke-width", "1.8");
-    check.setAttribute("stroke-linecap", "round");
-    check.setAttribute("stroke-linejoin", "round");
-    icon.append(circle, check);
-  } else {
-    const circle = document.createElementNS(icon.namespaceURI, "circle");
-    circle.setAttribute("cx", "10");
-    circle.setAttribute("cy", "10");
-    circle.setAttribute("r", "9");
-    circle.setAttribute("fill", "currentColor");
-    const cross = document.createElementNS(icon.namespaceURI, "path");
-    cross.setAttribute("d", "m7 7 6 6m0-6-6 6");
-    cross.setAttribute("fill", "none");
-    cross.setAttribute("stroke", "#fff");
-    cross.setAttribute("stroke-width", "1.8");
-    cross.setAttribute("stroke-linecap", "round");
-    icon.append(circle, cross);
-  }
+  const path = document.createElementNS(icon.namespaceURI, "path");
+  path.setAttribute("d", type === "success" ? ICON_PATHS.success : ICON_PATHS.error);
+  path.setAttribute("fill", "currentColor");
+  path.setAttribute("fill-rule", "evenodd");
+  icon.append(path);
   return icon;
 }
 
@@ -106,7 +89,7 @@ export function showToast(message, type = "success", duration = DEFAULT_DURATION
   close.className = "app-toast-close";
   close.type = "button";
   close.setAttribute("aria-label", "Fechar aviso");
-  close.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>';
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>';
 
   element.append(icon, copy, close);
   const record = { key, element, timer: 0, fallback: 0, leaving: false };

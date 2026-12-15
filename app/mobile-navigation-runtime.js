@@ -11,6 +11,17 @@ function iconFor(source) {
   return clone;
 }
 
+function spriteIcon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `/public/app-icons/sprite.svg?v=heroicons-1#${name}`);
+  svg.append(use);
+  return svg;
+}
+
 function makeIconSlot(icon) {
   const slot = document.createElement("span");
   slot.className = "mobile-glass-icon";
@@ -72,7 +83,7 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
   const signOutButton = document.createElement("button");
   signOutButton.className = "mobile-more-link";
   signOutButton.type = "button";
-  signOutButton.append(makeIconSlot());
+  signOutButton.append(makeIconSlot(spriteIcon("logout")));
   const signOutLabel = document.createElement("span");
   signOutLabel.textContent = "Sair da conta";
   signOutButton.append(signOutLabel);
@@ -110,17 +121,7 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
     if (page.id === "more") {
       button.setAttribute("aria-controls", morePanel.id);
       button.setAttribute("aria-expanded", "false");
-      const moreIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      moreIcon.setAttribute("viewBox", "0 0 24 24");
-      moreIcon.setAttribute("aria-hidden", "true");
-      for (const x of [5, 12, 19]) {
-        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        dot.setAttribute("cx", String(x));
-        dot.setAttribute("cy", "12");
-        dot.setAttribute("r", "1.8");
-        dot.setAttribute("fill", "currentColor");
-        moreIcon.append(dot);
-      }
+      const moreIcon = spriteIcon("more");
       button.append(makeIconSlot(moreIcon));
     } else {
       button.append(makeIconSlot(page.icon.cloneNode(true)));

@@ -20,7 +20,7 @@ function moveArrow() {
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute("href", "/public/app-icons/sprite.svg#arrow-right");
+  use.setAttribute("href", "/public/app-icons/sprite.svg?v=heroicons-1#arrow-right");
   svg.append(use);
   return svg;
 }

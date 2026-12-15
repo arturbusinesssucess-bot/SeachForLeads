@@ -156,9 +156,10 @@ function position(cell: Cell, view: ActivityHeatmapView, layout: Layout) {
   return { x: LEFT + (at.column + 0.5) * layout.monthColumn - layout.edge / 2, y: BASELINE - layout.edge - at.rank * layout.monthStep };
 }
 
+// Heroicons 24/outline: calendar-days, bars-3-bottom-left and chart-bar.
 function ViewIcon({ view }: { view: ActivityHeatmapView }) {
-  return <svg aria-hidden="true" className="activity-view-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
-    {view === "calendar" ? <><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M5 2v3m6-3v3M2 7h12M5 10h1m4 0h1" /></> : view === "weekdays" ? <path d="M2 4h12M2 8h8M2 12h10" /> : <path d="M4 14V7m4 7V2m4 12V5" />}
+  return <svg aria-hidden="true" className="activity-view-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d={view === "calendar" ? "M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" : view === "weekdays" ? "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" : "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"} />
   </svg>;
 }
 
@@ -383,7 +384,7 @@ export function ActivityHeatmap({
           }}>
             {VIEWS.map((option) => <button key={option} type="button" role="radio" data-view-option={option} aria-checked={currentView === option} tabIndex={currentView === option ? 0 : -1} onClick={() => changeView(option, true)} className={"activity-view-option"}><ViewIcon view={option} />{VIEW_NAMES[option]}</button>)}
           </div>
-          {autoPlay && !reduced && <button type="button" data-autoplay-toggle aria-label={stopped ? "Ativar rotação automática" : "Pausar rotação automática"} className="activity-play" onClick={() => setStopped(!stopped)}><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="currentColor">{stopped ? <path d="m3 1 8 5-8 5Z" /> : <path d="M2 2h3v8H2zm5 0h3v8H7z" />}</svg></button>}
+          {autoPlay && !reduced && <button type="button" data-autoplay-toggle aria-label={stopped ? "Ativar rotação automática" : "Pausar rotação automática"} className="activity-play" onClick={() => setStopped(!stopped)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d={stopped ? "M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" : "M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z"} /></svg></button>}
         </div>
 
         <div className="activity-context">
