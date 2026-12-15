@@ -421,10 +421,10 @@ body.dashboard-app *::-webkit-scrollbar {
 
 .dashboard-app .crm-lead-drawer {
   position: fixed;
-  inset: 94px 38px 24px auto;
-  width: min(450px, calc(100vw - 124px));
+  inset: 16px 16px 16px auto;
+  width: min(540px, calc(100vw - 32px));
   height: auto;
-  max-height: calc(100dvh - 118px);
+  max-height: none;
   margin: 0;
   border: 1px solid #414148;
   border-radius: 20px;
@@ -456,11 +456,6 @@ body.dashboard-app *::-webkit-scrollbar {
     min-height: 0;
     height: 100%;
     padding: 0 16px;
-  }
-  .dashboard-app .crm-lead-drawer {
-    inset: 78px 12px 12px auto;
-    width: min(420px, calc(100vw - 76px));
-    max-height: calc(100dvh - 90px);
   }
 }
 

@@ -130,7 +130,7 @@
 /* Give lead details room to breathe on phones while respecting device safe areas. */
 @media (max-width: 767px) {
   body.product-app.sidebar-ui.dashboard-app .crm-lead-drawer {
-    inset: calc(56px + max(12px, env(safe-area-inset-top, 0px)))
+    inset: max(12px, env(safe-area-inset-top, 0px))
       max(12px, env(safe-area-inset-right, 0px))
       max(12px, env(safe-area-inset-bottom, 0px))
       max(12px, env(safe-area-inset-left, 0px));

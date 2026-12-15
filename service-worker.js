@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v81";
+const CACHE_NAME = "sfl-pwa-v82";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
@@ -16,7 +16,7 @@ const APP_SHELL = [
   "/app/app-loading.js?v=app-loading-skeleton-v2",
   "/public/app-loading.v1.css",
   "/public/view-skeletons.v1.css",
-  "/public/dashboard-shell.v1.css?v=app-presence-20261213",
+  "/public/dashboard-shell.v1.css?v=lead-drawer-20261215",
   "/public/app-icons/icons.css?v=duotone-filled-20261212",
   "/public/app-icons/sprite.svg?v=heroicons-1",
   "/public/app-shell.v4.css?v=2",
@@ -31,7 +31,7 @@ const APP_SHELL = [
   "/public/app-toast.v1.css?v=app-toast-20261214",
   "/public/search-form-redesign.v1.css?v=search-form-20261214",
   "/public/app-referrals.v1.js?v=app-toast-20261214",
-  "/public/mobile-glass-restore.v1.css?v=mobile-lead-drawer-20261213",
+  "/public/mobile-glass-restore.v1.css?v=lead-drawer-20261215",
   "/public/liquid-glass-tab-bar.v1.css?v=app-presence-20261213",
   "/public/crm-views.v1.css?v=app-presence-20261213",
   "/public/typeset.v1.css",
