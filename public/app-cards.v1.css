@@ -1,0 +1,158 @@
+/* App cards: charcoal surfaces, black icon discs, one blue feature card and chunky charts. */
+body.dashboard-app.dashboard-app {
+  --card: #232224;
+  --card-inner: #313033;
+  --card-line: #333236;
+  --card-text: #f6f6f7;
+  --card-muted: #a9a8ae;
+  --card-accent: #3b82ff;
+  --card-radius: 24px;
+  --card-ease: cubic-bezier(.23, 1, .32, 1);
+  --app-surface: var(--card);
+  --app-surface-raised: var(--card-inner);
+  --workspace-card: var(--card);
+  --workspace-card-raised: var(--card-inner);
+  --workspace-muted: var(--card-muted);
+  --workspace-chart: var(--card-accent);
+}
+
+/* Surface */
+body.dashboard-app.dashboard-app .app-view :is(
+  .stat-card, .home-panel, .home-hero, .metric-card, .analytics-card, .crm-table-wrap, .crm-empty,
+  .account-usage-card, .account-usage-rules, .referral-card, .settings-card, .settings-shortcut
+),
+body.dashboard-app.dashboard-app [data-usage-panel] :is(.account-usage-card, .account-usage-card[data-usage-card="access"], .account-usage-rules),
+body.dashboard-app.dashboard-app .referral-summary article,
+body.dashboard-app.dashboard-app .search-view .search-glass-card,
+body.dashboard-app.dashboard-app .plans-view :is(.plans-card, .plans-card--featured),
+body.dashboard-app.dashboard-app #trial-result-list > li,
+body.dashboard-app.dashboard-app .crm-lead-list .crm-lead-card {
+  border: 1px solid var(--card-line);
+  border-radius: var(--card-radius);
+  background: var(--card);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body.dashboard-app.dashboard-app .view-skeleton :is(.sk-line, .sk-card) { border-color: transparent; background: var(--card); }
+body.dashboard-app.dashboard-app .view-skeleton .sk-card { border-radius: var(--card-radius); }
+
+/* Card header: icon disc, title, round arrow */
+.card-icon { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #000; color: #fff; }
+.card-icon svg { width: 19px; height: 19px; }
+.card-label { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body.dashboard-app.dashboard-app .card-label > p { margin: 0; color: var(--card-text); font-size: 14px; font-weight: 500; line-height: 1.35; }
+.card-head { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--card-line); }
+.card-head > div { flex: 1; min-width: 0; }
+body.dashboard-app.dashboard-app .card-head h2 { margin: 0; color: var(--card-text); font-size: 16px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+body.dashboard-app.dashboard-app .card-head p { margin: 3px 0 0; color: var(--card-muted); font-size: 12px; line-height: 1.5; }
+.card-arrow { display: grid; flex: 0 0 44px; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid #47464b; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: transform 160ms var(--card-ease), background-color 160ms ease, color 160ms ease; }
+.card-arrow svg { width: 18px; height: 18px; }
+.card-arrow:active { transform: scale(.97); }
+.card-arrow:focus-visible { outline: 2px solid #a8c9ff; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .card-arrow:hover { background: #fff; color: #000; } }
+
+/* Numbers */
+body.dashboard-app.dashboard-app .app-view :is(.stat-card, .metric-card) { display: flex; flex-direction: column; min-height: 148px; padding: 18px; }
+body.dashboard-app.dashboard-app .app-view :is(.stat-card, .metric-card) > strong { align-self: flex-start; margin: auto 0 0; padding-top: 18px; text-align: left; color: #fff; font-size: clamp(32px, 3vw, 42px); font-weight: 700; line-height: 1; }
+body.dashboard-app.dashboard-app .metric-card > small { margin-top: 8px; color: var(--card-muted); }
+
+/* Feature card: blue sheet stacked over two faint ones, fading into the card */
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero { position: relative; isolation: isolate; gap: 12px; padding: 34px 14px 14px; overflow: hidden; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero::before,
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero::after { position: absolute; z-index: -1; display: block; height: 60px; border: 1px solid rgb(120 165 255 / .5); border-radius: 16px; background: #223a70; content: ""; -webkit-mask-image: none; mask-image: none; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero::before { inset: 11px 46px auto; opacity: .75; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero::after { inset: 22px 30px auto; background: #2650a8; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero-main,
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero:has(> .home-onboarding:not([hidden])) .home-hero-main {
+  display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; gap: 8px; min-height: 216px; padding: 24px; border-radius: 18px;
+  background: radial-gradient(120% 90% at 85% 0, rgb(120 170 255 / .38), transparent 60%), linear-gradient(180deg, #1f5fe6 0, #1b52cb 46%, #131b30 82%, #111318 100%);
+}
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero h2 { max-width: 24ch; color: #fff; font-size: clamp(24px, 2.4vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero-main > p { color: #eaf1ff; }
+body.dashboard-app.dashboard-app [data-view="home"] .home-hero-main > .hero-cta { margin-top: auto; }
+body.dashboard-app.dashboard-app .home-onboarding { border: 0; border-radius: 18px; background: var(--card-inner); }
+body.dashboard-app.dashboard-app .home-onboarding::before { content: none; }
+
+/* Panels and recent leads */
+body.dashboard-app.dashboard-app [data-view="home"] .home-panel { min-height: 0; padding: 18px; }
+body.dashboard-app.dashboard-app [data-view="home"] .quick-actions-grid { margin-top: 16px; }
+body.dashboard-app.dashboard-app .app-button--quick { border-radius: 16px; background-color: var(--card-inner); }
+body.dashboard-app.dashboard-app .app-button--quick:is(:hover, :focus-visible) { background-color: #3a393d; }
+body.dashboard-app.dashboard-app .recent-lead-list { gap: 0; margin-top: 8px; }
+body.dashboard-app.dashboard-app .recent-lead-item { gap: 12px; padding: 10px 0; }
+body.dashboard-app.dashboard-app .recent-lead-item > div { flex: 1; gap: 3px; }
+body.dashboard-app.dashboard-app .recent-lead-item strong { font-size: 14px; }
+body.dashboard-app.dashboard-app .recent-lead-stage { display: inline-flex; align-items: center; align-self: center; white-space: nowrap; margin: 0; gap: 7px; color: var(--card-text); font-size: 12px; }
+.recent-lead-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #000; color: #fff; font-size: 15px; font-weight: 600; }
+body.dashboard-app.dashboard-app [data-view="home"] .empty-icon { border-radius: 50%; background: #000; color: #fff; }
+
+/* Charts */
+body.dashboard-app.dashboard-app .analytics-card { padding: 18px; }
+body.dashboard-app.dashboard-app .analytics-ring { width: min(100%, 230px); }
+body.dashboard-app.dashboard-app .analytics-ring svg circle { stroke: url(#analytics-contact-hatch); stroke-width: 18; }
+body.dashboard-app.dashboard-app #analytics-contact-ring { stroke: var(--card-accent); stroke-width: 18; }
+body.dashboard-app.dashboard-app .analytics-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 18px; }
+body.dashboard-app.dashboard-app .analytics-legend li { color: var(--card-text); }
+body.dashboard-app.dashboard-app .analytics-legend strong { margin-left: 2px; }
+.legend-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--card-accent); }
+.legend-dot--rest { background: repeating-linear-gradient(135deg, #fff 0 1.5px, transparent 1.5px 3.5px); }
+body.dashboard-app.dashboard-app .analytics-city-card { --workspace-chart: var(--card-accent); }
+body.dashboard-app.dashboard-app .analytics-bars { margin-top: 20px; }
+body.dashboard-app.dashboard-app .analytics-bar-track { height: 14px; background: var(--card-inner); }
+body.dashboard-app.dashboard-app .analytics-activity-gridlines { display: none; }
+body.dashboard-app.dashboard-app .analytics-activity-columns { gap: clamp(5px, 1vw, 10px); padding: 0; }
+body.dashboard-app.dashboard-app .analytics-activity-track { overflow: hidden; border-radius: 16px; background: var(--card-inner); }
+body.dashboard-app.dashboard-app .analytics-activity-bar { width: 100%; border-radius: 16px; background: var(--card-accent); }
+body.dashboard-app.dashboard-app .analytics-activity-bar.is-peak { background: #6aa1ff; }
+body.dashboard-app.dashboard-app .analytics-activity-value { color: var(--card-text); }
+
+/* Lists */
+body.dashboard-app.dashboard-app .crm-lead-list .crm-lead-card { padding: 18px; }
+body.dashboard-app.dashboard-app .crm-lead-stage { border-radius: 999px; padding: 6px 11px; }
+body.dashboard-app.dashboard-app .crm-board-column { border: 1px solid var(--card-line); border-radius: var(--card-radius); background: var(--card); }
+body.dashboard-app.dashboard-app .crm-board-cards .crm-lead-card { border-color: transparent; border-radius: 16px; background: var(--card-inner); }
+body.dashboard-app.dashboard-app .crm-board-cards .crm-lead-stage { background: var(--card); }
+body.dashboard-app.dashboard-app .crm-board-count { border-radius: 999px; padding: 3px 9px; background: #000; color: #fff; }
+body.dashboard-app.dashboard-app #trial-result-list > li { padding: 18px; }
+
+/* Plans, usage, settings and referrals */
+body.dashboard-app.dashboard-app .plans-view .plans-card-heading { border-color: transparent; border-radius: 18px; background: var(--card-inner); box-shadow: none; }
+body.dashboard-app.dashboard-app .plans-view .plans-card--featured .plans-card-heading { background: radial-gradient(120% 90% at 85% 0, rgb(120 170 255 / .38), transparent 60%), linear-gradient(180deg, #1f5fe6, #1a4dbe); }
+body.dashboard-app.dashboard-app .plans-view .plans-card--featured .plans-card-heading :is(p, .plans-card-period) { color: #eaf1ff; }
+body.dashboard-app.dashboard-app .plans-view .plans-card--featured .plans-card-title > span { background: #fff; color: #12337f; }
+body.dashboard-app.dashboard-app .plans-view .plans-card-includes { border-color: var(--card-line); }
+body.dashboard-app.dashboard-app .account-usage-icon { border-radius: 50%; background: #000; color: #fff; }
+body.dashboard-app.dashboard-app .account-usage-progress { height: 12px; background: var(--card-inner); }
+body.dashboard-app.dashboard-app .settings-shortcut:hover { background: var(--card-inner); }
+body.dashboard-app.dashboard-app :is(.settings-shortcut, .settings-plan-note) .settings-card-icon { box-sizing: border-box; width: 40px; height: 40px; padding: 10px; border-radius: 50%; background: #000; color: #fff; }
+body.dashboard-app.dashboard-app .referrals-view { --referral-surface: var(--card); }
+body.dashboard-app.dashboard-app .referral-invite { border-radius: var(--card-radius); }
+
+/* Neutral controls inside the cards */
+body.dashboard-app.dashboard-app .search-glass-card .search-field :is(input, select, .app-select-trigger):not(:focus-visible) { border-color: #48474c; background-color: #161517; }
+body.dashboard-app.dashboard-app .crm-view .crm-search { border-color: #48474c; background: #161517; }
+body.dashboard-app.dashboard-app .crm-view .crm-search > :is(select, input, .crm-search-submit, .app-select) { background-color: transparent; }
+body.dashboard-app.dashboard-app .settings-tabs button { border-color: transparent; border-radius: 18px; background: var(--card); box-shadow: none; }
+body.dashboard-app.dashboard-app .settings-tabs button[aria-selected="true"] { background: #fff; color: #000; }
+body.dashboard-app.dashboard-app .settings-tabs button[aria-selected="true"] :is(strong, small, .settings-tab-chevron) { color: #000; }
+body.dashboard-app.dashboard-app .settings-tabs button .settings-tab-icon { border-radius: 50%; background: #000; color: #fff; }
+@media (hover: hover) and (pointer: fine) { body.dashboard-app.dashboard-app .settings-tabs button:hover:not([aria-selected="true"]) { background: var(--card-inner); } }
+body.dashboard-app.dashboard-app .dashboard-nav .nav-count { top: -1px; right: -3px; bottom: auto; border-color: #1c1c1e; background: var(--card-accent); color: #000; font-weight: 700; }
+
+@media (max-width: 767px) {
+  body.dashboard-app.dashboard-app { --card-radius: 20px; }
+  .card-icon { flex-basis: 32px; width: 32px; height: 32px; }
+  .card-label { gap: 7px; }
+  body.dashboard-app.dashboard-app .app-view :is(.stat-card, .metric-card) { min-height: 124px; padding: 14px; }
+  body.dashboard-app.dashboard-app .card-label > p { min-width: 0; font-size: 11.5px; letter-spacing: -.02em; hyphens: auto; overflow-wrap: anywhere; }
+  body.dashboard-app.dashboard-app .crm-metrics .card-icon { display: none; }
+  body.dashboard-app.dashboard-app .crm-metrics .metric-card { min-height: 98px; }
+  body.dashboard-app.dashboard-app .crm-metrics .card-label > p { font-size: 12px; }
+  body.dashboard-app.dashboard-app [data-view="home"] .home-hero-main { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .card-arrow { transition: none; } }
+@media (forced-colors: active) {
+  body.dashboard-app.dashboard-app .app-view :is(.stat-card, .home-panel, .home-hero, .metric-card, .analytics-card, .settings-card) { border-color: CanvasText; }
+  body.dashboard-app.dashboard-app .analytics-activity-bar, .legend-dot { forced-color-adjust: none; }
+}

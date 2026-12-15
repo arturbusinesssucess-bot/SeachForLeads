@@ -375,7 +375,11 @@ export function initializeAnalytics(tbody) {
         const stage = document.createElement("span");
         stage.className = "recent-lead-stage";
         stage.append(stageDot(stageDefinition.color), stageDefinition.label);
-        item.append(company, stage); fragment.append(item);
+        const avatar = document.createElement("span");
+        avatar.className = "recent-lead-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = [...String(record.name ?? "").trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
+        item.append(avatar, company, stage); fragment.append(item);
       }
       recent.replaceChildren(fragment);
     }
