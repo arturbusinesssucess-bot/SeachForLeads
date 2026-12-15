@@ -149,7 +149,7 @@ function renderDashboard(data) {
   chart.append(revenueTotal);
   const salesMonths = Array.isArray(billing.months) ? billing.months.map(item => ({ month: item.month, count: Number(item.revenue) || 0 })) : [];
   const salesChart = el('div', 'admin-web3-sales-chart');
-  salesChart.append(financeLineChart(salesMonths, 'admin-web3-sales-svg', '#e8ff1f', 'Receita aprovada'));
+  salesChart.append(financeLineChart(salesMonths, 'admin-web3-sales-svg', '#3b82ff', 'Receita aprovada'));
   chart.append(salesChart);
 
   const stageTile = tile('Leads por etapa', 'admin-web3-stages', `${fmt(workspace.leads || 0)} Leads`);
@@ -159,7 +159,7 @@ function renderDashboard(data) {
     const caption = el('div', 'admin-web3-stage-caption'); caption.append(el('span', '', item.name || item.key || 'Sem etapa'), el('strong', '', fmt(item.count || 0)));
     const track = el('div', 'admin-web3-stage-track'); const fill = el('i', '');
     fill.style.width = `${Math.max(0, Math.min(100, (Number(item.count || 0) / maxStage) * 100))}%`;
-    fill.style.setProperty('--stage-color', ['#e8ff1f', '#b7a1ff', '#86a9ff', '#f1f2f5', '#7a7e89'][index]);
+    fill.style.setProperty('--stage-color', ['#3b82ff', '#7aa8ff', '#a8c5ff', '#f1f2f5', '#7a7e89'][index]);
     track.append(fill); row.append(caption, track); stageTile.append(row);
   });
   if (!rows.length) stageTile.append(el('p', 'admin-web3-footnote', 'Ainda não há dados de etapas do CRM.'));

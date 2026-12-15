@@ -1,0 +1,113 @@
+/* Admin shell: black canvas, charcoal cards and the brand blue, matching the app. Loaded after the other admin styles. */
+html, html body.product-app.product-app :is(.dashboard, aside.sidebar, main) { background: #000; }
+html body.product-app.product-app {
+  --a-card: #232224;
+  --a-inner: #313033;
+  --a-line: #333236;
+  --a-text: #f6f6f7;
+  --a-muted: #a9a8ae;
+  --a-accent: #3b82ff;
+  --a-ease: cubic-bezier(.23, 1, .32, 1);
+  --admin-bg: #000; --admin-sidebar: #000; --admin-surface: #232224; --admin-raised: #313033; --admin-line: #333236;
+  --admin-muted: #a9a8ae; --admin-subtle: #a9a8ae; --admin-accent: #8bb4ff; --admin-accent-bg: #232224;
+  background: #000;
+  color: var(--a-text);
+}
+
+/* Sidebar: brand, one rounded capsule with the sections, then the session footer */
+html body.product-app.product-app .sidebar { background: #000; border-color: transparent; }
+html body.product-app.product-app .sidebar .nav-label { color: var(--a-muted); letter-spacing: .08em; }
+html body.product-app.product-app .brand small { color: var(--a-muted); }
+@media (min-width: 761px) {
+  html body.product-app.product-app .sidebar nav {
+    display: grid; gap: 4px; padding: 8px; border-radius: 26px; background: var(--a-card);
+  }
+  html body.product-app.product-app .sidebar nav button {
+    min-height: 46px; border: 0; border-radius: 18px; background: transparent; color: var(--a-muted);
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--a-ease);
+  }
+  html body.product-app.product-app .sidebar nav button:hover { background: var(--a-inner); color: #fff; }
+  html body.product-app.product-app .sidebar nav button:active { transform: scale(.98); }
+  html body.product-app.product-app .sidebar nav button[aria-current="page"] { background: #fff; color: #0b0b0c; font-weight: 600; }
+  html body.product-app.product-app .sidebar-bottom { border-top: 0; margin: 0 6px 6px; padding: 14px; border-radius: 22px; background: var(--a-card); }
+}
+@media (max-width: 760px) {
+  html body.product-app.product-app .sidebar { background: #000; }
+  html body.product-app.product-app .sidebar nav button[aria-current="page"] { background: #fff; color: #0b0b0c; }
+}
+
+/* Page heading */
+html body.product-app.product-app main { background: #000; }
+html body.product-app.product-app .page-heading { border-bottom-color: var(--a-line); }
+html body.product-app.product-app .eyebrow, html body.product-app.product-app #page-description { color: var(--a-muted); }
+html body.product-app.product-app button.secondary,
+html body.product-app.product-app .pagination button {
+  min-height: 44px; padding-inline: 20px; border: 0; border-radius: 999px; background: var(--a-card); color: var(--a-text);
+  transition: background-color 160ms ease, transform 160ms var(--a-ease);
+}
+html body.product-app.product-app button.secondary:hover:not(:disabled),
+html body.product-app.product-app .pagination button:hover:not(:disabled) { background: var(--a-inner); }
+html body.product-app.product-app button.secondary:active:not(:disabled) { transform: scale(.97); }
+html body.product-app.product-app button.secondary:focus-visible,
+html body.product-app.product-app .sidebar nav button:focus-visible { outline: 2px solid #8bb4ff; outline-offset: 3px; }
+
+/* Dashboard tiles */
+html body.product-app.product-app .admin-web3-grid {
+  --wb-accent: var(--a-accent); --wb-accent2: #7aa8ff; --wb-card: var(--a-card); --wb-muted: var(--a-muted); --wb-border: var(--a-line);
+}
+html body.product-app.product-app .admin-web3-tile { border-radius: 24px; border-color: var(--a-line); }
+html body.product-app.product-app .admin-web3-pill { background: var(--a-card); border-color: transparent; }
+html body.product-app.product-app .admin-web3-account { background: #fff; color: #0b0b0c; border-color: transparent; }
+html body.product-app.product-app .admin-web3-month-bars { border-bottom-color: var(--a-line); }
+html body.product-app.product-app .admin-web3-month-bar { border-radius: 8px; background: linear-gradient(180deg, #5c9aff, #2f76f5); }
+html body.product-app.product-app .admin-web3-stage-track,
+html body.product-app.product-app .admin-web3-track { background: var(--a-inner); }
+html body.product-app.product-app .admin-web3-fill { background: linear-gradient(90deg, #3b82ff, #7aa8ff); }
+html body.product-app.product-app .admin-web3-live { color: var(--a-text); }
+
+/* The one feature card is blue, with white text */
+html body.product-app.product-app .admin-web3-active { background: var(--a-accent); color: #fff; }
+html body.product-app.product-app .admin-web3-active :is(.admin-web3-tile-head h2, .admin-web3-note, .admin-web3-stat > span, .admin-web3-stat > small, .admin-web3-progress-label) { color: rgba(255, 255, 255, .78); }
+html body.product-app.product-app .admin-web3-active :is(.admin-web3-stat > strong, .admin-web3-progress-label strong, .admin-web3-footnote strong) { color: #fff; }
+html body.product-app.product-app .admin-web3-active .admin-web3-track { background: rgba(255, 255, 255, .24); }
+html body.product-app.product-app .admin-web3-active .admin-web3-fill { background: #fff; }
+html body.product-app.product-app .admin-web3-active .admin-web3-footnote { color: rgba(255, 255, 255, .78); }
+
+/* Other views: panels, toolbars and tables use the same surfaces */
+html body.product-app.product-app :is(.panel, .metric, .admin-overview-card, .admin-toolbar, .admin-table-wrap, .admin-feedback-item) {
+  border: 1px solid var(--a-line); border-radius: 24px; background: var(--a-card);
+}
+html body.product-app.product-app .admin-toolbar { border-radius: 22px; }
+html body.product-app.product-app .admin-table-wrap { overflow: hidden; }
+html body.product-app.product-app .admin-table :is(th, td) { border-color: var(--a-line); }
+html body.product-app.product-app .admin-table th { color: var(--a-muted); background: transparent; }
+html body.product-app.product-app .admin-table tbody tr { transition: background-color 140ms ease; }
+html body.product-app.product-app .admin-table tbody tr:hover { background: var(--a-inner); }
+html body.product-app.product-app :is(.admin-toolbar input, .admin-select) {
+  min-height: 44px; border: 0; border-radius: 16px; background: var(--a-inner); color: var(--a-text);
+}
+html body.product-app.product-app :is(.admin-toolbar input, .admin-select):focus-visible { outline: 2px solid #8bb4ff; outline-offset: 2px; }
+html body.product-app.product-app .admin-toolbar input::placeholder { color: var(--a-muted); }
+html body.product-app.product-app :is(.table-context, .admin-result-count, .admin-log-footnote, .page-indicator, .admin-footer) { color: var(--a-muted); }
+html body.product-app.product-app .admin-footer { border-top-color: var(--a-line); }
+
+/* Gate */
+html body.product-app.product-app .gate { background: #000; }
+html body.product-app.product-app .gate-card { border: 1px solid var(--a-line); border-radius: 28px; background: var(--a-card); }
+
+@media (prefers-reduced-motion: reduce) {
+  html body.product-app.product-app :is(.sidebar nav button, button.secondary, .admin-table tbody tr) { transition: none; }
+}
+
+/* Table and toolbar surfaces, quiet heading focus */
+html body.product-app.product-app :is(.admin-table, .admin-table thead, .admin-table tbody, .admin-table tr, .admin-table th, .admin-table td) { background: transparent; }
+html body.product-app.product-app .admin-table tbody tr:hover { background: var(--a-inner); }
+html body.product-app.product-app .admin-toolbar button { min-height: 44px; border: 0; border-radius: 999px; background: var(--a-inner); color: var(--a-text); }
+html body.product-app.product-app .admin-toolbar button:hover:not(:disabled) { background: #3b3a3f; }
+html body.product-app.product-app #page-title:focus { outline: none; box-shadow: none; }
+html body.product-app.product-app .admin-status-dot--ready { background: #5c9aff; box-shadow: 0 0 10px #5c9aff55; }
+
+/* Keep the content at the top instead of centering it vertically, so the heading does not jump between tabs */
+@media (min-width: 761px) {
+  html body.product-app.product-app main { align-self: start; margin-block: 0; margin-inline: auto; }
+}
