@@ -16,7 +16,7 @@ import { initializeSettings } from "./settings.js?v=app-toast-20261214";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
-import { initializeSearchCriteria } from "./search-criteria.js?v=plan-search-form-20261212";
+import { initializeSearchCriteria } from "./search-criteria.js?v=niche-select-20261215";
 import { initializeSearchTrial } from "./search-trial.js?v=char-limits-20261213";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
@@ -186,7 +186,7 @@ const searchScreens = {
 };
 const searchFocusTargets = {
   intro: openSearchForm,
-  form: document.querySelector("#search-niche"),
+  get form() { return document.querySelector("#search-niche-control") || document.querySelector("#search-niche"); },
   loading: document.querySelector("#trial-search-loading-title"),
   results: document.querySelector("#search-title"),
 };
