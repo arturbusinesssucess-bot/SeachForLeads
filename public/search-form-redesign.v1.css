@@ -111,6 +111,7 @@ body.dashboard-app.dashboard-app .search-glass-card .search-field :is(input, .ap
   cursor: pointer;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
+.product-app .search-quantity-preset[hidden] { display: none; }
 .product-app .search-quantity-preset strong { color: #fff; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .product-app .search-quantity-preset:hover:not(:disabled) { background: #3d3c40; }
 .product-app .search-quantity-preset[aria-pressed="true"] { border-color: #5c91ff; background: #1d2a44; color: #c9dafd; }

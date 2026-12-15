@@ -5,6 +5,7 @@ import { showToast } from "./toast.js?v=app-toast-20261214";
 
 const limit = 900;
 const defaultSearchQuantity = 50;
+const quantityPresetValues = [10, 20, 40];
 let crmLimit = 10;
 const trialLoadingMs = 10000;
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -644,16 +645,17 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       quantityInput.value = String(maximum);
     }
 
-    const presetValues = [Math.ceil(remaining * 0.25), Math.ceil(remaining * 0.5), remaining];
     quantityPresets.forEach((button, index) => {
-      const value = Math.min(maximum, presetValues[index] ?? remaining);
+      const wanted = quantityPresetValues[index] ?? quantityPresetValues.at(-1);
+      const value = Math.min(maximum, wanted);
       button.dataset.value = String(value);
+      // Hide a button that would repeat the previous number (e.g. only 15 leads left).
+      button.hidden = index > 0 && value === Math.min(maximum, quantityPresetValues[index - 1]);
       button.disabled = !available || value < 1;
-      const label = index === 2 ? "Máximo" : index === 0 ? "25%" : "50%";
       const amount = document.createElement("strong");
       amount.textContent = countFormat.format(Math.max(0, value));
-      button.replaceChildren(label, amount);
-      button.setAttribute("aria-label", `${label}: ${countFormat.format(Math.max(0, value))} leads`);
+      button.replaceChildren(amount);
+      button.setAttribute("aria-label", `${countFormat.format(Math.max(0, value))} leads`);
       button.setAttribute("aria-pressed", Number(quantityInput.value) === value && value > 0 ? "true" : "false");
     });
 
