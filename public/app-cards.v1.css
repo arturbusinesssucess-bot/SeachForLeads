@@ -100,12 +100,6 @@ body.dashboard-app.dashboard-app .analytics-legend strong { margin-left: 2px; }
 body.dashboard-app.dashboard-app .analytics-city-card { --workspace-chart: var(--card-accent); }
 body.dashboard-app.dashboard-app .analytics-bars { margin-top: 20px; }
 body.dashboard-app.dashboard-app .analytics-bar-track { height: 14px; background: var(--card-inner); }
-body.dashboard-app.dashboard-app .analytics-activity-gridlines { display: none; }
-body.dashboard-app.dashboard-app .analytics-activity-columns { gap: clamp(5px, 1vw, 10px); padding: 0; }
-body.dashboard-app.dashboard-app .analytics-activity-track { overflow: hidden; border-radius: 16px; background: var(--card-inner); }
-body.dashboard-app.dashboard-app .analytics-activity-bar { width: 100%; border-radius: 16px; background: var(--card-accent); }
-body.dashboard-app.dashboard-app .analytics-activity-bar.is-peak { background: #6aa1ff; }
-body.dashboard-app.dashboard-app .analytics-activity-value { color: var(--card-text); }
 
 /* Lists */
 body.dashboard-app.dashboard-app .crm-lead-list .crm-lead-card { padding: 18px; }
@@ -154,5 +148,5 @@ body.dashboard-app.dashboard-app .dashboard-nav .nav-count { top: -1px; right: -
 @media (prefers-reduced-motion: reduce) { .card-arrow { transition: none; } }
 @media (forced-colors: active) {
   body.dashboard-app.dashboard-app .app-view :is(.stat-card, .home-panel, .home-hero, .metric-card, .analytics-card, .settings-card) { border-color: CanvasText; }
-  body.dashboard-app.dashboard-app .analytics-activity-bar, .legend-dot { forced-color-adjust: none; }
+  .legend-dot { forced-color-adjust: none; }
 }

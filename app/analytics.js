@@ -1,3 +1,4 @@
+import { initializeActivity } from "./activity-card.js";
 import { contactRingPath } from "./contact-ring.mjs";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { classifyStage, decorateRowStage, getAnalyticsStages, getStageColor, isCustomStage, resolveRowStage } from "./pipeline.js?v=mobile-sync-20261126";
@@ -51,96 +52,11 @@ export function summarizeCRM(records) {
 
 const number = new Intl.NumberFormat("pt-BR");
 const percentage = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
-const compactNumber = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
-const activityMonthLabel = new Intl.DateTimeFormat("pt-BR", { month: "short" });
 function setText(selector, value) {
   const element = document.querySelector(selector);
   if (element && element.textContent !== value) element.textContent = value;
 }
 function percent(value) { return value === null ? "—" : `${percentage.format(value)}%`; }
-
-function renderAnalyticsActivity(container, timestamps) {
-  if (!container) return;
-  const now = new Date();
-  const months = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
-    return {
-      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
-      label: activityMonthLabel.format(date).replace(".", ""),
-      total: 0,
-    };
-  });
-  const byMonth = new Map(months.map((month) => [month.key, month]));
-  for (const timestamp of timestamps) {
-    const date = new Date(timestamp);
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-    const month = byMonth.get(key);
-    if (month) month.total++;
-  }
-
-  const total = months.reduce((sum, month) => sum + month.total, 0);
-  if (!total) {
-    const empty = document.createElement("p");
-    empty.className = "analytics-activity-empty";
-    empty.setAttribute("role", "status");
-    empty.textContent = "Ainda não há leads salvos nos últimos seis meses.";
-    container.replaceChildren(empty);
-    return;
-  }
-
-  const peak = Math.max(...months.map((month) => month.total));
-  const axisMax = peak <= 4 ? 4 : Math.ceil(peak / 4) * 4;
-  const ticks = [...new Set([axisMax, Math.round(axisMax * 0.6), Math.round(axisMax * 0.3), 0])];
-  const chart = document.createElement("div");
-  chart.className = "analytics-activity-chart";
-  chart.setAttribute("role", "img");
-  chart.setAttribute("aria-label", `Leads salvos por mês nos últimos seis meses. Total: ${number.format(total)}. ${months.map((month) => `${month.label}: ${number.format(month.total)}`).join("; ")}`);
-
-  const axis = document.createElement("div");
-  axis.className = "analytics-activity-axis";
-  axis.setAttribute("aria-hidden", "true");
-  for (const tick of ticks) {
-    const label = document.createElement("span");
-    label.textContent = tick >= 1000 ? compactNumber.format(tick) : number.format(tick);
-    axis.append(label);
-  }
-
-  const plot = document.createElement("div");
-  plot.className = "analytics-activity-plot";
-  plot.setAttribute("aria-hidden", "true");
-  const gridlines = document.createElement("div");
-  gridlines.className = "analytics-activity-gridlines";
-  for (const tick of ticks) {
-    const line = document.createElement("span");
-    line.dataset.value = String(tick);
-    gridlines.append(line);
-  }
-  const columns = document.createElement("div");
-  columns.className = "analytics-activity-columns";
-  const peakIndex = months.findIndex((month) => month.total === peak);
-  months.forEach((month, index) => {
-    const column = document.createElement("div");
-    column.className = "analytics-activity-column";
-    const value = document.createElement("span");
-    value.className = "analytics-activity-value";
-    value.textContent = month.total ? (month.total >= 1000 ? compactNumber.format(month.total) : number.format(month.total)) : "";
-    const track = document.createElement("div");
-    track.className = "analytics-activity-track";
-    const bar = document.createElement("span");
-    bar.className = `analytics-activity-bar${index === peakIndex ? " is-peak" : ""}`;
-    bar.style.height = `${Math.max((month.total / axisMax) * 100, month.total ? 5 : 0)}%`;
-    bar.style.setProperty("--bar-order", String(index));
-    const monthName = document.createElement("span");
-    monthName.className = "analytics-activity-month";
-    monthName.textContent = month.label;
-    track.append(bar);
-    column.append(value, track, monthName);
-    columns.append(column);
-  });
-  plot.append(gridlines, columns);
-  chart.append(axis, plot);
-  container.replaceChildren(chart);
-}
 
 
 function stageDot(color) {
@@ -186,10 +102,10 @@ export function initializeAnalytics(tbody) {
   const stageBars = document.querySelector("#analytics-stage-bars");
   const funnelHost = document.querySelector("#analytics-funnel");
   const funnelNote = document.querySelector("#analytics-funnel-note");
-  const activityHost = document.querySelector("#analytics-activity");
+  const activityCard = document.querySelector(".analytics-activity-card");
+  const activityChart = initializeActivity(activityCard);
   const activityUndated = document.querySelector("#analytics-activity-undated");
   let funnelStages = [];
-  let activity = [];
   let charts;
   let loadingCharts;
   let records = [];
@@ -230,6 +146,7 @@ export function initializeAnalytics(tbody) {
       if (!isIntersecting || target.hasAttribute("data-chart-entered")) continue;
       target.setAttribute("data-chart-entered", "");
       if (target === contactCard) drawContactRate(0);
+      if (target === activityCard) activityChart.enter();
     }
   }, { threshold: 0.08 });
 
@@ -247,7 +164,7 @@ export function initializeAnalytics(tbody) {
   new MutationObserver(syncChartEntrance).observe(document.body, { attributes: true, attributeFilter: ["data-auth"] });
 
   function updateCharts() {
-    if (view.hidden || (!funnelHost && !activityHost)) return;
+    if (view.hidden || !funnelHost) return;
     if (charts) {
       if (funnelHost) {
         charts.renderAnalyticsFunnel(funnelHost, funnelStages);
@@ -255,7 +172,6 @@ export function initializeAnalytics(tbody) {
         funnelNote.hidden = false;
         stageBars.hidden = true;
       }
-      if (activityHost) renderAnalyticsActivity(activityHost, activity);
     } else if (!loadingCharts) {
       const finishLoading = appLoading.begin('analytics');
       loadingCharts = import("/public/analytics-funnel.v2.js?v=mobile-sync-20261126")
@@ -263,18 +179,15 @@ export function initializeAnalytics(tbody) {
           charts = module;
           updateCharts();
         })
-        .catch(() => {
-          const status = activityHost?.querySelector('[role="status"]');
-          if (status) status.textContent = "Não foi possível carregar o gráfico de atividade.";
-        })
+        .catch(() => { /* The stage bars stay visible without the funnel. */ })
         .finally(() => { loadingCharts = null; finishLoading(); });
     }
   }
 
   function updateActivity(filtered) {
-    if (!activityHost) return;
-    activity = filtered.map(({ savedAt }) => Date.parse(savedAt)).filter(Number.isFinite);
-    activityUndated.hidden = activity.length === filtered.length;
+    const savedTimes = filtered.map(({ savedAt }) => Date.parse(savedAt)).filter(Number.isFinite);
+    activityChart.render(savedTimes);
+    activityUndated.hidden = savedTimes.length === filtered.length;
   }
 
   function renderFiltered() {
