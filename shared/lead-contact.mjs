@@ -58,14 +58,17 @@ export function readLeadContact(lead) {
   const source = plainText(lead.source, 60);
   const phone = plainText(lead.phone, 30);
   const website = webURL(lead.website);
+  // Many businesses list their Instagram or a WhatsApp link as the "site" on Google Maps.
+  const siteInstagram = website && INSTAGRAM_HOSTS.has(website.hostname) ? instagramProfile(website.href) : null;
+  const siteWhatsapp = website ? whatsappNumber(website.href) : null;
   const map = webURL(lead.mapsUrl);
   const whatsapp = whatsappNumber(lead.whatsapp === true ? lead.phone : lead.whatsapp)
-    ?? whatsappNumber(lead.whatsappPhone) ?? whatsappNumber(lead.whatsappUrl);
-  const instagram = instagramProfile(lead.instagram) ?? instagramProfile(lead.instagramUrl);
+    ?? whatsappNumber(lead.whatsappPhone) ?? whatsappNumber(lead.whatsappUrl) ?? siteWhatsapp;
+  const instagram = instagramProfile(lead.instagram) ?? instagramProfile(lead.instagramUrl) ?? siteInstagram;
   if (address) details.address = address;
   if (source) details.source = source;
   if (dialLeadPhone(phone)) details.phone = phone;
-  if (website) details.website = website.href;
+  if (website && !siteInstagram && !siteWhatsapp) details.website = website.href;
   if (map && MAP_HOSTS.has(map.hostname) && (map.hostname.startsWith("maps.") || map.pathname.startsWith("/maps"))) details.mapsUrl = map.href;
   if (whatsapp) details.whatsapp = whatsapp;
   if (instagram) details.instagram = instagram;

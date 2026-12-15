@@ -1,4 +1,4 @@
-import { dialLeadPhone, readLeadContact } from "../shared/lead-contact.mjs?v=crm-lead-drawer";
+import { dialLeadPhone, readLeadContact } from "../shared/lead-contact.mjs?v=contacts-20261215";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");

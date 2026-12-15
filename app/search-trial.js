@@ -1,4 +1,4 @@
-import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs";
+import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=contacts-20261215";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
@@ -394,11 +394,15 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       rating.textContent = [score, reviews].filter(Boolean).join(" · ");
       rating.parentElement.hidden = !rating.textContent;
       const whatsapp = item.querySelector("[data-result-whatsapp]");
-      whatsapp.hidden = !dial;
-      if (dial) whatsapp.href = `https://wa.me/${dial.slice(1)}`;
+      const whatsappNumber = contact.whatsapp ?? dial;
+      whatsapp.hidden = !whatsappNumber;
+      if (whatsappNumber) whatsapp.href = `https://wa.me/${whatsappNumber.slice(1)}`;
       const website = item.querySelector("[data-result-website]");
       website.hidden = !contact.website;
       if (contact.website) website.href = contact.website;
+      const instagram = item.querySelector("[data-result-instagram]");
+      instagram.hidden = !contact.instagram;
+      if (contact.instagram) instagram.href = contact.instagram;
       setContactLink(item.querySelector("[data-result-maps]"), leadMapURL(lead, contact), "Localização no Maps indisponível");
       const button = item.querySelector(".trial-result-save");
       const choice = item.querySelector('input[type="checkbox"]');
