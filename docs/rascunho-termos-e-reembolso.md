@@ -31,9 +31,9 @@
 | Reach | 550 | 650 |
 | Expansion | 900 | 1.100 |
 
-Só são descontadas do limite as empresas que realmente aparecem no resultado. Se uma busca falhar, o limite descontado é devolvido. O limite é renovado a cada ciclo do plano e não acumula para o ciclo seguinte. **[CONFIRMAR: o contador mensal do sistema reinicia por período, mas vale testar a virada do mês antes de prometer isso por escrito.]**
+Só são descontadas do limite as empresas que realmente aparecem no resultado. Se uma busca falhar, o limite descontado é devolvido. O limite é renovado todo mês, no dia 1º, no horário de Brasília, e não acumula para o mês seguinte. Isso vale também para o plano anual. Por isso, no primeiro mês, o limite pode ser usado por menos de 30 dias, conforme o dia da assinatura. **[CONFIRMAR: testar a virada do mês antes de publicar.]**
 
-**4.5 Renovação e cancelamento.** Os planos renovam automaticamente até serem cancelados. O cancelamento pode ser pedido a qualquer momento pelo e-mail de contato ou pela Cakto. Depois do cancelamento, você mantém o acesso até o fim do período já pago e não há nova cobrança. **[CONFIRMAR em uma compra de teste na Cakto: que o acesso realmente continua até o fim do período pago depois de cancelar.]** **[CONFIRMAR: se existe botão de cancelamento no app ou só pela Cakto/e-mail.]**
+**4.5 Renovação e cancelamento.** Os planos renovam automaticamente até serem cancelados. O cancelamento pode ser pedido a qualquer momento pelo e-mail de contato ou pela Cakto. Depois do cancelamento, você mantém o acesso até o fim do período já pago e não há nova cobrança. No teste gratuito do plano Reach, o cancelamento encerra o acesso imediatamente, pois ainda não houve pagamento. **[CONFIRMAR em uma compra de teste na Cakto: que o acesso realmente continua até o fim do período pago depois de cancelar.]** **[CONFIRMAR: se existe botão de cancelamento no app ou só pela Cakto/e-mail.]**
 
 ### 4-A. Política de reembolso (nova seção)
 
