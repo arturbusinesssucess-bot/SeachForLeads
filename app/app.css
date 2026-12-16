@@ -18,8 +18,8 @@
 .app-brand { display: inline-flex; width: fit-content; align-items: center; gap: 10px; margin: 0 0 47px 5px; color: var(--app-text); font-size: 16px; font-weight: 650; letter-spacing: -.035em; text-decoration: none; }
 .app-brand img { width: 34px; height: 34px; object-fit: contain; }
 .app-brand > span > span { color: var(--app-text); }
-.app-brand > .app-brand-word > .app-brand-search,
-.welcome-row #home-greeting-name {
+.welcome-row #home-greeting-name { color: #4d8dff; }
+.app-brand > .app-brand-word > .app-brand-search {
   display: inline-block;
   white-space: nowrap;
   color: transparent;
@@ -36,8 +36,7 @@
   to { background-position: 240% 50%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-brand > .app-brand-word > .app-brand-search,
-  .welcome-row #home-greeting-name { animation: none; background-position: 50% 50%; }
+  .app-brand > .app-brand-word > .app-brand-search { animation: none; background-position: 50% 50%; }
 }
 .app-nav-label, .topbar-kicker, .view-eyebrow, .panel-overline { color: var(--app-dim); font-size: 9px; font-weight: 650; letter-spacing: .12em; }
 .app-nav-label { margin: 0 0 12px 12px; }
