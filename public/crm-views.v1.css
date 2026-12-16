@@ -571,3 +571,16 @@
 .product-app .brand-icon--whatsapp{color:#25D366}
 .product-app .brand-icon--google-maps{color:#4285F4}
 .product-app .brand-icon--instagram{color:#E4405F}
+
+/* The stage board keeps a visible scrollbar, so there is a way across with a mouse. */
+@media (hover: hover) and (pointer: fine) {
+  body.dashboard-app.dashboard-app #crm-lead-board { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+  body.dashboard-app.dashboard-app #crm-lead-board::-webkit-scrollbar { display: block !important; width: 0 !important; height: 12px !important; }
+  body.dashboard-app.dashboard-app #crm-lead-board::-webkit-scrollbar-track { border-radius: 999px; background: #1c1c1f; }
+  body.dashboard-app.dashboard-app #crm-lead-board::-webkit-scrollbar-thumb { min-width: 56px; border: 2px solid transparent; border-radius: 999px; background: #4a494e content-box; }
+  body.dashboard-app.dashboard-app #crm-lead-board::-webkit-scrollbar-thumb:hover { background-color: #77767c; }
+  body.dashboard-app.dashboard-app #crm-lead-board::-webkit-scrollbar-thumb:active { background-color: #9b9aa0; }
+  @supports not selector(::-webkit-scrollbar) {
+    body.dashboard-app.dashboard-app #crm-lead-board { scrollbar-width: thin !important; scrollbar-color: #4a494e #1c1c1f; }
+  }
+}
