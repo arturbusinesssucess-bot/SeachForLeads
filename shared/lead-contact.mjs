@@ -56,10 +56,11 @@ function whatsappNumber(value) {
 // O Google não diz quem tem WhatsApp. No Brasil, celular tem 9 dígitos começando com 9;
 // um número diferente do telefone só pode ter vindo de um link de WhatsApp da empresa.
 export function hasLikelyWhatsapp(lead) {
-  const number = lead.whatsapp;
+  const phone = dialLeadPhone(lead.phone);
+  const number = lead.whatsapp || phone;
   if (!number || !dialLeadPhone(number)) return false;
   if (/^\+55[1-9]{2}9\d{8}$/u.test(number)) return true;
-  return number !== dialLeadPhone(lead.phone);
+  return Boolean(lead.whatsapp) && number !== phone;
 }
 
 function instagramProfile(value) {

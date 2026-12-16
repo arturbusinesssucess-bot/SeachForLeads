@@ -16,8 +16,8 @@ import { initializeSettings } from "./settings.js?v=feedback-20261216";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
-import { initializeSearchCriteria } from "./search-criteria.js?v=niche-select-20261215";
-import { initializeSearchTrial } from "./search-trial.js?v=facebook-20261216";
+import { initializeSearchCriteria } from "./search-criteria.js?v=interior-20261216";
+import { initializeSearchTrial } from "./search-trial.js?v=interior-20261216";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
 import { initializeLeadDetails } from "./crm-lead-details.js?v=maps-crm-20261216";
@@ -477,7 +477,7 @@ confirmAccountDeleteButton.addEventListener("click", async () => {
       const messages = {
         SUBSCRIPTION_CANCEL_FAILED: "Não conseguimos cancelar sua assinatura agora, então sua conta não foi apagada. Tente de novo em alguns minutos ou fale com o suporte.",
         EMAIL_NOT_VERIFIED: "Confirme seu e-mail antes de apagar a conta, para podermos cancelar sua assinatura. Se precisar, fale com o suporte.",
-        DELETE_ACCOUNT_NOT_CONFIGURED: "A exclusão ainda não foi configurada no servidor. Adicione as variáveis do Neon na Vercel.",
+        DELETE_ACCOUNT_NOT_CONFIGURED: "Não conseguimos apagar sua conta por aqui agora. Fale com o suporte que a gente apaga para você.",
         AUTH_ACCOUNT_DELETE_FAILED: "Não foi possível concluir a exclusão. Seus dados do app podem já ter sido removidos; tente novamente.",
         ACCOUNT_DATA_DELETE_FAILED: "Não foi possível apagar os dados da conta. Nada foi concluído; tente novamente.",
       };

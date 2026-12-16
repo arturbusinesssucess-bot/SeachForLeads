@@ -64,12 +64,12 @@ export function initializeSearchCriteria(form) {
       selectedState = states.find((item) => item.code === code);
       if (!selectedState) throw new Error("State unavailable");
       const options = document.createDocumentFragment();
-      options.append(new Option("Todas as cidades do estado", ""));
+      options.append(new Option("Capital do estado", ""));
       for (const [id, name] of selectedState.municipalities) options.append(new Option(name, String(id)));
       city.replaceChildren(options);
       city.disabled = false;
       city.removeAttribute("aria-busy");
-      help.textContent = "Escolha uma cidade ou busque em todo o estado.";
+      help.textContent = "Escolha uma cidade. Se não escolher, a busca é feita na capital.";
       submit.disabled = false;
     } catch {
       if (currentRevision !== revision || state.value !== code) return;

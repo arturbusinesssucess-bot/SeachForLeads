@@ -643,7 +643,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     }
     resultFilters.hidden = resultFilterButtons.every((button) => button.dataset.resultFilter === "all" || button.hidden);
     resultStatus.textContent = !batch.length
-      ? "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente o estado inteiro, uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota."
+      ? "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota."
       : batch.length <= 3 ? "Para ver mais empresas, aumente a quantidade, tente uma região maior ou um tipo de empresa parecido." : "";
     applyResultFilter("all");
     onProgress("search");

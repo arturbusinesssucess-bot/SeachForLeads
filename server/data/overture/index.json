@@ -92,5 +92,182 @@
   "Costureiras e alfaiates",
   "Hotéis",
   "Pousadas e hostels"
- ]
+ ],
+ "interior": {
+  "SP": {
+   "Guarulhos": "sp-guarulhos",
+   "Campinas": "sp-campinas",
+   "São Bernardo do Campo": "sp-sao-bernardo-do-campo",
+   "Santo André": "sp-santo-andre",
+   "Osasco": "sp-osasco",
+   "Sorocaba": "sp-sorocaba",
+   "Ribeirão Preto": "sp-ribeirao-preto",
+   "São José dos Campos": "sp-sao-jose-dos-campos",
+   "São José do Rio Preto": "sp-sao-jose-do-rio-preto",
+   "Santos": "sp-santos",
+   "Mogi das Cruzes": "sp-mogi-das-cruzes",
+   "Jundiaí": "sp-jundiai",
+   "Piracicaba": "sp-piracicaba",
+   "Bauru": "sp-bauru",
+   "Diadema": "sp-diadema",
+   "Carapicuíba": "sp-carapicuiba",
+   "Itaquaquecetuba": "sp-itaquaquecetuba",
+   "São Vicente": "sp-sao-vicente",
+   "Franca": "sp-franca",
+   "Praia Grande": "sp-praia-grande",
+   "Guarujá": "sp-guaruja",
+   "Taubaté": "sp-taubate",
+   "Limeira": "sp-limeira",
+   "Suzano": "sp-suzano",
+   "Barueri": "sp-barueri",
+   "Mauá": "sp-maua",
+   "Taboão da Serra": "sp-taboao-da-serra",
+   "Sumaré": "sp-sumare",
+   "Marília": "sp-marilia",
+   "Araraquara": "sp-araraquara",
+   "Indaiatuba": "sp-indaiatuba",
+   "São Carlos": "sp-sao-carlos",
+   "Americana": "sp-americana",
+   "Cotia": "sp-cotia",
+   "Presidente Prudente": "sp-presidente-prudente",
+   "Araçatuba": "sp-aracatuba",
+   "Rio Claro": "sp-rio-claro"
+  },
+  "RJ": {
+   "São Gonçalo": "rj-sao-goncalo",
+   "Duque de Caxias": "rj-duque-de-caxias",
+   "Nova Iguaçu": "rj-nova-iguacu",
+   "Niterói": "rj-niteroi",
+   "Campos dos Goytacazes": "rj-campos-dos-goytacazes",
+   "Belford Roxo": "rj-belford-roxo",
+   "São João de Meriti": "rj-sao-joao-de-meriti",
+   "Petrópolis": "rj-petropolis",
+   "Volta Redonda": "rj-volta-redonda",
+   "Macaé": "rj-macae",
+   "Magé": "rj-mage",
+   "Itaboraí": "rj-itaborai",
+   "Cabo Frio": "rj-cabo-frio"
+  },
+  "MG": {
+   "Uberlândia": "mg-uberlandia",
+   "Contagem": "mg-contagem",
+   "Juiz de Fora": "mg-juiz-de-fora",
+   "Betim": "mg-betim",
+   "Montes Claros": "mg-montes-claros",
+   "Ribeirão das Neves": "mg-ribeirao-das-neves",
+   "Uberaba": "mg-uberaba",
+   "Governador Valadares": "mg-governador-valadares",
+   "Ipatinga": "mg-ipatinga",
+   "Sete Lagoas": "mg-sete-lagoas",
+   "Divinópolis": "mg-divinopolis",
+   "Poços de Caldas": "mg-pocos-de-caldas"
+  },
+  "ES": {
+   "Vila Velha": "es-vila-velha",
+   "Serra": "es-serra",
+   "Cariacica": "es-cariacica"
+  },
+  "PR": {
+   "Londrina": "pr-londrina",
+   "Maringá": "pr-maringa",
+   "Ponta Grossa": "pr-ponta-grossa",
+   "Cascavel": "pr-cascavel",
+   "São José dos Pinhais": "pr-sao-jose-dos-pinhais",
+   "Foz do Iguaçu": "pr-foz-do-iguacu",
+   "Colombo": "pr-colombo"
+  },
+  "SC": {
+   "Joinville": "sc-joinville",
+   "Blumenau": "sc-blumenau",
+   "São José": "sc-sao-jose",
+   "Itajaí": "sc-itajai",
+   "Chapecó": "sc-chapeco",
+   "Criciúma": "sc-criciuma",
+   "Balneário Camboriú": "sc-balneario-camboriu",
+   "Palhoça": "sc-palhoca"
+  },
+  "RS": {
+   "Caxias do Sul": "rs-caxias-do-sul",
+   "Canoas": "rs-canoas",
+   "Pelotas": "rs-pelotas",
+   "Santa Maria": "rs-santa-maria",
+   "Gravataí": "rs-gravatai",
+   "Novo Hamburgo": "rs-novo-hamburgo",
+   "São Leopoldo": "rs-sao-leopoldo",
+   "Passo Fundo": "rs-passo-fundo",
+   "Viamão": "rs-viamao"
+  },
+  "BA": {
+   "Feira de Santana": "ba-feira-de-santana",
+   "Vitória da Conquista": "ba-vitoria-da-conquista",
+   "Camaçari": "ba-camacari",
+   "Lauro de Freitas": "ba-lauro-de-freitas",
+   "Juazeiro": "ba-juazeiro",
+   "Itabuna": "ba-itabuna",
+   "Porto Seguro": "ba-porto-seguro",
+   "Ilhéus": "ba-ilheus"
+  },
+  "PE": {
+   "Jaboatão dos Guararapes": "pe-jaboatao-dos-guararapes",
+   "Olinda": "pe-olinda",
+   "Caruaru": "pe-caruaru",
+   "Petrolina": "pe-petrolina",
+   "Paulista": "pe-paulista"
+  },
+  "CE": {
+   "Caucaia": "ce-caucaia",
+   "Juazeiro do Norte": "ce-juazeiro-do-norte",
+   "Maracanaú": "ce-maracanau",
+   "Sobral": "ce-sobral"
+  },
+  "PB": {
+   "Campina Grande": "pb-campina-grande"
+  },
+  "RN": {
+   "Mossoró": "rn-mossoro",
+   "Parnamirim": "rn-parnamirim"
+  },
+  "AL": {
+   "Arapiraca": "al-arapiraca"
+  },
+  "SE": {
+   "Nossa Senhora do Socorro": "se-nossa-senhora-do-socorro"
+  },
+  "MA": {
+   "Imperatriz": "ma-imperatriz",
+   "São José de Ribamar": "ma-sao-jose-de-ribamar"
+  },
+  "PI": {
+   "Parnaíba": "pi-parnaiba"
+  },
+  "PA": {
+   "Ananindeua": "pa-ananindeua",
+   "Santarém": "pa-santarem",
+   "Marabá": "pa-maraba",
+   "Parauapebas": "pa-parauapebas"
+  },
+  "GO": {
+   "Aparecida de Goiânia": "go-aparecida-de-goiania",
+   "Anápolis": "go-anapolis",
+   "Rio Verde": "go-rio-verde",
+   "Luziânia": "go-luziania"
+  },
+  "MT": {
+   "Várzea Grande": "mt-varzea-grande",
+   "Rondonópolis": "mt-rondonopolis",
+   "Sinop": "mt-sinop"
+  },
+  "MS": {
+   "Dourados": "ms-dourados"
+  },
+  "TO": {
+   "Araguaína": "to-araguaina"
+  },
+  "RO": {
+   "Ji-Paraná": "ro-ji-parana"
+  },
+  "AP": {
+   "Santana": "ap-santana"
+  }
+ }
 }

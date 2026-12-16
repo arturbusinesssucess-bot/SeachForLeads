@@ -9,6 +9,13 @@ test('celular conta como WhatsApp, fixo e sem número não', () => {
   assert.equal(hasLikelyWhatsapp({}), false);
 });
 
+test('celular que veio só no campo de telefone também conta', () => {
+  assert.equal(hasLikelyWhatsapp({ phone: '(11) 98765-4321' }), true);
+  assert.equal(hasLikelyWhatsapp({ phone: '+55 11 98765-4321' }), true);
+  assert.equal(hasLikelyWhatsapp({ phone: '+55 11 3456-7890' }), false);
+  assert.equal(hasLikelyWhatsapp({ phone: '4004 1234' }), false);
+});
+
 test('link de WhatsApp da empresa vale mesmo com telefone fixo', () => {
   assert.equal(hasLikelyWhatsapp({ phone: '(71) 3333-1234', whatsapp: '+5571988887777' }), true);
   assert.equal(hasLikelyWhatsapp({ whatsapp: '+5571988887777' }), true);

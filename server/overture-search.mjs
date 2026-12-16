@@ -1,19 +1,26 @@
-// Busca nas empresas do Overture Maps (dados abertos) guardadas em server/data/overture,
-// um arquivo por capital e tipo de empresa. Para as outras cidades devolve null e a busca segue pelo servidor de sempre.
+// Busca nas empresas do Overture Maps (dados abertos) guardadas em server/data/overture:
+// as capitais têm um arquivo por tipo de empresa e as cidades grandes do interior, um arquivo por cidade.
+// Sem cidade escolhida, a busca é feita na capital. Para as outras cidades devolve null e a busca segue pelo servidor de sempre.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
 const folder = new URL('./data/overture/', import.meta.url);
+const read = (path) => JSON.parse(gunzipSync(readFileSync(new URL(path, folder))).toString('utf8'));
 let index;
 
 function load(criteria) {
   index ??= JSON.parse(readFileSync(new URL('index.json', folder), 'utf8'));
   // Só caminhos montados com o que está no índice: nada do que a pessoa digitou entra no nome do arquivo.
-  if (!Object.hasOwn(index.cities, criteria.state) || index.cities[criteria.state] !== criteria.cityName) return null;
+  if (!Object.hasOwn(index.cities, criteria.state)) return null;
   const niche = index.niches.indexOf(criteria.niche);
   if (niche === -1) return null;
+  const capital = index.cities[criteria.state];
+  const cityName = criteria.cityName ?? capital;
   try {
-    return JSON.parse(gunzipSync(readFileSync(new URL(`${criteria.state}/${niche}.json.gz`, folder))).toString('utf8'));
+    if (cityName === capital) return { cityName, rows: read(`${criteria.state}/${niche}.json.gz`) };
+    const cities = index.interior?.[criteria.state];
+    if (!cities || !Object.hasOwn(cities, cityName)) return null;
+    return { cityName, rows: read(`cidades/${cities[cityName]}.json.gz`)[niche] };
   } catch (error) {
     if (error?.code === 'ENOENT') return null;
     throw error;
@@ -28,20 +35,23 @@ function displayPhone(phone) {
 }
 
 export function searchOverture(criteria) {
-  if (!criteria.cityName) return null;
-  let rows;
-  try { rows = load(criteria); } catch (error) {
+  let found;
+  try { found = load(criteria); } catch (error) {
     console.error('overture-data-unavailable', error?.code || error?.name);
     return null;
   }
-  if (!rows?.length) return null;
-  const city = `${criteria.cityName} - ${criteria.state}`;
-  return rows.map(([id, company, phone, website, instagram, facebook, whatsappLink, street]) => {
+  if (!found?.rows?.length) return null;
+  const { rows, cityName } = found;
+  const city = `${cityName} - ${criteria.state}`;
+  return rows.map(([id, name, phone, website, instagram, facebook, whatsappLink, rawStreet]) => {
+    // Nomes em "letras de enfeite" do Instagram viram letras comuns.
+    const company = name.normalize('NFKC');
+    const street = rawStreet?.normalize('NFKC');
     const address = street ? `${street}, ${city}` : city;
-    const query = new URLSearchParams({ api: '1', query: `${company}, ${address}` });
+    const query = new URLSearchParams({ api: '1', query: `${company}, ${address}`.slice(0, 180) });
     return {
       id: `ov-${id}`, company, address,
-      location: address.length <= 100 ? address : `${criteria.cityName}, ${criteria.state}`,
+      location: address.length <= 100 ? address : `${cityName}, ${criteria.state}`,
       category: criteria.niche, source: 'Overture Maps',
       mapsUrl: `https://www.google.com/maps/search/?${query}`,
       ...(phone ? { phone: displayPhone(phone) } : {}),
