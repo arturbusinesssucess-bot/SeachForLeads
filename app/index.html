@@ -51,6 +51,7 @@
     <link rel="stylesheet" href="/public/search-form-redesign.v1.css?v=only-new-20261215" />
     <link rel="stylesheet" href="/public/app-shell.v4.css?v=2" />
     <link rel="stylesheet" href="/public/app-cards.v1.css?v=3" />
+    <link rel="stylesheet" href="/public/follow-up.v1.css?v=1" />
     <script type="module" src="rail-signout.js?v=1"></script>
 
   </head>
@@ -206,6 +207,7 @@
                 <button class="app-button app-button--quick" type="button" data-open-view="analytics"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column-increasing preview-icon app-button-icon" style="stroke-width:2" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#analytics"></use></svg><span class="app-button-label">Analytics</span></button>
               </div>
             </section>
+            <section class="followup-due" data-follow-up-due aria-live="polite" hidden><h2></h2><ul></ul></section>
             <section class="home-panel recent-panel" aria-labelledby="home-recent-title">
               <header class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#company"></use></svg></span><div><h2 id="home-recent-title">Leads recentes</h2><p>Empresas que você salvar nas buscas.</p></div><button class="card-arrow" type="button" data-open-view="crm" aria-label="Abrir CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"/></svg></button></header>
               <div class="recent-empty" id="home-recent-empty">
@@ -324,6 +326,7 @@
         <section class="app-view crm-view" data-view="crm" aria-labelledby="crm-title" hidden>
           <header class="search-page-header"><h1 id="crm-title">CRM</h1></header>
           <div class="crm-metrics" id="crm-metrics" aria-label="Resumo do CRM" hidden><article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#crm"></use></svg></span><p>Total no CRM</p></div><strong id="crm-metric-total">0</strong></article><article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#phone"></use></svg></span><p>Para contatar</p></div><strong id="crm-metric-pending">0</strong></article><article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#check"></use></svg></span><p>Fechados</p></div><strong id="crm-metric-won">0</strong></article></div>
+          <section class="followup-due" data-follow-up-due aria-live="polite" hidden><h2></h2><ul></ul></section>
           <div class="crm-controls">
             <div class="crm-tools">
               <form class="crm-search-form" id="crm-lead-search" role="search" aria-label="Busca no CRM" hidden>
@@ -404,6 +407,14 @@
                 <button type="submit" class="app-button app-button--primary app-button--compact"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#save"></use></svg><span class="app-button-label">Salvar etapa</span></button>
                 <p id="trial-stage-status" role="status"></p>
               </form>
+              <section class="crm-follow-up" id="crm-follow-up" aria-labelledby="crm-follow-up-title">
+                <h3 id="crm-follow-up-title">Lembrar de falar de novo</h3>
+                <div class="crm-follow-up-current" data-follow-up-current hidden><span></span><button type="button" data-follow-up-clear>Já falei</button></div>
+                <div class="crm-follow-up-choices" data-follow-up-choices>
+                  <div class="crm-follow-up-quick"><button type="button" data-follow-up-days="1">Amanhã</button><button type="button" data-follow-up-days="3">Em 3 dias</button><button type="button" data-follow-up-days="7">Em 1 semana</button></div>
+                  <div class="crm-follow-up-date"><input type="date" aria-label="Escolher o dia do lembrete"><button type="button" data-follow-up-set>Marcar dia</button></div>
+                </div>
+              </section>
               <section class="crm-drawer-section" aria-labelledby="crm-lead-analysis-title">
                 <h3 id="crm-lead-analysis-title">Sinais de oportunidade</h3>
                 <ul id="crm-lead-signals" class="crm-lead-signals"></ul>
@@ -614,7 +625,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=opportunity-20261216"></script>
+    <script type="module" src="app.js?v=follow-up-20261216"></script>
   </body>
 </html>
 

@@ -2,6 +2,7 @@ import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-conta
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
+import { initializeFollowUp } from "./follow-up.js?v=1";
 
 const limit = 900;
 const defaultSearchQuantity = 50;
@@ -144,6 +145,19 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   let deletingLead = false;
   let resultButtons = new Map();
   let revision = 0;
+  const followUp = initializeFollowUp({
+    openLead: (id) => openLead(id),
+    onError: () => showToast("Não foi possível salvar o lembrete. Verifique sua conexão e tente novamente.", "error"),
+    async setFollowUp(id, date) {
+      const updated = await updateSaved((leads) => {
+        const index = leads.findIndex((lead) => lead.id === id);
+        if (index === -1) throw new Error("trial-lead-missing");
+        const { followUp: _previous, ...lead } = leads[index];
+        return leads.with(index, date ? { ...lead, followUp: date } : lead);
+      });
+      if (updated) showToast(date ? "Lembrete marcado." : "Lembrete concluído.", "success");
+    },
+  });
 
   function updateSearchLoader(label, value) {
     loaderProgress = { label, value };
@@ -216,6 +230,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     confirmedStage = lead.stage;
     drawerTitle.textContent = lead.company;
     leadDetails.render(lead);
+    followUp.renderLead(lead);
     const stages = getPipeline();
     editStage.replaceChildren(new Option("Selecione uma etapa", ""), ...stages.map(({ label, key }) => new Option(label, key)));
     const selected = draft && stages.some(({ key }) => key === draft) ? draft : confirmedStage;
@@ -254,6 +269,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       items.append(row);
     }
     rows.replaceChildren(items);
+    followUp.renderList(saved);
     if (editingId) {
       const lead = saved.find(({ id }) => id === editingId);
       if (lead) renderLeadDetails(lead, true);

@@ -1,0 +1,20 @@
+.followup-due { grid-column: 1 / -1; box-sizing: border-box; margin: 0 0 14px; padding: 14px; border: 1px solid rgb(255 171 122 / 32%); border-radius: 16px; background: rgb(255 122 46 / 9%); }
+.followup-due[hidden], .crm-follow-up [hidden] { display: none !important; }
+.followup-due h2 { margin: 0 0 10px; color: #f4f4f6; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.followup-due ul { display: grid; gap: 6px; max-height: 236px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.followup-due button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 12px; border: 0; border-radius: 11px; background: rgb(255 255 255 / 6%); color: #f4f4f6; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.followup-due button:hover { background: rgb(255 255 255 / 11%); }
+.followup-due button strong { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.followup-due button span { flex: none; color: #ffab7a; font-size: 12px; }
+.crm-follow-up { display: grid; gap: 10px; margin: 16px 0 4px; padding: 14px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 14px; background: rgb(255 255 255 / 3%); }
+.crm-follow-up[aria-busy] { opacity: .6; pointer-events: none; }
+.crm-follow-up h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.crm-follow-up-choices { display: grid; gap: 8px; }
+.crm-follow-up-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.crm-follow-up-date { display: flex; gap: 8px; }
+.crm-follow-up button, .crm-follow-up input { box-sizing: border-box; min-height: 42px; min-width: 0; border: 1px solid rgb(255 255 255 / 10%); border-radius: 11px; background: rgb(255 255 255 / 6%); color: #f4f4f6; font: inherit; font-size: 13px; }
+.crm-follow-up button { padding: 6px 10px; font-weight: 600; cursor: pointer; }
+.crm-follow-up button:hover { background: rgb(255 255 255 / 11%); }
+.crm-follow-up input { flex: 1; padding: 6px 10px; color-scheme: dark; }
+.crm-follow-up-current { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crm-follow-up-current span { min-width: 0; color: #ffab7a; font-size: 14px; }
