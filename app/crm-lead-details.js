@@ -1,4 +1,4 @@
-import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=facebook-20261216";
+import { callLeadPhone, dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=facebook-20261216";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");
@@ -70,7 +70,7 @@ export function initializeLeadDetails() {
     const urls = {
       whatsapp: contact.whatsapp || dial ? `https://wa.me/${(contact.whatsapp ?? dial).slice(1)}` : null,
       call: contact.phone ? `tel:${callLeadPhone(contact.phone)}` : null,
-      maps: contact.mapsUrl,
+      maps: leadMapURL(lead, contact),
       instagram: contact.instagram,
       facebook: contact.facebook,
       website: contact.website,

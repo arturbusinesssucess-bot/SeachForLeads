@@ -20,7 +20,7 @@ import { initializeSearchCriteria } from "./search-criteria.js?v=niche-select-20
 import { initializeSearchTrial } from "./search-trial.js?v=facebook-20261216";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
-import { initializeLeadDetails } from "./crm-lead-details.js?v=facebook-20261216";
+import { initializeLeadDetails } from "./crm-lead-details.js?v=maps-crm-20261216";
 import { initializeWhatsappMessage } from "./whatsapp-message.js?v=1";
 import { initializeCRMViews } from "./crm-views.js?v=fluid-20261216";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=donut-20261216";
