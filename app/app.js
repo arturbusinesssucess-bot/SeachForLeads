@@ -532,7 +532,8 @@ async function requestReachTrial(user) {
     });
     const result = await response.json().catch(() => ({}));
     if (response.ok && result.available) return { ok: true, message: 'Teste grátis do Reach ativado por 14 dias.' };
-    if (response.status === 409) return { ok: false, message: 'O teste grátis do Reach já foi usado nesta conta. Escolha um plano pago para continuar.' };
+    if (response.status === 409) return { ok: false, message: 'O teste grátis do Reach já foi usado com este e-mail. Escolha um plano pago para continuar.' };
+    if (response.status === 422 && result.error === 'DISPOSABLE_EMAIL') return { ok: false, message: 'O teste grátis não funciona com e-mail temporário. Crie a conta com o seu e-mail de uso normal.' };
     if (response.status === 403) return { ok: false, message: 'Confirme seu e-mail para iniciar os 14 dias grátis do Reach.' };
     return { ok: false, message: 'Não foi possível iniciar o teste do Reach. Tente novamente.' };
   } catch {

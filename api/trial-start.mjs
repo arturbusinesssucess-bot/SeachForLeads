@@ -1,6 +1,7 @@
 import { neonSql } from '../server/neon-db.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { CAKTO_CATALOG, ensureCaktoSchema, getAccountPlan } from '../server/cakto-billing.mjs';
+import { claimTrial, isDisposableEmail, releaseTrial } from '../server/trial-guard.mjs';
 
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const REACH_OFFER = '3fx9jge';
@@ -21,17 +22,27 @@ export async function POST(request) {
     const current = await getAccountPlan(sql, claims);
     if (current.access) return Response.json({ available: true, plan: current.plan, status: current.status, accessUntil: current.accessUntil }, { headers });
 
+    if (isDisposableEmail(claims.email)) return Response.json({ error: 'DISPOSABLE_EMAIL', available: false }, { status: 422, headers });
+    if (!await claimTrial(sql, claims.email)) return Response.json({ error: 'TRIAL_ALREADY_USED', available: false }, { status: 409, headers });
+
     const offer = CAKTO_CATALOG.offers[REACH_OFFER];
     const productId = Object.entries(CAKTO_CATALOG.products).find(([, plan]) => plan === 'Reach')?.[0];
     const now = new Date();
     const trialEndsAt = new Date(now.getTime() + offer.trialDays * 86400000);
-    const inserted = await sql`
+    let inserted;
+    try {
+      inserted = await sql`
       INSERT INTO sfl_cakto_subscriptions
         (email_key, customer_email, user_id, product_id, offer_id, plan, billing_period, status, trial_ends_at, access_until, last_order_id, updated_at)
       VALUES
         (${claims.email.trim().toLowerCase()}, ${claims.email.trim()}, ${claims.sub}, ${productId}, ${REACH_OFFER}, 'Reach', 'monthly', 'trialing', ${trialEndsAt}, ${trialEndsAt}, NULL, now())
       ON CONFLICT (email_key) DO NOTHING
       RETURNING email_key`;
+    } catch (error) {
+      // O teste não começou, então a pessoa pode tentar de novo.
+      await releaseTrial(sql, claims.email).catch(() => {});
+      throw error;
+    }
 
     if (!inserted.length) {
       const existing = await getAccountPlan(sql, claims);

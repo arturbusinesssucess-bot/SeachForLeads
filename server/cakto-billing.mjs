@@ -73,6 +73,10 @@ export async function ensureCaktoSchema(sql) {
         updated_at timestamptz NOT NULL DEFAULT now(),
         PRIMARY KEY (user_id, period)
       )`;
+      await sql`CREATE TABLE IF NOT EXISTS sfl_trial_used (
+        email_hash text PRIMARY KEY,
+        used_at timestamptz NOT NULL DEFAULT now()
+      )`;
       await sql`CREATE TABLE IF NOT EXISTS sfl_search_seen (
         user_id text NOT NULL,
         scope text NOT NULL,

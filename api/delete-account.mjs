@@ -3,6 +3,7 @@ import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { neonSql, ensureNeonSchema } from '../server/neon-db.mjs';
 import { ensureCaktoSchema } from '../server/cakto-billing.mjs';
 import { cancelCaktoSubscriptions, CaktoCancelError } from '../server/cakto-cancel.mjs';
+import { rememberTrialBeforeDelete } from '../server/trial-guard.mjs';
 
 const headers = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -52,6 +53,7 @@ export async function POST(request) {
     // Include older Cakto events reachable through stored order IDs, plus all
     // events written after email_key was added to the event schema.
     try {
+      await rememberTrialBeforeDelete(sql, email, claims.sub);
       await sql`
         WITH account_order_ids AS MATERIALIZED (
           SELECT id AS order_id
