@@ -398,6 +398,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const whatsappNumber = contact.whatsapp ?? dial;
       whatsapp.hidden = !whatsappNumber;
       if (whatsappNumber) whatsapp.href = `https://wa.me/${whatsappNumber.slice(1)}`;
+      whatsapp.dataset.waCompany = lead.company;
+      whatsapp.dataset.waLocation = lead.location;
       const website = item.querySelector("[data-result-website]");
       website.hidden = !contact.website;
       if (contact.website) website.href = contact.website;

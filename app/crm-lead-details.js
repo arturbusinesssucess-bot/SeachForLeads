@@ -68,7 +68,7 @@ export function initializeLeadDetails() {
     const contact = readLeadContact(lead);
     const dial = dialLeadPhone(contact.phone);
     const urls = {
-      whatsapp: contact.whatsapp ? `https://wa.me/${contact.whatsapp.slice(1)}` : null,
+      whatsapp: contact.whatsapp || dial ? `https://wa.me/${(contact.whatsapp ?? dial).slice(1)}` : null,
       call: dial ? `tel:${dial}` : null,
       maps: contact.mapsUrl,
       instagram: contact.instagram,
@@ -76,6 +76,10 @@ export function initializeLeadDetails() {
     };
     for (const link of contactLinks) {
       const href = urls[link.dataset.leadAction];
+      if (link.dataset.leadAction === "whatsapp") {
+        link.dataset.waCompany = lead.company;
+        link.dataset.waLocation = lead.location;
+      }
       if (href) {
         link.href = href;
         link.removeAttribute("aria-disabled");

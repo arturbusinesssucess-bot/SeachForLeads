@@ -17,10 +17,11 @@ import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";
 import { initializeSearchCriteria } from "./search-criteria.js?v=niche-select-20261215";
-import { initializeSearchTrial } from "./search-trial.js?v=no-site-20261215";
+import { initializeSearchTrial } from "./search-trial.js?v=wa-message-20261215";
 import { initializeHomeOnboarding } from "./home-onboarding.js";
 import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-20261213";
-import { initializeLeadDetails } from "./crm-lead-details.js?v=contacts-20261215";
+import { initializeLeadDetails } from "./crm-lead-details.js?v=wa-message-20261215";
+import { initializeWhatsappMessage } from "./whatsapp-message.js?v=1";
 import { initializeCRMViews } from "./crm-views.js?v=app-toast-20261214";
 import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=char-limits-20261213";
 import { initializeNotifications } from "./notifications.js?v=app-presence-20261213";
@@ -329,6 +330,7 @@ const crmStage = document.querySelector("#crm-search-stage");
 const crmRows = document.querySelector("#crm-rows");
 let crmReady = false;
 const leadDetails = initializeLeadDetails();
+const whatsappMessage = initializeWhatsappMessage();
 const searchTrial = initializeSearchTrial({
   form: searchForm,
   criteria: searchCriteria,
@@ -592,6 +594,7 @@ async function applyAuthUser(user) {
     const nextUid = user?.uid || null;
     if (nextUid === lastAuthUid) return;
     activeUser = user || null;
+    whatsappMessage.setUser(user?.uid ?? "");
     // A missing session must redirect before optional UI initialization can fail.
     if (!user) {
       appLoading.restartStartup();

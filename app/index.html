@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="/public/mobile-polish.v1.css?v=mobile-polish-20261215" media="(max-width: 767px)" />
     <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
     <link rel="stylesheet" href="/public/search-trial.v1.css?v=no-site-20261215" />
+    <link rel="stylesheet" href="/public/whatsapp-message.v1.css?v=1" />
     <link rel="stylesheet" href="/public/crm-views.v1.css?v=app-presence-20261213" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=app-plans-neutral-20261214" />
@@ -290,6 +291,7 @@
               </div>
               <button class="app-button app-button--primary" id="trial-save-selected" type="button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#save"></use></svg><span class="app-button-label">Salvar no CRM</span></button>
             </div>
+            <button class="wa-message-edit" type="button" data-wa-edit aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-whatsapp"></use></svg><span>Minha mensagem do WhatsApp</span></button>
             <ul id="trial-result-list"></ul>
             <template id="trial-result-template">
               <li>
@@ -369,6 +371,17 @@
             </template>
             <table hidden><tbody id="crm-rows"></tbody></table>
           </div>
+          <dialog class="wa-message-dialog" id="whatsapp-message-dialog" aria-labelledby="wa-message-title">
+            <div class="wa-message-card">
+              <h2 id="wa-message-title">Sua mensagem do WhatsApp</h2>
+              <p>Escreva uma vez. Quando tocar em WhatsApp, a conversa abre com esse texto pronto para você revisar e enviar.</p>
+              <textarea maxlength="1000" aria-label="Sua mensagem"></textarea>
+              <div class="wa-message-inserts"><button type="button" data-wa-insert="{empresa}">+ Nome da empresa</button><button type="button" data-wa-insert="{cidade}">+ Cidade</button></div>
+              <div class="wa-message-preview"><span>Vai ficar assim</span><output data-wa-preview></output></div>
+              <p data-wa-status role="status"></p>
+              <div class="wa-message-actions"><button type="button" data-wa-cancel>Cancelar</button><button type="button" data-wa-save>Salvar mensagem</button><button type="button" data-wa-clear>Não usar mensagem</button></div>
+            </div>
+          </dialog>
           <dialog class="crm-lead-drawer" id="crm-lead-drawer" aria-labelledby="trial-stage-title">
             <div class="crm-lead-drawer-content">
               <header class="crm-lead-drawer-heading">
@@ -382,6 +395,7 @@
                 <a class="crm-contact-link" data-lead-action="instagram" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" class="brand-icon brand-icon--instagram" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-instagram"></use></svg><span>Instagram</span></a>
                 <a class="crm-contact-link" data-lead-action="website" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#globe"></use></svg><span>Site</span></a>
               </div>
+              <button class="wa-message-edit" type="button" data-wa-edit aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#sfl-brand-whatsapp"></use></svg><span>Minha mensagem do WhatsApp</span></button>
               <form class="crm-lead-stage-form" id="trial-stage-form">
                 <label for="trial-stage">Etapa do lead</label>
                 <select id="trial-stage" required></select>
@@ -598,7 +612,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=no-site-20261215"></script>
+    <script type="module" src="app.js?v=wa-message-20261215"></script>
   </body>
 </html>
 

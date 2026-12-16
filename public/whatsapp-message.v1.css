@@ -1,0 +1,22 @@
+.wa-message-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #37373c; border-radius: 24px; background: #202022; color: #f2f2f5; }
+.wa-message-dialog::backdrop { background: rgb(0 0 0 / .7); }
+.wa-message-card { display: grid; gap: 14px; padding: 22px; }
+.wa-message-card h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.wa-message-card p { margin: 0; color: #a9a9b1; font-size: 14px; line-height: 1.5; }
+.wa-message-card textarea { box-sizing: border-box; width: 100%; min-height: 124px; padding: 12px; border: 1px solid #3d3d43; border-radius: 14px; background: #161618; color: inherit; font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+.wa-message-card textarea:focus-visible, .wa-message-card button:focus-visible, .wa-message-edit:focus-visible { outline: 2px solid #a8b8ff; outline-offset: 1px; }
+.wa-message-inserts, .wa-message-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wa-message-card button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #303034; color: #f2f2f5; font: inherit; font-size: 14px; font-weight: 550; cursor: pointer; }
+.wa-message-card button:hover { background: #3a3a40; }
+.wa-message-card button[data-wa-save] { background: #f2f2f5; color: #111113; }
+.wa-message-card button[data-wa-clear] { background: transparent; color: #a9a9b1; }
+.wa-message-actions button:not([data-wa-clear]) { flex: 1; }
+.wa-message-actions button[data-wa-clear] { flex-basis: 100%; }
+.wa-message-preview { display: grid; gap: 6px; }
+.wa-message-preview span { color: #a9a9b1; font-size: 12px; }
+.wa-message-preview output { display: block; padding: 10px 12px; border-radius: 14px 14px 14px 4px; background: #144d37; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wa-message-card [data-wa-status]:empty { display: none; }
+.wa-message-edit { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 0 14px; border: 1px solid #2f2f34; border-radius: 16px; background: transparent; color: #c9c9d0; font: inherit; font-size: 14px; font-weight: 550; text-align: left; cursor: pointer; }
+.wa-message-edit:hover { background: #262629; color: #f2f2f5; }
+.wa-message-edit svg { width: 18px; height: 18px; flex: none; color: #25d366; }
+.crm-lead-drawer .wa-message-edit { margin: 10px 0 0; }
