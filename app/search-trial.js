@@ -1,4 +1,4 @@
-import { dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=cidade-20261216";
+import { dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=insta-20261216";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
@@ -247,8 +247,48 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     syncStageControls();
   }
 
+  const contactRefreshes = new Map();
+
   function syncSiteScanStatus() {
-    siteScanStatus.textContent = editingId && siteScans.get(editingId) === "running" ? "Procurando Instagram e WhatsApp no site…" : "";
+    siteScanStatus.textContent = !editingId ? ""
+      : contactRefreshes.get(editingId) === "running" ? "Buscando os contatos dessa empresa…"
+      : siteScans.get(editingId) === "running" ? "Procurando Instagram e WhatsApp no site…" : "";
+  }
+
+  // Leads salvos por versões antigas não têm contato nenhum: buscamos de novo na primeira vez que abrem.
+  async function refreshLeadContacts(lead) {
+    const contact = readLeadContact(lead);
+    if (contact.phone || contact.website || contact.mapsUrl || contact.instagram || contact.whatsapp
+      || !lead.id.startsWith("vps:") || !trialUser || !syncClient || contactRefreshes.has(lead.id)) return;
+    const session = revision;
+    contactRefreshes.set(lead.id, "running");
+    syncSiteScanStatus();
+    try {
+      const token = await trialUser.getIdToken();
+      const response = await fetch("/api/search-trial", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshLead: lead.id }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!response.ok) throw new Error("lead-refresh-failed");
+      const { lead: found } = await response.json();
+      if (session !== revision || !found) return;
+      const fresh = readLeadContact(found);
+      let updatedLead;
+      await updateSaved((leads) => {
+        const index = leads.findIndex((item) => item.id === lead.id);
+        if (index === -1) return leads;
+        updatedLead = { ...leads[index], ...fresh };
+        return leads.with(index, updatedLead);
+      });
+      if (updatedLead && session === revision) scanLeadSite(updatedLead);
+    } catch {
+      // Fica como está; tentamos de novo na próxima vez que o app abrir.
+    } finally {
+      contactRefreshes.set(lead.id, "done");
+      syncSiteScanStatus();
+    }
   }
 
   // O Google não informa o Instagram: na primeira vez que o lead abre, procuramos no site da empresa.
@@ -300,6 +340,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     drawerTitle.focus();
     syncSiteScanStatus();
     scanLeadSite(lead);
+    refreshLeadContacts(lead);
   }
 
   function leadSource(lead) { return readLeadContact(lead).source ?? (lead.id.startsWith("vps:") ? "Busca" : "Busca de teste"); }

@@ -1,5 +1,5 @@
 const MAP_HOSTS = new Set(["google.com", "www.google.com", "maps.google.com", "maps.app.goo.gl"]);
-const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com", "m.instagram.com"]);
+const INSTAGRAM_HOSTS = new Set(["instagram.com", "www.instagram.com", "m.instagram.com", "instagr.am", "www.instagr.am"]);
 const INSTAGRAM_NON_PROFILES = new Set(["about", "accounts", "direct", "explore", "p", "reel", "reels", "stories", "tv"]);
 
 function plainText(value, limit) {
@@ -69,7 +69,10 @@ function instagramProfile(value) {
   if (raw.includes("/")) {
     const url = webURL(raw);
     if (!url || !INSTAGRAM_HOSTS.has(url.hostname) || url.port) return null;
-    handle = url.pathname.slice(1).replace(/\/$/u, "");
+    // "/loja/", "/loja/reels/", "/loja/profilecard/" e "/_u/loja" são todos o perfil "loja".
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts[0] === "_u") parts.shift();
+    handle = parts[0] ?? "";
   }
   return /^[a-z0-9_.]{1,30}$/iu.test(handle) && /[a-z0-9_]/iu.test(handle)
     && !INSTAGRAM_NON_PROFILES.has(handle.toLowerCase())

@@ -6,6 +6,7 @@ import { ensureCaktoSchema, getAccountPlan, reserveSearchUsage, adjustSearchUsag
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { fetchQuantity, rememberSeen, withoutSeen } from '../server/search-seen.mjs';
 import { findSiteContacts } from '../server/site-contacts.mjs';
+import { refreshLead } from '../server/lead-refresh.mjs';
 
 const maxSearchQuantity = 900;
 // O servidor de busca faz uma pesquisa no Google para cada 60 empresas pedidas.
@@ -125,6 +126,11 @@ export function createSearchTrialHandler({ env = process.env, fetchSearch = fetc
       const input = await readJsonLimited(request, 4_000);
       // Procurar Instagram e WhatsApp no site de um lead não é uma busca: não gasta a cota de empresas.
       if (typeof input?.siteContacts === 'string') return Response.json(await findSiteContacts(input.siteContacts), { headers });
+      if (typeof input?.refreshLead === 'string') {
+        if (account.mode !== 'live') return Response.json({ lead: null }, { headers });
+        return Response.json(await refreshLead(sql, claims.sub, input.refreshLead,
+          (criteria) => fetchVPSResults(criteria, env, fetchSearch, 20_000)), { headers });
+      }
       const criteria = readCriteria(input, account.limits.companies);
       if (!criteria) return Response.json({ error: 'invalid-search' }, { status: 400, headers });
       const usedAfterReserve = await reserveSearchUsage(sql, claims.sub, account.usage.period, criteria.quantity, account.limits.companies);

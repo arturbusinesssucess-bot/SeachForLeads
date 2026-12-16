@@ -1,4 +1,4 @@
-import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=cidade-20261216";
+import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=insta-20261216";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");

@@ -89,3 +89,10 @@ test("a cidade sai do endereço do Google", async () => {
   const full = "Rua X, 1 - Centro, Salvador - BA, 40000-000, Brasil";
   assert.equal(leadLocation({ location: full, address: full }), full);
 });
+
+test("link de Instagram no campo de site vira Instagram, em qualquer formato de perfil", () => {
+  for (const website of ["https://www.instagram.com/loja.x/reels/", "https://instagram.com/_u/loja.x", "https://www.instagram.com/loja.x/profilecard/?igsh=abc", "https://instagr.am/loja.x"]) {
+    assert.deepEqual(readLeadContact({ website }), { instagram: "https://www.instagram.com/loja.x/" });
+  }
+  assert.equal(readLeadContact({ website: "https://www.instagram.com/p/Cabc/" }).instagram, undefined);
+});
