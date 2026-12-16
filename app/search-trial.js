@@ -475,7 +475,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const requestSearch = () => fetch("/api/search-trial", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, onlyNew: form.querySelector("#search-only-new")?.checked === true }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
       });
       let response = await requestSearch();
@@ -498,7 +498,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         }
         throw new Error("search-response");
       }
-      const { leads, mode, usage } = payload;
+      const { leads, mode, usage, skipped } = payload;
       if (usage && accessPlan) {
         accessPlan = { ...accessPlan, usage };
         syncSearchQuantity();
@@ -517,6 +517,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         localStorage.setItem(lastSearchKey(uid), JSON.stringify({ leads: batch, scope, mode }));
       } catch { /* The results remain available while this page is open. */ }
       renderResults(batch, scope, mode);
+      if (Number.isInteger(skipped) && skipped > 0) {
+        resultStatus.textContent = batch.length
+          ? skipped === 1 ? "1 empresa que você já tinha recebido ficou de fora e não gastou o seu limite." : `${countFormat.format(skipped)} empresas que você já tinha recebido ficaram de fora e não gastaram o seu limite.`
+          : "Você já recebeu todas as empresas que encontramos nessa busca, e nada foi descontado. Tente outra cidade ou outro tipo de empresa. Para ver as mesmas de novo, desmarque “Só empresas novas”.";
+      }
     } catch (error) {
       if (pendingSearch !== controller) return;
       status.textContent = error?.message === "monthly-limit"

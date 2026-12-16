@@ -138,3 +138,9 @@ body.dashboard-app.dashboard-app .search-glass-card .search-field :is(input, .ap
 @media (prefers-reduced-motion: reduce) {
   .product-app .search-glass-card * { transition-duration: .01ms !important; }
 }
+
+.search-only-new { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; box-sizing: border-box; padding: 6px 2px; cursor: pointer; }
+.search-only-new input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: #f2f2f5; cursor: pointer; }
+.search-only-new span { display: grid; gap: 2px; }
+.search-only-new strong { font-size: 14px; font-weight: 600; }
+.search-only-new small { color: var(--card-muted, #a9a9b1); font-size: 12px; line-height: 1.45; }

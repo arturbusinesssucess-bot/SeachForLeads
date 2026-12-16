@@ -1,10 +1,10 @@
-const CACHE_NAME = "sfl-pwa-v88";
+const CACHE_NAME = "sfl-pwa-v89";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
-  "/app/app.js?v=wa-message-20261215",
+  "/app/app.js?v=only-new-20261215",
   "/app/toast.js?v=app-toast-20261214",
-  "/app/search-trial.js?v=wa-message-20261215",
+  "/app/search-trial.js?v=only-new-20261215",
   "/app/whatsapp-message.js?v=1",
   "/public/whatsapp-message.v1.css?v=1",
   "/app/settings.js?v=app-toast-20261214",
@@ -31,7 +31,7 @@ const APP_SHELL = [
   "/public/neon-auth-client.v1.js",
   "/public/app-mobile.v1.css?v=mobile-more-20261127",
   "/public/app-toast.v1.css?v=app-toast-20261214",
-  "/public/search-form-redesign.v1.css?v=quantities-20261215",
+  "/public/search-form-redesign.v1.css?v=only-new-20261215",
   "/public/app-referrals.v1.js?v=app-toast-20261214",
   "/public/mobile-glass-restore.v1.css?v=lead-drawer-20261215",
   "/public/mobile-polish.v1.css?v=mobile-polish-20261215",

@@ -84,6 +84,9 @@ export async function POST(request) {
         deleted_search_usage AS (
           DELETE FROM sfl_cakto_search_usage WHERE user_id = ${claims.sub} RETURNING 1
         ),
+        deleted_search_seen AS (
+          DELETE FROM sfl_search_seen WHERE user_id = ${claims.sub} RETURNING 1
+        ),
         deleted_feedback AS (
           DELETE FROM sfl_user_feedback WHERE user_id = ${claims.sub} RETURNING 1
         ),

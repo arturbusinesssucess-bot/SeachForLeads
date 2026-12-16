@@ -4,6 +4,7 @@ import { AdminError } from '../server/admin-auth.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
 import { ensureCaktoSchema, getAccountPlan, reserveSearchUsage, adjustSearchUsage } from '../server/cakto-billing.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
+import { fetchQuantity, rememberSeen, withoutSeen } from '../server/search-seen.mjs';
 
 const maxSearchQuantity = 900;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
@@ -19,7 +20,8 @@ function readCriteria(input, planLimit) {
   if (input.cityId === null ? input.cityName !== null
     : !Number.isInteger(input.cityId) || !/^\d{7}$/.test(String(input.cityId)) || !validText(input.cityName, 75)) return null;
   return { niche: input.niche.trim(), state: input.state, stateName: input.stateName.trim(),
-    cityId: input.cityId, cityName: input.cityName?.trim() ?? null, quantity: input.quantity };
+    cityId: input.cityId, cityName: input.cityName?.trim() ?? null, quantity: input.quantity,
+    onlyNew: input.onlyNew === true };
 }
 
 function makeResults({ niche, state, stateName, cityId, cityName, quantity }) {
@@ -92,9 +94,15 @@ export function createSearchTrialHandler({ env = process.env, fetchSearch = fetc
           usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
       }
       try {
-        const leads = await fetchVPSResults(criteria, env, fetchSearch);
+        // O histórico é um extra: se ele falhar, a busca sai como sempre saiu.
+        let fetchCount = criteria.quantity;
+        if (criteria.onlyNew) fetchCount = await fetchQuantity(sql, claims.sub, criteria).catch(() => criteria.quantity);
+        const found = await fetchVPSResults({ ...criteria, quantity: fetchCount }, env, fetchSearch);
+        const fresh = criteria.onlyNew ? await withoutSeen(sql, claims.sub, found).catch(() => found) : found;
+        const leads = fresh.slice(0, criteria.quantity);
         await adjustSearchUsage(sql, claims.sub, account.usage.period, leads.length - criteria.quantity);
-        return Response.json({ mode: account.mode, leads, plan: account.plan,
+        await rememberSeen(sql, claims.sub, criteria, leads).catch(() => {});
+        return Response.json({ mode: account.mode, leads, skipped: found.length - fresh.length, plan: account.plan,
           usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
       } catch {
         await adjustSearchUsage(sql, claims.sub, account.usage.period, -criteria.quantity).catch(() => {});

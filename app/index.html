@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="/public/app-toast.v1.css?v=app-toast-20261214" />
     <link rel="stylesheet" href="/public/app-icons/icons.css?v=duotone-filled-20261212" />
     <link rel="stylesheet" href="/public/app-icons/duotone-filled-app.css?v=duotone-filled-20261212" />
-    <link rel="stylesheet" href="/public/search-form-redesign.v1.css?v=quantities-20261215" />
+    <link rel="stylesheet" href="/public/search-form-redesign.v1.css?v=only-new-20261215" />
     <link rel="stylesheet" href="/public/app-shell.v4.css?v=2" />
     <link rel="stylesheet" href="/public/app-cards.v1.css?v=3" />
     <script type="module" src="rail-signout.js?v=1"></script>
@@ -258,6 +258,7 @@
               </div>
               <p class="search-field-help" id="search-quantity-help" role="status" aria-live="polite">A quantidade segue as empresas restantes do seu plano.</p>
               <p class="search-field-help" id="trial-search-notice" hidden>Modo de teste. Os resultados são fictícios; a cota de empresas segue seu plano.</p>
+              <label class="search-only-new"><input id="search-only-new" type="checkbox" checked><span><strong>Só empresas novas</strong><small>Deixa de fora as que você já recebeu em outras buscas. Elas não gastam o seu limite.</small></span></label>
               <button class="search-clean-submit app-button app-button--primary" type="submit"><svg xmlns="http://www.w3.org/2000/svg" class="app-button-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#search"></use></svg><span class="app-button-label">Buscar empresas</span></button>
               <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
             </form>
@@ -612,7 +613,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=wa-message-20261215"></script>
+    <script type="module" src="app.js?v=only-new-20261215"></script>
   </body>
 </html>
 

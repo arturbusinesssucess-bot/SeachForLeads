@@ -73,6 +73,14 @@ export async function ensureCaktoSchema(sql) {
         updated_at timestamptz NOT NULL DEFAULT now(),
         PRIMARY KEY (user_id, period)
       )`;
+      await sql`CREATE TABLE IF NOT EXISTS sfl_search_seen (
+        user_id text NOT NULL,
+        scope text NOT NULL,
+        lead_id text NOT NULL,
+        seen_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (user_id, scope, lead_id)
+      )`;
+      await sql`CREATE INDEX IF NOT EXISTS sfl_search_seen_lead_idx ON sfl_search_seen (user_id, lead_id)`;
     })().catch((error) => { schemaReady = undefined; throw error; });
   }
   await schemaReady;
