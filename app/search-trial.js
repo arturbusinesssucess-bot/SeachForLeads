@@ -1,4 +1,4 @@
-import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=telefone-20261216";
+import { dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=cidade-20261216";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
@@ -311,14 +311,14 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const row = document.createElement("tr");
       row.dataset.leadId = lead.id;
       row.dataset.company = lead.company;
-      row.dataset.city = lead.location;
+      row.dataset.city = leadLocation(lead);
       row.dataset.category = lead.category;
       const { website } = readLeadContact(lead);
       if (website) row.dataset.website = website;
       row.dataset.status = lead.stage;
       row.dataset.contacted = String(lead.contacted === true);
       if (typeof lead.savedAt === "string") row.dataset.savedAt = lead.savedAt;
-      for (const value of [lead.company, lead.location, leadSource(lead), stageLabels.get(lead.stage) || "Outros"]) row.insertCell().textContent = value;
+      for (const value of [lead.company, leadLocation(lead), leadSource(lead), stageLabels.get(lead.stage) || "Outros"]) row.insertCell().textContent = value;
       items.append(row);
     }
     rows.replaceChildren(items);
@@ -510,7 +510,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const category = item.querySelector("[data-result-category]");
       category.textContent = lead.category;
       category.hidden = !lead.category || lead.category === niche;
-      item.querySelector("[data-result-location]").textContent = /^[A-Z]{2}$/u.test(lead.location) ? `${lead.location}, cidade não informada` : lead.location;
+      item.querySelector("[data-result-location]").textContent = /^[A-Z]{2}$/u.test(leadLocation(lead)) ? `${leadLocation(lead)}, cidade não informada` : leadLocation(lead);
       const phone = item.querySelector("[data-result-phone]");
       phone.textContent = contact.phone ?? "Sem telefone informado";
       phone.dataset.missing = String(!contact.phone);
@@ -524,7 +524,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       whatsapp.hidden = !whatsappNumber;
       if (whatsappNumber) whatsapp.href = `https://wa.me/${whatsappNumber.slice(1)}`;
       whatsapp.dataset.waCompany = lead.company;
-      whatsapp.dataset.waLocation = lead.location;
+      whatsapp.dataset.waLocation = leadLocation(lead);
       const website = item.querySelector("[data-result-website]");
       website.hidden = !contact.website;
       if (contact.website) website.href = contact.website;
@@ -751,7 +751,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   exportButton.addEventListener("click", () => {
     if (!uid || !saved.length) return;
     const labels = new Map(getPipeline().map((stage) => [stage.key, stage.label]));
-    const records = [["Empresa", "Localização", "Origem", "Etapa"], ...saved.map((lead) => [lead.company, lead.location, leadSource(lead), labels.get(lead.stage) || "Outros"])];
+    const records = [["Empresa", "Localização", "Origem", "Etapa"], ...saved.map((lead) => [lead.company, leadLocation(lead), leadSource(lead), labels.get(lead.stage) || "Outros"])];
     const csv = records.map((row) => row.map(csvCell).join(";")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");

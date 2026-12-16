@@ -1,4 +1,4 @@
-import { callLeadPhone, dialLeadPhone, readLeadContact } from "../shared/lead-contact.mjs?v=telefone-20261216";
+import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=cidade-20261216";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");
@@ -78,7 +78,7 @@ export function initializeLeadDetails() {
       const href = urls[link.dataset.leadAction];
       if (link.dataset.leadAction === "whatsapp") {
         link.dataset.waCompany = lead.company;
-        link.dataset.waLocation = lead.location;
+        link.dataset.waLocation = leadLocation(lead);
       }
       if (href) {
         link.href = href;
@@ -107,7 +107,7 @@ export function initializeLeadDetails() {
     companyFields.replaceChildren();
     const timestamp = Date.parse(lead.savedAt);
     addField(companyFields, "Categoria", lead.category || "Não informada");
-    addField(companyFields, "Cidade/Estado", lead.location || "Não informada");
+    addField(companyFields, "Cidade/Estado", leadLocation(lead) || "Não informada");
     addField(companyFields, "Endereço", contact.address ?? "Não informado", contact.address && urls.maps);
     addField(companyFields, "Telefone", contact.phone ?? "Não informado", urls.call);
     addField(companyFields, "Site", contact.website ? new URL(contact.website).hostname : "Não informado", contact.website);

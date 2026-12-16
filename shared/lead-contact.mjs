@@ -108,3 +108,22 @@ export function leadMapURL(lead, contact) {
   const query = new URLSearchParams({ api: "1", query: `${lead.company}, ${contact.address || lead.location}` });
   return `https://www.google.com/maps/search/?${query}`;
 }
+
+const STATES = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO";
+const CITY_STATE = new RegExp(`([^,–-]+(?:-[^,–\\s][^,–-]*)*)\\s+[-–]\\s+(${STATES.replaceAll(" ", "|")})(?=\\s*(?:,|$))`, "gu");
+
+// O endereço do Google termina em "Cidade - UF". Devolve "Cidade, UF".
+function cityFromAddress(value) {
+  const address = plainText(value, 300);
+  const match = address && [...address.matchAll(CITY_STATE)].at(-1);
+  return match ? `${match[1].trim()}, ${match[2]}` : null;
+}
+
+// A localização a mostrar: nunca só o estado quando dá para saber a cidade.
+export function leadLocation(lead, { cityName, state } = {}) {
+  const location = typeof lead.location === "string" ? lead.location.trim() : "";
+  const city = cityFromAddress(lead.address) ?? cityFromAddress(location);
+  if (city) return location.includes(city.slice(0, -4)) ? location : city;
+  const onlyState = !location || !/[,\d]/u.test(location) && (/^[A-Z]{2}$/u.test(location) || /^bras[ií]l$/iu.test(location));
+  return onlyState && cityName ? `${cityName}, ${state}` : location;
+}

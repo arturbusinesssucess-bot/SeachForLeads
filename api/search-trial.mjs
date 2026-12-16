@@ -1,4 +1,4 @@
-import { hasLikelyWhatsapp, readLeadContact } from '../shared/lead-contact.mjs';
+import { hasLikelyWhatsapp, leadLocation, readLeadContact } from '../shared/lead-contact.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { AdminError } from '../server/admin-auth.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
@@ -85,7 +85,7 @@ async function fetchVPSResults(criteria, env, fetchSearch, timeout) {
   for (const lead of leads.slice(0, criteria.quantity)) {
     if (!validText(lead?.id, 300) || !validText(lead.company, 160) || !validText(lead.location, 100)) throw new Error('invalid-search-result');
     const id = `vps:${lead.id.trim()}`;
-    results.set(id, { id, company: lead.company.trim(), location: lead.location.trim(),
+    results.set(id, { id, company: lead.company.trim(), location: leadLocation(lead, criteria).slice(0, 100),
       category: validText(lead.category, 100) ? lead.category.trim() : criteria.niche,
       ...readLeadContact(lead), ...publishedWhatsapp(lead), stage: 'new', contacted: false });
   }

@@ -73,3 +73,19 @@ test("texto que não é telefone continua de fora", () => {
     assert.equal(readLeadContact({ phone }).phone, undefined);
   }
 });
+
+test("a cidade sai do endereço do Google", async () => {
+  const { leadLocation } = await import("./lead-contact.mjs");
+  const cases = [
+    [{ location: "SP", address: "Rua das Flores, 123 - Centro, Campinas - SP, 13010-000, Brasil" }, "Campinas, SP"],
+    [{ location: "BA", address: "Salvador - BA, Brasil" }, "Salvador, BA"],
+    [{ location: "SC", address: "Av. Brasil, 10 - Centro, Balneário Camboriú - SC" }, "Balneário Camboriú, SC"],
+    [{ location: "RS", address: "R. A, 5, Não-Me-Toque - RS, 99470-000" }, "Não-Me-Toque, RS"],
+    [{ location: "Campinas, SP" }, "Campinas, SP"],
+  ];
+  for (const [lead, expected] of cases) assert.equal(leadLocation(lead), expected);
+  assert.equal(leadLocation({ location: "BA" }, { cityName: "Salvador", state: "BA" }), "Salvador, BA");
+  assert.equal(leadLocation({ location: "BA" }), "BA");
+  const full = "Rua X, 1 - Centro, Salvador - BA, 40000-000, Brasil";
+  assert.equal(leadLocation({ location: full, address: full }), full);
+});
