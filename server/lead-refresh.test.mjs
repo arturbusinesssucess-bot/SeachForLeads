@@ -34,3 +34,13 @@ test('se o Google falhar, dá para tentar de novo depois', async () => {
   await assert.rejects(refreshLead(sql, 'u1', 'vps:abc', async () => { throw new Error('fora'); }));
   assert.equal(done.size, 0);
 });
+test('acha a empresa pelo nome quando o Google trocou o id', async () => {
+  const { sql } = setup(saved);
+  const leads = [{ id: 'vps:novo', company: 'Pousada e Restaurante Casarão de Pedra', phone: '(73) 3259-2029' }, { id: 'vps:x', company: 'Hotel Sol' }];
+  assert.deepEqual(await refreshLead(sql, 'u1', 'vps:abc', async () => leads), { lead: { phone: '(73) 3259-2029' } });
+});
+test('com duas empresas parecidas, não chuta', async () => {
+  const { sql } = setup(saved);
+  const leads = [{ id: 'vps:a', company: 'Pousada Casarão de Pedra' }, { id: 'vps:b', company: 'Bar Casarão de Pedra' }];
+  assert.deepEqual(await refreshLead(sql, 'u1', 'vps:abc', async () => leads), { lead: null });
+});

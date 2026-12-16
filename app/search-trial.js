@@ -252,7 +252,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   function syncSiteScanStatus() {
     siteScanStatus.textContent = !editingId ? ""
       : contactRefreshes.get(editingId) === "running" ? "Buscando os contatos dessa empresa…"
-      : siteScans.get(editingId) === "running" ? "Procurando Instagram e WhatsApp no site…" : "";
+      : siteScans.get(editingId) === "running" ? "Procurando Instagram e WhatsApp no site…"
+      : contactRefreshes.get(editingId) === "missing" ? "Não encontramos os contatos dessa empresa no Google." : "";
   }
 
   // Leads salvos por versões antigas não têm contato nenhum: buscamos de novo na primeira vez que abrem.
@@ -261,6 +262,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     if (contact.phone || contact.website || contact.mapsUrl || contact.instagram || contact.whatsapp
       || !lead.id.startsWith("vps:") || !trialUser || !syncClient || contactRefreshes.has(lead.id)) return;
     const session = revision;
+    let outcome = "done";
     contactRefreshes.set(lead.id, "running");
     syncSiteScanStatus();
     try {
@@ -273,6 +275,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       });
       if (!response.ok) throw new Error("lead-refresh-failed");
       const { lead: found } = await response.json();
+      if (!found) outcome = "missing";
       if (session !== revision || !found) return;
       const fresh = readLeadContact(found);
       let updatedLead;
@@ -286,7 +289,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     } catch {
       // Fica como está; tentamos de novo na próxima vez que o app abrir.
     } finally {
-      contactRefreshes.set(lead.id, "done");
+      contactRefreshes.set(lead.id, outcome);
       syncSiteScanStatus();
     }
   }
@@ -507,6 +510,44 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     }
   }
 
+  // O Google não informa o Instagram: procuramos no site de cada empresa assim que a busca chega,
+  // para o resultado já aparecer com os botões e ir completo para o CRM.
+  async function completeResultContacts() {
+    const batch = resultButtons;
+    const session = revision;
+    if (!trialUser) return;
+    const queue = [...batch.values()].filter(({ lead }) => lead.id.startsWith("vps:") && !lead.siteScanned && readLeadContact(lead).website);
+    const worker = async () => {
+      while (queue.length && batch === resultButtons && session === revision) {
+        const { lead, row } = queue.shift();
+        try {
+          const token = await trialUser.getIdToken();
+          const response = await fetch("/api/search-trial", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ siteContacts: readLeadContact(lead).website }),
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) continue;
+          const found = readLeadContact(await response.json());
+          if (found.instagram && !readLeadContact(lead).instagram) lead.instagram = found.instagram;
+          if (found.whatsapp) lead.whatsapp = found.whatsapp;
+          const contact = readLeadContact(lead);
+          for (const [selector, href] of [
+            ["[data-result-instagram]", contact.instagram],
+            ["[data-result-whatsapp]", contact.whatsapp && `https://wa.me/${contact.whatsapp.slice(1)}`],
+          ]) {
+            const link = row.querySelector(selector);
+            if (link && href) { link.href = href; link.hidden = false; }
+          }
+        } catch {
+          // Esse fica sem o extra; o app tenta de novo quando o lead for aberto no CRM.
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+  }
+
   function setContactLink(link, href, unavailable) {
     if (href) {
       link.href = href;
@@ -583,6 +624,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       items.append(item);
     }
     results.replaceChildren(items);
+    completeResultContacts();
     document.querySelector("#trial-results-summary").textContent = niche;
     document.querySelector("#trial-results-place").textContent = [...place, ...(mode === "trial" ? ["Resultados fictícios do teste"] : [])].join(" · ");
     document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);
