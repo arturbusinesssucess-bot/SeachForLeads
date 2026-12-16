@@ -668,3 +668,6 @@ body.dashboard-app.dashboard-app #crm-lead-board .crm-board-column[data-crm-drop
     body.dashboard-app.dashboard-app dialog#crm-lead-drawer { scrollbar-width: thin !important; scrollbar-color: #4a494e transparent !important; }
   }
 }
+
+.crm-site-scan { margin: 10px 0 0; color: var(--workspace-muted, #aaaab2); font-size: 12px; }
+.crm-site-scan:empty { display: none; }

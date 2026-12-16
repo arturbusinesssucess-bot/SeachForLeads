@@ -5,6 +5,7 @@ import { readJsonLimited } from '../server/request-body.mjs';
 import { ensureCaktoSchema, getAccountPlan, reserveSearchUsage, adjustSearchUsage } from '../server/cakto-billing.mjs';
 import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { fetchQuantity, rememberSeen, withoutSeen } from '../server/search-seen.mjs';
+import { findSiteContacts } from '../server/site-contacts.mjs';
 
 const maxSearchQuantity = 900;
 // O servidor de busca faz uma pesquisa no Google para cada 60 empresas pedidas.
@@ -110,7 +111,10 @@ export function createSearchTrialHandler({ env = process.env, fetchSearch = fetc
       }, { headers });
       if (request.method !== 'POST') return Response.json({ error: 'METHOD_NOT_ALLOWED' }, { status: 405, headers });
       if (!account.access) return Response.json({ error: 'PLAN_REQUIRED', available: false }, { status: 403, headers });
-      const criteria = readCriteria(await readJsonLimited(request, 4_000), account.limits.companies);
+      const input = await readJsonLimited(request, 4_000);
+      // Procurar Instagram e WhatsApp no site de um lead não é uma busca: não gasta a cota de empresas.
+      if (typeof input?.siteContacts === 'string') return Response.json(await findSiteContacts(input.siteContacts), { headers });
+      const criteria = readCriteria(input, account.limits.companies);
       if (!criteria) return Response.json({ error: 'invalid-search' }, { status: 400, headers });
       const usedAfterReserve = await reserveSearchUsage(sql, claims.sub, account.usage.period, criteria.quantity, account.limits.companies);
       if (usedAfterReserve === null) return Response.json({

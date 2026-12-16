@@ -148,6 +148,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   let deletingLead = false;
   let resultButtons = new Map();
   let revision = 0;
+  const siteScans = new Map();
+  const siteScanStatus = document.createElement("p");
+  siteScanStatus.className = "crm-site-scan";
+  siteScanStatus.setAttribute("role", "status");
+  document.querySelector("#crm-contact-actions").after(siteScanStatus);
   const followUp = initializeFollowUp({
     openLead: (id) => openLead(id),
     onError: () => showToast("Não foi possível salvar o lembrete. Verifique sua conexão e tente novamente.", "error"),
@@ -241,6 +246,48 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     syncStageControls();
   }
 
+  function syncSiteScanStatus() {
+    siteScanStatus.textContent = editingId && siteScans.get(editingId) === "running" ? "Procurando Instagram e WhatsApp no site…" : "";
+  }
+
+  // O Google não informa o Instagram: na primeira vez que o lead abre, procuramos no site da empresa.
+  async function scanLeadSite(lead) {
+    const { website } = readLeadContact(lead);
+    if (!website || lead.siteScanned || !lead.id.startsWith("vps:") || !trialUser || !syncClient || siteScans.has(lead.id)) return;
+    const session = revision;
+    siteScans.set(lead.id, "running");
+    syncSiteScanStatus();
+    try {
+      const token = await trialUser.getIdToken();
+      const response = await fetch("/api/search-trial", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ siteContacts: website }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("site-scan-failed");
+      const { instagram, whatsapp } = await response.json();
+      if (session !== revision) return;
+      await updateSaved((leads) => {
+        const index = leads.findIndex((item) => item.id === lead.id);
+        if (index === -1) return leads;
+        const current = leads[index];
+        const found = readLeadContact({ instagram, whatsapp });
+        return leads.with(index, {
+          ...current,
+          siteScanned: true,
+          ...(found.instagram && !readLeadContact(current).instagram ? { instagram: found.instagram } : {}),
+          ...(found.whatsapp ? { whatsapp: found.whatsapp } : {}),
+        });
+      });
+    } catch {
+      // Fica sem o extra; tentamos de novo na próxima vez que o app abrir.
+    } finally {
+      siteScans.set(lead.id, "done");
+      syncSiteScanStatus();
+    }
+  }
+
   function openLead(id, findReturnFocus) {
     const lead = saved.find((item) => item.id === id);
     if (!lead) return;
@@ -250,6 +297,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     renderLeadDetails(lead);
     if (!drawer.open) drawer.showModal();
     drawerTitle.focus();
+    syncSiteScanStatus();
+    scanLeadSite(lead);
   }
 
   function leadSource(lead) { return readLeadContact(lead).source ?? (lead.id.startsWith("vps:") ? "Busca" : "Busca de teste"); }
