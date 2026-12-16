@@ -1,4 +1,4 @@
-import { dialLeadPhone, readLeadContact } from "../shared/lead-contact.mjs?v=contacts-20261215";
+import { callLeadPhone, dialLeadPhone, readLeadContact } from "../shared/lead-contact.mjs?v=telefone-20261216";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");
@@ -69,7 +69,7 @@ export function initializeLeadDetails() {
     const dial = dialLeadPhone(contact.phone);
     const urls = {
       whatsapp: contact.whatsapp || dial ? `https://wa.me/${(contact.whatsapp ?? dial).slice(1)}` : null,
-      call: dial ? `tel:${dial}` : null,
+      call: contact.phone ? `tel:${callLeadPhone(contact.phone)}` : null,
       maps: contact.mapsUrl,
       instagram: contact.instagram,
       website: contact.website,
@@ -96,7 +96,7 @@ export function initializeLeadDetails() {
       : `${amountFormat.format(contact.reviewCount)} ${contact.reviewCount === 1 ? "avaliação" : "avaliações"}${reviewSource}`;
     leadSignals = [
       [websiteLabel, contact.website ? "check" : "missing"],
-      [dial ? "Telefone informado" : "Telefone não informado", dial ? "check" : "missing"],
+      [contact.phone ? "Telefone informado" : "Telefone não informado", contact.phone ? "check" : "missing"],
       [rating === undefined ? "Avaliação não informada" : `Avaliação ${rating}`, "star", rating],
       [reviews, "star"],
       [contact.instagram ? "Instagram informado" : "Instagram não informado", contact.instagram ? "check" : "missing"],

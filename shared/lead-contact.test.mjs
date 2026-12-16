@@ -53,3 +53,23 @@ test("unsafe links are ignored", () => {
   assert.equal(c.website, undefined);
   assert.equal(c.instagram, undefined);
 });
+
+test("números que o Google publica sem DDD, 4004 ou com traço especial aparecem", () => {
+  for (const phone of ["4004-1234", "3003 1234", "3333-1234", "99999-1234", "0800 722 1234"]) {
+    assert.equal(readLeadContact({ phone }).phone, phone);
+  }
+  assert.equal(readLeadContact({ phone: "(71) 99999\u20111234" }).phone, "(71) 99999-1234");
+  assert.equal(readLeadContact({ phone: "(71)\u00a099999\u20131234", whatsapp: true }).whatsapp, "+5571999991234");
+});
+
+test("4004 e 0800 não ganham botão de WhatsApp", () => {
+  for (const phone of ["4004-1234", "0800 722 1234"]) {
+    assert.equal(readLeadContact({ phone, whatsapp: phone }).whatsapp, undefined);
+  }
+});
+
+test("texto que não é telefone continua de fora", () => {
+  for (const phone of ["123", "ligue já", "<b>12345678</b>"]) {
+    assert.equal(readLeadContact({ phone }).phone, undefined);
+  }
+});

@@ -1,4 +1,4 @@
-import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=contacts-20261215";
+import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=telefone-20261216";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";

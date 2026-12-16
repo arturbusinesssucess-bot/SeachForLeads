@@ -18,11 +18,26 @@ function webURL(value) {
   } catch { return null; }
 }
 
-export function dialLeadPhone(value) {
-  const phone = plainText(value, 30);
+// O telefone como o Google publicou, com traços e espaços especiais trocados pelos comuns.
+function phoneText(value) {
+  if (typeof value !== "string") return null;
+  const phone = plainText(value.replace(/[‐-―−]/gu, "-").replace(/[​-‏⁠]/gu, "").replace(/\s+/gu, " "), 30);
   if (!phone || !/^\+?[\d(). -]+$/u.test(phone)) return null;
   const digits = phone.replace(/\D/gu, "");
-  if (digits.length < 8 || digits.length > 15) return null;
+  return digits.length < 8 || digits.length > 15 ? null : phone;
+}
+
+// Para o link de ligar: inclui 4004, 0800 e números sem DDD, que não têm formato internacional.
+export function callLeadPhone(value) {
+  const phone = phoneText(value);
+  return phone ? dialLeadPhone(phone) ?? phone.replace(/\D/gu, "") : null;
+}
+
+export function dialLeadPhone(value) {
+  const phone = phoneText(value);
+  if (!phone) return null;
+  const digits = phone.replace(/\D/gu, "");
+  if (/^(?:55)?0?[3589]00/u.test(digits)) return null;
   if (phone.startsWith("+") || /^55\d{10,11}$/u.test(digits)) return `+${digits}`;
   return digits.length === 10 || digits.length === 11 ? `+55${digits}` : null;
 }
@@ -42,7 +57,7 @@ function whatsappNumber(value) {
 // um número diferente do telefone só pode ter vindo de um link de WhatsApp da empresa.
 export function hasLikelyWhatsapp(lead) {
   const number = lead.whatsapp;
-  if (!number) return false;
+  if (!number || !dialLeadPhone(number)) return false;
   if (/^\+55[1-9]{2}9\d{8}$/u.test(number)) return true;
   return number !== dialLeadPhone(lead.phone);
 }
@@ -65,7 +80,7 @@ export function readLeadContact(lead) {
   const details = {};
   const address = plainText(lead.address, 300);
   const source = plainText(lead.source, 60);
-  const phone = plainText(lead.phone, 30);
+  const phone = phoneText(lead.phone);
   const website = webURL(lead.website);
   // Many businesses list their Instagram or a WhatsApp link as the "site" on Google Maps.
   const siteInstagram = website && INSTAGRAM_HOSTS.has(website.hostname) ? instagramProfile(website.href) : null;
@@ -76,7 +91,7 @@ export function readLeadContact(lead) {
   const instagram = instagramProfile(lead.instagram) ?? instagramProfile(lead.instagramUrl) ?? siteInstagram;
   if (address) details.address = address;
   if (source) details.source = source;
-  if (dialLeadPhone(phone)) details.phone = phone;
+  if (phone) details.phone = phone;
   if (website && !siteInstagram && !siteWhatsapp) details.website = website.href;
   if (map && MAP_HOSTS.has(map.hostname) && (map.hostname.startsWith("maps.") || map.pathname.startsWith("/maps"))) details.mapsUrl = map.href;
   if (whatsapp) details.whatsapp = whatsapp;
