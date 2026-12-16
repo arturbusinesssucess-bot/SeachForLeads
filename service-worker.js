@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v116";
+const CACHE_NAME = "sfl-pwa-v117";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=azul-20261216",
@@ -24,7 +24,7 @@ const APP_SHELL = [
   "/public/app-icons/icons.css?v=duotone-filled-20261212",
   "/public/app-icons/sprite.svg?v=heroicons-1",
   "/public/app-shell.v4.css?v=2",
-  "/public/app-cards.v1.css?v=tiras-20261216",
+  "/public/app-cards.v1.css?v=pasta-vidro-20261216",
   "/app/rail-signout.js?v=1",
   "/app/activity-card.js",
   "/public/app-icons/duotone-filled/sprite.svg?v=duotone-filled-20261212b",
