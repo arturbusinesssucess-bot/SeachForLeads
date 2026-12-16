@@ -601,10 +601,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       if (pendingSearch !== controller) return;
       if (demoExpected) await waitForTrialStep(startedAt, 1100, controller.signal);
       updateSearchLoader("Buscando empresas", demoExpected ? 34 : undefined);
+      const onlyWhatsapp = form.querySelector("#search-only-whatsapp")?.checked === true;
       const requestSearch = () => fetch("/api/search-trial", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ ...input, onlyNew: form.querySelector("#search-only-new")?.checked === true }),
+        body: JSON.stringify({ ...input, onlyNew: form.querySelector("#search-only-new")?.checked === true, onlyWhatsapp }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(125000)]),
       });
       let response = await requestSearch();
@@ -650,6 +651,11 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         resultStatus.textContent = batch.length
           ? skipped === 1 ? "1 empresa que você já tinha recebido ficou de fora e não gastou o seu limite." : `${countFormat.format(skipped)} empresas que você já tinha recebido ficaram de fora e não gastaram o seu limite.`
           : "Você já recebeu todas as empresas que encontramos nessa busca, e nada foi descontado. Tente outra cidade ou outro tipo de empresa. Para ver as mesmas de novo, desmarque “Só empresas novas”.";
+      }
+      if (onlyWhatsapp && !demo && batch.length < input.quantity) {
+        resultStatus.textContent = batch.length
+          ? `Achamos ${countFormat.format(batch.length)} com WhatsApp nessa busca. As outras ficaram de fora e não gastaram o seu limite.`
+          : "Não achamos empresas com WhatsApp nessa busca, e nada foi descontado. Desligue “Só com WhatsApp” ou tente outra região.";
       }
     } catch (error) {
       if (pendingSearch !== controller) return;

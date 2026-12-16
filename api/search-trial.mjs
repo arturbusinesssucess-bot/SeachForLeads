@@ -1,4 +1,4 @@
-import { readLeadContact } from '../shared/lead-contact.mjs';
+import { hasLikelyWhatsapp, readLeadContact } from '../shared/lead-contact.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { AdminError } from '../server/admin-auth.mjs';
 import { readJsonLimited } from '../server/request-body.mjs';
@@ -12,6 +12,8 @@ const maxSearchQuantity = 900;
 // Se a primeira não completa a quantidade, pedimos mais fundo: 3 e depois 7 pesquisas.
 const widerSearches = [180, 420];
 const startWiderSearchBefore = 55_000;
+// Com "só com WhatsApp" parte das empresas fica de fora, então a primeira pesquisa já pede o dobro.
+const whatsappFetchCeiling = 420;
 const searchDeadline = 105_000;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 
@@ -27,7 +29,7 @@ function readCriteria(input, planLimit) {
     : !Number.isInteger(input.cityId) || !/^\d{7}$/.test(String(input.cityId)) || !validText(input.cityName, 75)) return null;
   return { niche: input.niche.trim(), state: input.state, stateName: input.stateName.trim(),
     cityId: input.cityId, cityName: input.cityName?.trim() ?? null, quantity: input.quantity,
-    onlyNew: input.onlyNew === true };
+    onlyNew: input.onlyNew === true, onlyWhatsapp: input.onlyWhatsapp === true };
 }
 
 function makeResults({ niche, state, stateName, cityId, cityName, quantity }) {
@@ -45,7 +47,9 @@ async function findLeads(sql, userId, criteria, env, fetchSearch) {
   // O histórico é um extra: se ele falhar, a busca sai como sempre saiu.
   let first = criteria.quantity;
   if (criteria.onlyNew) first = await fetchQuantity(sql, userId, criteria).catch(() => criteria.quantity);
+  if (criteria.onlyWhatsapp) first = Math.max(first, Math.min(whatsappFetchCeiling, first * 2));
   const found = new Map();
+  let unseen = [];
   let fresh = [];
   for (const depth of [first, ...widerSearches.filter((value) => value > first)]) {
     const elapsed = Date.now() - startedAt;
@@ -59,9 +63,10 @@ async function findLeads(sql, userId, criteria, env, fetchSearch) {
       break;
     }
     const all = [...found.values()];
-    fresh = criteria.onlyNew ? await withoutSeen(sql, userId, all).catch(() => all) : all;
+    unseen = criteria.onlyNew ? await withoutSeen(sql, userId, all).catch(() => all) : all;
+    fresh = criteria.onlyWhatsapp ? unseen.filter(hasLikelyWhatsapp) : unseen;
   }
-  return { leads: fresh.slice(0, criteria.quantity), skipped: found.size - fresh.length };
+  return { leads: fresh.slice(0, criteria.quantity), skipped: found.size - unseen.length };
 }
 
 async function fetchVPSResults(criteria, env, fetchSearch, timeout) {
@@ -82,9 +87,15 @@ async function fetchVPSResults(criteria, env, fetchSearch, timeout) {
     const id = `vps:${lead.id.trim()}`;
     results.set(id, { id, company: lead.company.trim(), location: lead.location.trim(),
       category: validText(lead.category, 100) ? lead.category.trim() : criteria.niche,
-      ...readLeadContact(lead), stage: 'new', contacted: false });
+      ...readLeadContact(lead), ...publishedWhatsapp(lead), stage: 'new', contacted: false });
   }
   return [...results.values()];
+}
+
+// Um link wa.me publicado pela empresa vale mais que o telefone, mesmo se o telefone for fixo.
+function publishedWhatsapp(lead) {
+  const { whatsapp } = readLeadContact({ website: lead.website });
+  return whatsapp ? { whatsapp } : {};
 }
 
 async function authenticate(request) {

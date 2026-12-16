@@ -673,7 +673,7 @@ body.dashboard-app.dashboard-app #crm-lead-board .crm-board-column[data-crm-drop
 .crm-site-scan:empty { display: none; }
 
 /* Controls in the iOS style, in place of the browser's default ones. */
-body.dashboard-app.dashboard-app #search-only-new {
+body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-whatsapp) {
   appearance: none;
   position: relative;
   box-sizing: border-box;
@@ -681,15 +681,15 @@ body.dashboard-app.dashboard-app #search-only-new {
   border: 0; border-radius: 999px; background: #39393d; cursor: pointer;
   transition: background-color 260ms ease;
 }
-body.dashboard-app.dashboard-app #search-only-new::before {
+body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-whatsapp)::before {
   content: "";
   position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
   border-radius: 50%; background: #fff;
   box-shadow: 0 3px 8px rgb(0 0 0 / 25%), 0 1px 1px rgb(0 0 0 / 16%);
   transition: translate 320ms cubic-bezier(.3, 1.25, .5, 1);
 }
-body.dashboard-app.dashboard-app #search-only-new:checked { background: #34c759; }
-body.dashboard-app.dashboard-app #search-only-new:checked::before { translate: 20px 0; }
+body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-whatsapp):checked { background: #34c759; }
+body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-whatsapp):checked::before { translate: 20px 0; }
 
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"] {
   appearance: none;
@@ -712,7 +712,7 @@ body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) inp
   width: 11px; height: 2.5px; margin: 0; border: 0; border-radius: 2px; background: #fff; rotate: none; scale: 1;
 }
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"]:disabled { opacity: .35; cursor: default; }
-body.dashboard-app.dashboard-app :is(#search-only-new, .trial-selection input, .trial-result-choice input):focus-visible { outline: 2px solid #64a8ff; outline-offset: 2px; }
+body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-whatsapp, .trial-selection input, .trial-result-choice input):focus-visible { outline: 2px solid #64a8ff; outline-offset: 2px; }
 
 body.dashboard-app.dashboard-app #trial-stage {
   appearance: none;
@@ -772,7 +772,7 @@ body.dashboard-app.dashboard-app .crm-lead-drawer .crm-contact-link[href]:hover 
 body.dashboard-app.dashboard-app .crm-lead-drawer .crm-contact-link[href]:active { scale: .96; }
 body.dashboard-app.dashboard-app .crm-lead-drawer #trial-stage-form button[type="submit"] { border-radius: 999px; background: #0a84ff; border-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
-  body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-new::before, .trial-selection input, .trial-result-choice input, .trial-selection input::before, .trial-result-choice input::before, #trial-stage::picker(select), .crm-follow-up button, .crm-contact-link) { transition: none !important; }
+  body.dashboard-app.dashboard-app :is(#search-only-new, #search-only-new::before, #search-only-whatsapp, #search-only-whatsapp::before, .trial-selection input, .trial-result-choice input, .trial-selection input::before, .trial-result-choice input::before, #trial-stage::picker(select), .crm-follow-up button, .crm-contact-link) { transition: none !important; }
 }
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"] { background-image: none !important; box-shadow: none; }
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"]::after { content: none !important; }

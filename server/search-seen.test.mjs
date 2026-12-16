@@ -17,7 +17,7 @@ register(`data:text/javascript,${encodeURIComponent(`
 const { createSearchTrialHandler } = await import('../api/search-trial.mjs');
 
 // Banco e fonte de mentira: o teste passa pela API inteira, sem rede.
-function setup({ available = 100, seenTableBroken = false, perQuery = Infinity, failAfter = Infinity } = {}) {
+function setup({ available = 100, seenTableBroken = false, perQuery = Infinity, failAfter = Infinity, phoneFor = () => undefined } = {}) {
   const seen = [];
   let used = 0;
   const asked = [];
@@ -46,7 +46,7 @@ function setup({ available = 100, seenTableBroken = false, perQuery = Infinity, 
       if (asked.length > failAfter) return Response.json({ error: 'rate-limited' }, { status: 429 });
       // Como o servidor de busca: uma pesquisa no Google para cada 60 empresas pedidas.
       const reachable = Math.min(quantity, available, perQuery * Math.ceil(quantity / 60));
-      return Response.json({ leads: Array.from({ length: reachable }, (_, i) => ({ id: `p${i}`, company: `Empresa ${i}`, location: 'Salvador, BA' })) });
+      return Response.json({ leads: Array.from({ length: reachable }, (_, i) => ({ id: `p${i}`, company: `Empresa ${i}`, location: 'Salvador, BA', phone: phoneFor(i), whatsapp: phoneFor(i) })) });
     },
   });
   const search = async (over = {}) => {
@@ -132,4 +132,20 @@ test('se a pesquisa extra falhar, entrega o que já achou', async () => {
   const { search, used } = setup({ perQuery: 3, failAfter: 1 });
   assert.equal((await search()).leads.length, 3);
   assert.equal(used(), 3);
+});
+
+const everyThirdMobile = (i) => (i % 3 ? '(71) 3333-1234' : '(71) 99999-1234');
+test('só com WhatsApp: pula os fixos e continua até dar a quantidade', async () => {
+  const { search, used } = setup({ phoneFor: everyThirdMobile });
+  const result = await search({ onlyWhatsapp: true });
+  assert.equal(result.leads.length, 10);
+  assert.ok(result.leads.every((lead) => Number(lead.id.slice(5)) % 3 === 0));
+  assert.equal(result.skipped, 0);
+  assert.equal(used(), 10);
+});
+test('só com WhatsApp: se ninguém tem, não desconta nada e para no teto', async () => {
+  const { search, asked, used } = setup({ available: 900, phoneFor: () => '(71) 3333-1234' });
+  assert.deepEqual((await search({ onlyWhatsapp: true })).leads, []);
+  assert.equal(used(), 0);
+  assert.ok(Math.max(...asked) <= 420 && asked.length <= 3);
 });
