@@ -6,7 +6,7 @@ import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradient
 import { initializeFollowUp } from "./follow-up.js?v=card-20261216";
 
 const limit = 900;
-const defaultSearchQuantity = 50;
+const defaultSearchQuantity = 40;
 const quantityPresetValues = [10, 20, 40];
 let crmLimit = 10;
 const trialLoadingMs = 10000;
