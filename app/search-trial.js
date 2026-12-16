@@ -2,7 +2,7 @@ import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-conta
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
-import { initializeFollowUp } from "./follow-up.js?v=ios-20261216";
+import { initializeFollowUp } from "./follow-up.js?v=card-20261216";
 
 const limit = 900;
 const defaultSearchQuantity = 50;

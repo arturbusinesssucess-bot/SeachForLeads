@@ -777,22 +777,34 @@ body.dashboard-app.dashboard-app .crm-lead-drawer #trial-stage-form button[type=
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"] { background-image: none !important; box-shadow: none; }
 body.dashboard-app.dashboard-app :is(.trial-selection, .trial-result-choice) input[type="checkbox"]::after { content: none !important; }
 
-/* iOS-style calendar for the follow-up reminder. */
-body.dashboard-app.dashboard-app .crm-follow-up .ios-date-trigger { flex: 1; min-width: 0; min-height: 46px; border-radius: 999px; font-size: 14px; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-date-trigger[aria-expanded="true"] { color: #4da3ff; }
-.ios-calendar { box-sizing: border-box; padding: 12px; border-radius: 18px; background: #2c2c2e; animation: ios-calendar-in 280ms cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes ios-calendar-in { from { opacity: 0; translate: 0 -6px; } }
-.ios-calendar-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-.ios-calendar-head strong { flex: 1; padding-left: 6px; color: #f5f5f7; font-size: 16px; font-weight: 600; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button { width: 38px; min-height: 38px; padding: 0 0 3px; border-radius: 50%; background: transparent; color: #0a84ff; font-size: 26px; font-weight: 500; line-height: 1; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button:hover:not(:disabled) { background: rgb(255 255 255 / 8%); }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button:disabled { color: #545458; cursor: default; }
+/* Follow-up reminder card with a compact calendar. */
+body.dashboard-app.dashboard-app .crm-lead-drawer .crm-follow-up { gap: 14px; padding: 16px; border: 0; border-radius: 24px; background: #19191c; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%); }
+.crm-follow-up-head { display: flex; align-items: center; gap: 12px; }
+.crm-follow-up-head > span { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: rgb(255 159 10 / 14%); font-size: 17px; }
+.crm-follow-up-head h3 { margin: 0; color: #f5f5f7; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.crm-follow-up-head p { margin: 2px 0 0; color: #8e8e93; font-size: 12px; line-height: 1.4; }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick button { flex: 1 1 auto; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px; background: #27272a; color: #e5e5ea; font-size: 13px; font-weight: 500; white-space: nowrap; }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick button:hover:not(:disabled) { background: #323236; }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick .ios-date-trigger { background: rgb(10 132 255 / 14%); color: #4da3ff; }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick .ios-date-trigger[aria-expanded="true"] { background: #0a84ff; color: #fff; }
+.crm-follow-up-current { padding: 6px 6px 6px 14px; border-radius: 999px; background: rgb(255 159 10 / 10%); }
+body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-current button { min-height: 36px; padding: 6px 14px; }
+@media (max-width: 767px) {
+  body.dashboard-app.dashboard-app .crm-follow-up .crm-follow-up-quick button { min-height: 44px; }
+}
+.ios-calendar { box-sizing: border-box; width: min(100%, 272px); margin: 0 auto; padding: 10px 10px 12px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 26px; background: #0c0c0e; box-shadow: 0 14px 34px rgb(0 0 0 / 45%); animation: ios-calendar-in 280ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes ios-calendar-in { from { opacity: 0; scale: .96; translate: 0 -6px; } }
+.ios-calendar-head { display: flex; align-items: center; gap: 2px; margin-bottom: 2px; }
+.ios-calendar-head strong { flex: 1; padding-left: 10px; color: #f5f5f7; font-size: 13px; font-weight: 600; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button { width: 30px; min-height: 30px; height: 30px; padding: 0 0 3px; border: 0; border-radius: 50%; background: transparent; color: #c7c7cc; font-size: 20px; font-weight: 400; line-height: 1; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button:hover:not(:disabled) { background: #232326; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-head button:disabled { color: #3a3a3c; cursor: default; }
 .ios-calendar-week, .ios-calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
-.ios-calendar-week span { padding: 4px 0 6px; color: #8e8e93; font-size: 11px; font-weight: 600; }
+.ios-calendar-week span { padding: 4px 0; color: #636366; font-size: 10px; font-weight: 600; }
 .ios-calendar-days { row-gap: 2px; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button { width: 100%; max-width: 42px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; border-radius: 50%; background: transparent; color: #f5f5f7; font-size: 16px; font-weight: 400; font-variant-numeric: tabular-nums; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:hover:not(:disabled) { background: rgb(255 255 255 / 9%); }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button[aria-current="date"] { color: #0a84ff; font-weight: 600; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button[aria-pressed="true"] { background: #0a84ff; color: #fff; font-weight: 600; }
-body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:disabled { color: #545458; cursor: default; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button { width: 100%; max-width: 32px; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #e5e5ea; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:hover:not(:disabled) { background: #232326; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button[aria-current="date"] { background: #0a84ff; color: #fff; font-weight: 600; }
+body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:disabled { background: transparent; color: #3f3f43; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .ios-calendar { animation: none; } }

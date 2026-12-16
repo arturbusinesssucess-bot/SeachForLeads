@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
     <link rel="stylesheet" href="/public/search-trial.v1.css?v=opportunity-20261216" />
     <link rel="stylesheet" href="/public/whatsapp-message.v1.css?v=1" />
-    <link rel="stylesheet" href="/public/crm-views.v1.css?v=ios-controls-20261216" />
+    <link rel="stylesheet" href="/public/crm-views.v1.css?v=card-20261216" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=app-plans-neutral-20261214" />
     <link rel="stylesheet" href="/public/app-usage.v1.css?v=number-cards" />
@@ -408,11 +408,10 @@
                 <p id="trial-stage-status" role="status"></p>
               </form>
               <section class="crm-follow-up" id="crm-follow-up" aria-labelledby="crm-follow-up-title">
-                <h3 id="crm-follow-up-title">Lembrar de falar de novo</h3>
+                <header class="crm-follow-up-head"><span aria-hidden="true">🔔</span><div><h3 id="crm-follow-up-title">Lembrete</h3><p>Quando falar de novo com essa empresa?</p></div></header>
                 <div class="crm-follow-up-current" data-follow-up-current hidden><span></span><button type="button" data-follow-up-clear>Já falei</button></div>
                 <div class="crm-follow-up-choices" data-follow-up-choices>
                   <div class="crm-follow-up-quick"><button type="button" data-follow-up-days="1">Amanhã</button><button type="button" data-follow-up-days="3">Em 3 dias</button><button type="button" data-follow-up-days="7">Em 1 semana</button></div>
-                  <div class="crm-follow-up-date"><input type="date" aria-label="Escolher o dia do lembrete"><button type="button" data-follow-up-set>Marcar dia</button></div>
                 </div>
               </section>
               <section class="crm-drawer-section" aria-labelledby="crm-lead-analysis-title">
@@ -625,7 +624,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=ios-20261216"></script>
+    <script type="module" src="app.js?v=card-20261216"></script>
   </body>
 </html>
 
