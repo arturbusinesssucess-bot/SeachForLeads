@@ -148,3 +148,9 @@ body.dashboard-app.dashboard-app .dashboard-nav .nav-count { top: -1px; right: -
   body.dashboard-app.dashboard-app .app-view :is(.stat-card, .home-panel, .home-hero, .metric-card, .analytics-card, .settings-card) { border-color: CanvasText; }
   .legend-dot { forced-color-adjust: none; }
 }
+/* As tiras ficam só em cima do card azul; sem os primeiros passos, voltam para a largura toda. */
+@media (min-width: 768px) {
+  body.dashboard-app.dashboard-app [data-view="home"] .home-hero:has(> .home-onboarding:not([hidden]))::before { grid-column: 1 / 2; inset: 11px 32px auto; }
+  body.dashboard-app.dashboard-app [data-view="home"] .home-hero:has(> .home-onboarding:not([hidden]))::after { grid-column: 1 / 2; inset: 22px 16px auto; }
+  body.dashboard-app.dashboard-app [data-view="home"] .home-hero > .home-onboarding:not([hidden]) { margin-top: -20px; }
+}
