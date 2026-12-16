@@ -808,3 +808,6 @@ body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:hover:
 body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button[aria-current="date"] { background: #0a84ff; color: #fff; font-weight: 600; }
 body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:disabled { background: transparent; color: #3f3f43; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .ios-calendar { animation: none; } }
+
+/* Result initials get a colour of their own. */
+body.dashboard-app.dashboard-app #trial-result-list [data-result-initial] { background: var(--avatar-gradient, #000); color: #fff; }

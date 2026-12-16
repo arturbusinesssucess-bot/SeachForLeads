@@ -23,6 +23,15 @@ function readSaved(key, fallback = []) {
   return readLeads(parsed);
 }
 
+// Parece aleatório, mas a mesma empresa fica sempre com a mesma cor.
+function avatarGradient(name) {
+  let hash = 0;
+  for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0), 2654435761) >>> 0;
+  const hue = hash % 360;
+  const turn = 40 + (hash >>> 9) % 70;
+  return `linear-gradient(${(hash >>> 17) % 360}deg, hsl(${hue} 72% 54%), hsl(${(hue + turn) % 360} 76% 40%))`;
+}
+
 function isLead(lead) {
   return lead && typeof lead.id === "string" && lead.id.trim()
     && [lead.company, lead.location, lead.category, lead.stage].every((field) => typeof field === "string");
@@ -505,7 +514,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const contact = readLeadContact(lead);
       const dial = dialLeadPhone(contact.phone);
       item.querySelector("h3").textContent = lead.company;
-      item.querySelector("[data-result-initial]").textContent = [...lead.company.trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
+      const initial = item.querySelector("[data-result-initial]");
+      initial.textContent = [...lead.company.trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
+      initial.style.setProperty("--avatar-gradient", avatarGradient(lead.company));
       const category = item.querySelector("[data-result-category]");
       category.textContent = lead.category;
       category.hidden = !lead.category || lead.category === niche;
