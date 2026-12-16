@@ -7,6 +7,11 @@ import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { fetchQuantity, rememberSeen, withoutSeen } from '../server/search-seen.mjs';
 
 const maxSearchQuantity = 900;
+// O servidor de busca faz uma pesquisa no Google para cada 60 empresas pedidas.
+// Se a primeira não completa a quantidade, pedimos mais fundo: 3 e depois 7 pesquisas.
+const widerSearches = [180, 420];
+const startWiderSearchBefore = 55_000;
+const searchDeadline = 105_000;
 const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 
 function validText(value, max) {
@@ -34,14 +39,38 @@ function makeResults({ niche, state, stateName, cityId, cityName, quantity }) {
   }));
 }
 
-async function fetchVPSResults(criteria, env, fetchSearch) {
+async function findLeads(sql, userId, criteria, env, fetchSearch) {
+  const startedAt = Date.now();
+  // O histórico é um extra: se ele falhar, a busca sai como sempre saiu.
+  let first = criteria.quantity;
+  if (criteria.onlyNew) first = await fetchQuantity(sql, userId, criteria).catch(() => criteria.quantity);
+  const found = new Map();
+  let fresh = [];
+  for (const depth of [first, ...widerSearches.filter((value) => value > first)]) {
+    const elapsed = Date.now() - startedAt;
+    if (depth !== first && (fresh.length >= criteria.quantity || elapsed > startWiderSearchBefore)) break;
+    try {
+      const batch = await fetchVPSResults({ ...criteria, quantity: depth }, env, fetchSearch, Math.min(45_000, searchDeadline - elapsed));
+      for (const lead of batch) found.set(lead.id, lead);
+    } catch (error) {
+      // Uma pesquisa extra que falha não pode jogar fora o que já foi encontrado.
+      if (depth === first) throw error;
+      break;
+    }
+    const all = [...found.values()];
+    fresh = criteria.onlyNew ? await withoutSeen(sql, userId, all).catch(() => all) : all;
+  }
+  return { leads: fresh.slice(0, criteria.quantity), skipped: found.size - fresh.length };
+}
+
+async function fetchVPSResults(criteria, env, fetchSearch, timeout) {
   const url = new URL(env.LEAD_SEARCH_URL);
   if (url.protocol !== 'https:' || url.username || url.password) throw new Error('invalid-search-url');
   const headers = { 'Content-Type': 'application/json' };
   if (env.LEAD_SEARCH_TOKEN) headers.Authorization = `Bearer ${env.LEAD_SEARCH_TOKEN}`;
   const response = await fetchSearch(url, {
     method: 'POST', headers, body: JSON.stringify(criteria), redirect: 'error',
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new Error('search-upstream');
   const { leads } = await response.json();
@@ -94,15 +123,10 @@ export function createSearchTrialHandler({ env = process.env, fetchSearch = fetc
           usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
       }
       try {
-        // O histórico é um extra: se ele falhar, a busca sai como sempre saiu.
-        let fetchCount = criteria.quantity;
-        if (criteria.onlyNew) fetchCount = await fetchQuantity(sql, claims.sub, criteria).catch(() => criteria.quantity);
-        const found = await fetchVPSResults({ ...criteria, quantity: fetchCount }, env, fetchSearch);
-        const fresh = criteria.onlyNew ? await withoutSeen(sql, claims.sub, found).catch(() => found) : found;
-        const leads = fresh.slice(0, criteria.quantity);
+        const { leads, skipped } = await findLeads(sql, claims.sub, criteria, env, fetchSearch);
         await adjustSearchUsage(sql, claims.sub, account.usage.period, leads.length - criteria.quantity);
         await rememberSeen(sql, claims.sub, criteria, leads).catch(() => {});
-        return Response.json({ mode: account.mode, leads, skipped: found.length - fresh.length, plan: account.plan,
+        return Response.json({ mode: account.mode, leads, skipped, plan: account.plan,
           usage: { companies: usedAfterReserve + leads.length - criteria.quantity, period: account.usage.period } }, { headers });
       } catch {
         await adjustSearchUsage(sql, claims.sub, account.usage.period, -criteria.quantity).catch(() => {});

@@ -17,7 +17,7 @@ register(`data:text/javascript,${encodeURIComponent(`
 const { createSearchTrialHandler } = await import('../api/search-trial.mjs');
 
 // Banco e fonte de mentira: o teste passa pela API inteira, sem rede.
-function setup({ available = 100, seenTableBroken = false } = {}) {
+function setup({ available = 100, seenTableBroken = false, perQuery = Infinity, failAfter = Infinity } = {}) {
   const seen = [];
   let used = 0;
   const asked = [];
@@ -43,7 +43,10 @@ function setup({ available = 100, seenTableBroken = false } = {}) {
     fetchSearch: async (_url, options) => {
       const { quantity } = JSON.parse(options.body);
       asked.push(quantity);
-      return Response.json({ leads: Array.from({ length: Math.min(quantity, available) }, (_, i) => ({ id: `p${i}`, company: `Empresa ${i}`, location: 'Salvador, BA' })) });
+      if (asked.length > failAfter) return Response.json({ error: 'rate-limited' }, { status: 429 });
+      // Como o servidor de busca: uma pesquisa no Google para cada 60 empresas pedidas.
+      const reachable = Math.min(quantity, available, perQuery * Math.ceil(quantity / 60));
+      return Response.json({ leads: Array.from({ length: reachable }, (_, i) => ({ id: `p${i}`, company: `Empresa ${i}`, location: 'Salvador, BA' })) });
     },
   });
   const search = async (over = {}) => {
@@ -99,11 +102,34 @@ test('empresa vista numa busca não volta em outra parecida', async () => {
   const { search } = setup();
   await search();
   const other = await search({ niche: 'Clínica odontológica' });
-  assert.deepEqual(other.leads, []);
+  assert.deepEqual(ids(other), range(10, 20));
   assert.equal(other.skipped, 10);
 });
 test('se o histórico falhar, a busca continua funcionando', async () => {
   const { search, used } = setup({ seenTableBroken: true });
   assert.deepEqual(ids(await search()), range(0, 10));
   assert.equal(used(), 10);
+});
+
+test('pediu 10 e a primeira pesquisa só achou 3: continua até dar 10', async () => {
+  const { search, used } = setup({ perQuery: 3 });
+  const result = await search({ onlyNew: false });
+  assert.equal(result.leads.length, 10);
+  assert.equal(used(), 10);
+});
+test('se a região só tem 5, entrega 5 e desconta 5', async () => {
+  const { search, asked, used } = setup({ available: 5 });
+  assert.equal((await search()).leads.length, 5);
+  assert.equal(used(), 5);
+  assert.ok(asked.length <= 3);
+});
+test('achou tudo de primeira: não faz pesquisa extra no Google', async () => {
+  const { search, asked } = setup();
+  await search();
+  assert.deepEqual(asked, [10]);
+});
+test('se a pesquisa extra falhar, entrega o que já achou', async () => {
+  const { search, used } = setup({ perQuery: 3, failAfter: 1 });
+  assert.equal((await search()).leads.length, 3);
+  assert.equal(used(), 3);
 });

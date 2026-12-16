@@ -467,6 +467,10 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     const demoExpected = trialMode;
     updateSearchLoader("Preparando filtros", demoExpected ? 8 : undefined);
     showSearchScreen("loading");
+    const waitingTimers = demoExpected ? [] : [[9000, "Procurando mais empresas"], [35000, "Ainda procurando, pode levar até 2 minutos"]]
+      .map(([delay, label]) => window.setTimeout(() => {
+        if (pendingSearch === controller) updateSearchLoader(label);
+      }, delay));
     try {
       const token = await trialUser.getIdToken();
       if (pendingSearch !== controller) return;
@@ -476,7 +480,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ ...input, onlyNew: form.querySelector("#search-only-new")?.checked === true }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(125000)]),
       });
       let response = await requestSearch();
       let payload = await response.json();
@@ -530,6 +534,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       showToast(status.textContent, "error");
       showSearchScreen("form");
     } finally {
+      waitingTimers.forEach((timer) => window.clearTimeout(timer));
       if (pendingSearch === controller) {
         pendingSearch = undefined;
         stopSearchLoader();

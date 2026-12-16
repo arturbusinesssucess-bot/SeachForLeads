@@ -86,7 +86,7 @@
       "maxDuration": 15
     },
     "api/search-trial.mjs": {
-      "maxDuration": 60
+      "maxDuration": 120
     }
   }
 }
