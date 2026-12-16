@@ -27,7 +27,7 @@ export async function POST(request) {
     const body = await readJsonLimited(request, 12_000);
     const kind = body?.kind;
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
-    if (!['like', 'suggestion', 'bug'].includes(kind) || message.length > 2000
+    if (!['like', 'suggestion', 'bug'].includes(kind) || message.length > 300
       || (kind !== 'like' && message.length < 10)) throw new AdminError(400, 'INVALID_FEEDBACK');
 
     const sql = await ensureNeonSchema();

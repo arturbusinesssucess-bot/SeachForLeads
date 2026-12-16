@@ -11,8 +11,8 @@ dialog.innerHTML = `
       <button type="button" class="app-feedback-close" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </header>
     <p class="app-feedback-lead">Relate um bug, sugira uma ideia ou conte o que está funcionando bem.</p>
-    <textarea name="message" maxlength="2000" aria-label="Seu feedback" placeholder="“Queria poder filtrar os leads por bairro.”"></textarea>
-    <p class="app-feedback-meta"><span role="status" aria-live="polite" data-status></span><span data-count>0/2000</span></p>
+    <textarea name="message" maxlength="300" aria-label="Seu feedback" placeholder="“Queria poder filtrar os leads por bairro.”"></textarea>
+    <p class="app-feedback-meta"><span role="status" aria-live="polite" data-status></span><span data-count>0/300</span></p>
     <p class="app-feedback-note">Não inclua senhas ou dados de cartão.</p>
     <footer>
       <button type="button" class="app-feedback-cancel" data-close>Cancelar</button>
@@ -29,7 +29,7 @@ const count = dialog.querySelector("[data-count]");
 let busy = false;
 
 function sync() {
-  count.textContent = `${field.value.length}/2000`;
+  count.textContent = `${field.value.length}/300`;
   send.disabled = busy || !field.value.trim();
 }
 
