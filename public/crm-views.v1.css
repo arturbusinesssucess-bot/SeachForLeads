@@ -584,3 +584,74 @@
     body.dashboard-app.dashboard-app #crm-lead-board { scrollbar-width: thin !important; scrollbar-color: #4a494e #1c1c1f; }
   }
 }
+
+/* Lead drawer: slides in from the edge and settles, leaves faster than it came. */
+body.dashboard-app.dashboard-app dialog.crm-lead-drawer {
+  opacity: 0;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 260ms cubic-bezier(.4, 0, .7, .2), opacity 260ms ease-in, overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open] {
+  opacity: 1;
+  transform: none;
+  transition: transform 460ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease-out, overlay 460ms allow-discrete, display 460ms allow-discrete;
+}
+body.dashboard-app.dashboard-app dialog.crm-lead-drawer::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition: background-color 260ms ease-in, backdrop-filter 260ms ease-in, overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open]::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(3px);
+  transition: background-color 340ms ease-out, backdrop-filter 340ms ease-out, overlay 340ms allow-discrete, display 340ms allow-discrete;
+}
+@starting-style {
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open] { opacity: 0; transform: translateX(calc(100% + 24px)); }
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open]::backdrop { background: rgb(0 0 0 / 0); backdrop-filter: blur(0); }
+}
+.crm-lead-drawer[open] .crm-lead-drawer-content > * { animation: crm-drawer-item 420ms cubic-bezier(.22, 1, .36, 1) backwards; }
+.crm-lead-drawer[open] .crm-lead-drawer-content > :nth-child(2) { animation-delay: 50ms; }
+.crm-lead-drawer[open] .crm-lead-drawer-content > :nth-child(3) { animation-delay: 90ms; }
+.crm-lead-drawer[open] .crm-lead-drawer-content > :nth-child(4) { animation-delay: 130ms; }
+.crm-lead-drawer[open] .crm-lead-drawer-content > :nth-child(n + 5) { animation-delay: 170ms; }
+@keyframes crm-drawer-item { from { opacity: 0; translate: 0 10px; } }
+@media (max-width: 767px) {
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer { transform: translateY(calc(100% + 24px)); }
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open] { transform: none; }
+  @starting-style {
+    body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open] { transform: translateY(calc(100% + 24px)); }
+  }
+}
+
+/* Board: tall columns that are easy to drop into. */
+@media (min-width: 768px) {
+  body.dashboard-app.dashboard-app #crm-lead-board .crm-board-column { min-height: clamp(300px, calc(100dvh - 340px), 640px); }
+}
+body.dashboard-app.dashboard-app #crm-lead-board .crm-board-column { transition: background-color 180ms ease-out; }
+body.dashboard-app.dashboard-app #crm-lead-board .crm-board-column[data-crm-drop-active] { background: #25293a; }
+#crm-lead-board .crm-board-empty {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  margin: 0;
+  border: 1px dashed #3b3c43;
+  border-radius: 16px;
+  transition: border-color 180ms ease-out, color 180ms ease-out;
+}
+#crm-lead-board [data-crm-drop-active] .crm-board-empty { border-color: #7aa2ff; color: #cfdcff; }
+#crm-lead-board .crm-board-cards .crm-lead-card { transition: translate 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  #crm-lead-board:not([data-crm-dragging]) .crm-board-cards .crm-lead-card:not(:disabled):hover { translate: 0 -2px; box-shadow: 0 8px 20px rgb(0 0 0 / 35%); }
+}
+.crm-drag-preview { rotate: 2.5deg; box-shadow: 0 18px 38px rgb(0 0 0 / 55%); }
+@media (prefers-reduced-motion: reduce) {
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer,
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open],
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer::backdrop,
+  body.dashboard-app.dashboard-app dialog.crm-lead-drawer[open]::backdrop,
+  #crm-lead-board .crm-board-column, #crm-lead-board .crm-board-empty, #crm-lead-board .crm-lead-card { transition: none !important; }
+  .crm-lead-drawer[open] .crm-lead-drawer-content > * { animation: none; }
+  #crm-lead-board .crm-lead-card { translate: none !important; }
+  .crm-drag-preview { rotate: none; }
+}
