@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v97";
+const CACHE_NAME = "sfl-pwa-v98";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
@@ -36,7 +36,7 @@ const APP_SHELL = [
   "/public/mobile-glass-restore.v1.css?v=lead-drawer-20261215",
   "/public/mobile-polish.v1.css?v=mobile-polish-20261215",
   "/public/liquid-glass-tab-bar.v1.css?v=app-presence-20261213",
-  "/public/crm-views.v1.css?v=board-polish-20261216",
+  "/public/crm-views.v1.css?v=drawer-scroll-20261216",
   "/public/typeset.v1.css",
   "/public/number-cards.v1.css",
   "/styles.css",
