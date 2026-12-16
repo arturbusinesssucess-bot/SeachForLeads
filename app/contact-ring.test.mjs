@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { contactRingPath } from "./contact-ring.mjs";
+import { contactRingPath, contactRingSegments } from "./contact-ring.mjs";
 
 test("empty and invalid percentages do not paint a contact arc", () => {
   for (const rate of [0, -1, NaN, Infinity, undefined]) assert.equal(contactRingPath(rate), "");
@@ -33,4 +33,14 @@ test("complete contact coverage is a continuous full circle", () => {
   const complete = "M 99 55 A 44 44 0 1 1 11 55 A 44 44 0 1 1 99 55";
   assert.equal(contactRingPath(100), complete);
   assert.equal(contactRingPath(120), complete);
+});
+
+test("the donut has one segment at the extremes and two in between", () => {
+  assert.deepEqual(contactRingSegments(0), { filled: "", rest: contactRingPath(100) });
+  assert.deepEqual(contactRingSegments(100), { filled: contactRingPath(100), rest: "" });
+  for (const rate of [1, 37, 75, 99]) {
+    const { filled, rest } = contactRingSegments(rate);
+    assert.ok(filled.startsWith("M ") && rest.startsWith("M "));
+    assert.ok(!/NaN/.test(filled + rest));
+  }
 });

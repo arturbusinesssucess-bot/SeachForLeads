@@ -23,7 +23,7 @@ import { initializeAppSelects } from "../public/app-selects.v1.js?v=char-limits-
 import { initializeLeadDetails } from "./crm-lead-details.js?v=wa-message-20261215";
 import { initializeWhatsappMessage } from "./whatsapp-message.js?v=1";
 import { initializeCRMViews } from "./crm-views.js?v=fluid-20261216";
-import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=avatar2-20261216";
+import { readCRMRecords, initializeAnalytics } from "./analytics.js?v=donut-20261216";
 import { initializeNotifications } from "./notifications.js?v=app-presence-20261213";
 
 initializeAppSelects();

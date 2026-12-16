@@ -1,6 +1,6 @@
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { initializeActivity } from "./activity-card.js";
-import { contactRingPath } from "./contact-ring.mjs";
+import { contactRingSegments } from "./contact-ring.mjs?v=2";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { classifyStage, decorateRowStage, getAnalyticsStages, getStageColor, isCustomStage, resolveRowStage } from "./pipeline.js?v=mobile-sync-20261126";
 
@@ -114,6 +114,7 @@ export function initializeAnalytics(tbody) {
   let stageSignature = "";
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ring = document.querySelector("#analytics-contact-ring");
+  const ringRest = document.querySelector("#analytics-contact-rest");
   const contactCard = ring.closest(".analytics-card");
   const animatedCards = [...view.querySelectorAll(".analytics-card")]
     .filter((card) => !card.contains(funnelHost));
@@ -121,12 +122,18 @@ export function initializeAnalytics(tbody) {
   let displayedRate = 0;
   let ringFrame;
 
+  function paintRing(rate) {
+    const { filled, rest } = contactRingSegments(rate);
+    ring.setAttribute("d", filled);
+    ringRest.setAttribute("d", rest);
+  }
+
   function drawContactRate(from = displayedRate) {
     cancelAnimationFrame(ringFrame);
     const target = contactRate;
     if (motionPreference.matches || !contactCard.hasAttribute("data-chart-entered")) {
       displayedRate = target;
-      ring.setAttribute("d", contactRingPath(target));
+      paintRing((target));
       return;
     }
     let started;
@@ -134,10 +141,10 @@ export function initializeAnalytics(tbody) {
       started ??= time;
       const progress = Math.min((time - started) / 800, 1);
       displayedRate = from + (target - from) * (1 - (1 - progress) ** 3);
-      ring.setAttribute("d", contactRingPath(displayedRate));
+      paintRing((displayedRate));
       if (progress < 1) ringFrame = requestAnimationFrame(frame);
     }
-    ring.setAttribute("d", contactRingPath(from));
+    paintRing((from));
     ringFrame = requestAnimationFrame(frame);
   }
 

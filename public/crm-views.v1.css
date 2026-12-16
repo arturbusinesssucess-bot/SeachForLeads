@@ -808,3 +808,22 @@ body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:hover:
 body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button[aria-current="date"] { background: #0a84ff; color: #fff; font-weight: 600; }
 body.dashboard-app.dashboard-app .crm-follow-up .ios-calendar-days button:disabled { background: transparent; color: #3f3f43; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .ios-calendar { animation: none; } }
+
+/* Contact coverage: a segmented donut. */
+body.dashboard-app.dashboard-app .analytics-contact-card { border-radius: 30px; background: #1d1d1f; }
+body.dashboard-app.dashboard-app .analytics-contact-card .card-head { padding-bottom: 0; border-bottom: 0; }
+body.dashboard-app.dashboard-app .analytics-contact-card .card-icon { box-sizing: border-box; background: transparent; border: 1px solid rgb(255 255 255 / 14%); color: #e5e5ea; }
+body.dashboard-app.dashboard-app .analytics-contact-card .card-head h2 { font-weight: 500; color: #d1d1d6; }
+.contact-card-open { display: grid; place-items: center; box-sizing: border-box; flex: none; width: 42px; height: 42px; padding: 0; border: 1px solid rgb(255 255 255 / 14%); border-radius: 50%; background: transparent; color: #e5e5ea; cursor: pointer; transition: background-color 180ms ease, scale 180ms ease; }
+.contact-card-open:hover { background: rgb(255 255 255 / 7%); }
+.contact-card-open:active { scale: .95; }
+.contact-card-open:focus-visible { outline: 2px solid #64a8ff; outline-offset: 2px; }
+.contact-card-open svg { width: 19px; height: 19px; }
+body.dashboard-app.dashboard-app .analytics-contact-card .analytics-ring { width: min(100%, 270px); margin: 26px auto 8px; align-content: center; }
+body.dashboard-app.dashboard-app .analytics-contact-card #analytics-contact-ring { stroke: #22c05a; stroke-width: 18; }
+body.dashboard-app.dashboard-app .analytics-contact-card .analytics-ring strong { font-size: 46px; font-weight: 700; }
+.analytics-contact-card .analytics-ring small { margin-top: 6px; color: #8e8e93; font-size: 12px; }
+.analytics-contact-card .analytics-contact-caption { display: none; }
+body.dashboard-app.dashboard-app .analytics-contact-card .analytics-legend { justify-content: flex-start; margin-top: 16px; padding: 0 4px; }
+body.dashboard-app.dashboard-app .analytics-contact-card .legend-dot:not(.legend-dot--rest) { background: #22c05a; }
+@media (prefers-reduced-motion: reduce) { .contact-card-open { transition: none; } }

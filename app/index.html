@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
     <link rel="stylesheet" href="/public/search-trial.v1.css?v=opportunity-20261216" />
     <link rel="stylesheet" href="/public/whatsapp-message.v1.css?v=1" />
-    <link rel="stylesheet" href="/public/crm-views.v1.css?v=avatar2-20261216" />
+    <link rel="stylesheet" href="/public/crm-views.v1.css?v=donut-20261216" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=app-plans-neutral-20261214" />
     <link rel="stylesheet" href="/public/app-usage.v1.css?v=number-cards" />
@@ -489,11 +489,11 @@
               <div class="analytics-activity" id="analytics-activity"></div>
               <p class="analytics-chart-note" id="analytics-activity-undated" hidden>Leads salvos antes do registro de datas ficam fora deste gráfico.</p>
             </section>
-            <section class="analytics-card"><header class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#phone"></use></svg></span><div><h2>Cobertura de contato</h2><p>Leads que avançaram para uma etapa de contato.</p></div></header><div class="analytics-ring" id="analytics-contact-chart" role="img" aria-label="Cobertura de contato. Ainda não há leads."><svg viewBox="0 0 110 110" aria-hidden="true">
+            <section class="analytics-card analytics-contact-card"><header class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#phone"></use></svg></span><div><h2>Cobertura de contato</h2></div><button class="contact-card-open" type="button" data-open-view="crm" aria-label="Abrir o CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button></header><div class="analytics-ring" id="analytics-contact-chart" role="img" aria-label="Cobertura de contato. Ainda não há leads."><svg viewBox="0 0 110 110" aria-hidden="true">
                 <defs><pattern id="analytics-contact-hatch" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.7" height="3.6" fill="#f6f6f7"/></pattern></defs>
-                <circle cx="55" cy="55" r="44" fill="none" stroke="#303030" stroke-width="9"/>
+                <path id="analytics-contact-rest" fill="none" stroke="url(#analytics-contact-hatch)" stroke-width="18" stroke-linecap="round" d="M 99 55 A 44 44 0 1 1 11 55 A 44 44 0 1 1 99 55"/>
                 <path id="analytics-contact-ring" fill="none" stroke="#3b82ff" stroke-width="9" stroke-linecap="round" d=""/>
-              </svg><strong id="analytics-contact-rate">—</strong></div><p class="analytics-contact-caption" id="analytics-contact-caption">Aguardando os primeiros leads</p><ul class="analytics-legend"><li><span class="legend-dot" aria-hidden="true"></span>Etapas de contato<strong id="analytics-contact-yes">0</strong></li><li><span class="legend-dot legend-dot--rest" aria-hidden="true"></span>Demais etapas<strong id="analytics-not-contacted">0</strong></li></ul></section>
+              </svg><strong id="analytics-contact-rate">—</strong><small aria-hidden="true">do total de leads</small></div><p class="analytics-contact-caption" id="analytics-contact-caption">Aguardando os primeiros leads</p><ul class="analytics-legend"><li><span class="legend-dot" aria-hidden="true"></span>Etapas de contato<strong id="analytics-contact-yes">0</strong></li><li><span class="legend-dot legend-dot--rest" aria-hidden="true"></span>Demais etapas<strong id="analytics-not-contacted">0</strong></li></ul></section>
             <section class="analytics-card analytics-city-card"><header class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#location"></use></svg></span><div><h2>Onde estão seus leads</h2><p id="analytics-city-description">As localidades aparecerão conforme você salvar leads.</p></div></header><div class="analytics-bars" id="analytics-city-bars"></div><p class="analytics-chart-empty" id="analytics-city-empty">Ainda não há localidades para mostrar neste recorte.</p></section>
           </div>
         </section>
@@ -624,7 +624,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=avatar2-20261216"></script>
+    <script type="module" src="app.js?v=donut-20261216"></script>
   </body>
 </html>
 
