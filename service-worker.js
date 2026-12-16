@@ -1,8 +1,8 @@
-const CACHE_NAME = "sfl-pwa-v115";
+const CACHE_NAME = "sfl-pwa-v116";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=azul-20261216",
-  "/app/app.js?v=maps-crm-20261216",
+  "/app/app.js?v=cards-20261216",
   "/app/feedback-dialog.js?v=feedback-300",
   "/public/app-feedback.v1.css?v=feedback-20261216",
   "/app/toast.js?v=app-toast-20261214",
@@ -11,7 +11,7 @@ const APP_SHELL = [
   "/public/whatsapp-message.v1.css?v=1",
   "/app/settings.js?v=feedback-20261216",
   "/app/crm-views.js?v=fluid-20261216",
-  "/app/analytics.js?v=donut-20261216",
+  "/app/analytics.js?v=cards-20261216",
   "/public/app-selects.v1.js?v=char-limits-20261213",
   "/app/usage.js?v=trial-banner-removed-20261212",
   "/app/notifications.js?v=app-presence-20261213",

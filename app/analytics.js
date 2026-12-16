@@ -58,6 +58,15 @@ function setText(selector, value) {
   if (element && element.textContent !== value) element.textContent = value;
 }
 function percent(value) { return value === null ? "—" : `${percentage.format(value)}%`; }
+function setGoal(key, part, whole, note) {
+  const card = document.querySelector(`.goal-card[data-goal="${key}"]`);
+  if (!card) return;
+  const fill = whole ? Math.min(1, part / whole) : 0;
+  card.style.setProperty("--goal-fill", String(fill));
+  card.toggleAttribute("data-empty", fill === 0);
+  const label = card.querySelector(".goal-foot > small");
+  if (label.textContent !== note) label.textContent = note;
+}
 
 
 function stageDot(color) {
@@ -205,10 +214,14 @@ export function initializeAnalytics(tbody) {
     setText("#analytics-active", number.format(summary.active));
     setText("#analytics-contacted", number.format(summary.contacted));
     setText("#analytics-win-rate", percent(summary.winRate));
-    setText("#analytics-pending", number.format(summary.pending));
-    setText("#analytics-won", number.format(summary.counts.won));
-    setText("#analytics-lost", number.format(summary.counts.lost));
-    setText("#analytics-localities", number.format(summary.cities.filter(({ label }) => label !== unspecifiedCity).length));
+    const weekAgo = Date.now() - 7 * 86_400_000;
+    const recentCount = filtered.filter(({ savedAt }) => Date.parse(savedAt) >= weekAgo).length;
+    const finished = summary.counts.won + summary.counts.lost;
+    const share = (part) => summary.total ? `${percentage.format(part / summary.total * 100)}% dos leads` : "Sem leads ainda";
+    setGoal("total", recentCount, summary.total, `${number.format(recentCount)} nos últimos 7 dias`);
+    setGoal("active", summary.active, summary.total, share(summary.active));
+    setGoal("contacted", summary.contacted, summary.total, share(summary.contacted));
+    setGoal("win", summary.counts.won, finished, finished ? `${number.format(summary.counts.won)} de ${number.format(finished)} concluídos` : "Nenhum concluído");
     setText("#analytics-result-count", `${number.format(summary.total)} de ${number.format(records.length)} leads`);
     const activeFilters = Number(stageFilter.value !== "all") + Number(Boolean(cityFilter.value));
     reset.hidden = activeFilters === 0;

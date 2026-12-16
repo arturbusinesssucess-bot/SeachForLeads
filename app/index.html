@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="app.css?v=azul-20261216" />
     <link rel="stylesheet" href="/public/animated-shader-background.v1.css?v=search-card-blur-20261210" />
     <link rel="stylesheet" href="/public/app-selects.v1.css?v=crm-stage-counts" data-app-select-styles />
-    <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=workspace-polish" />
+    <link rel="stylesheet" href="/public/workspace-analytics.v1.css?v=cards-20261216" />
     <link rel="stylesheet" href="/public/analytics-activity.v1.css?v=bars-card-1" />
     <link rel="stylesheet" href="/public/app-buttons.v1.css" />
     <link rel="stylesheet" href="/public/home-quick-actions.v1.css?v=20261117-split" />
@@ -460,21 +460,12 @@
             <span class="analytics-result-count" id="analytics-result-count" role="status" aria-live="polite">0 de 0 leads</span>
           </div>
           <p class="analytics-notice" id="analytics-no-matches" role="status" hidden>Nenhum lead corresponde aos filtros. Escolha outra etapa ou localidade.</p>
-          <div class="metrics-grid" aria-label="Indicadores do recorte selecionado">
-            <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#crm"></use></svg></span><p>Leads no CRM</p></div><strong id="analytics-total">0</strong></article>
-            <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#clock"></use></svg></span><p>Em andamento</p></div><strong id="analytics-active">0</strong></article>
-            <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#phone"></use></svg></span><p>Contatos iniciados</p></div><strong id="analytics-contacted">0</strong><small>em contato, conversa ou fechados</small></article>
-            <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#analytics"></use></svg></span><p>Taxa de fechamento</p></div><strong id="analytics-win-rate">—</strong><small>entre os negócios concluídos</small></article>
+          <div class="metrics-grid analytics-goals" aria-label="Indicadores do recorte selecionado">
+            <article class="metric-card goal-card" data-goal="total"><header><p>Leads no CRM</p><button class="goal-open" type="button" data-open-view="crm" aria-label="Abrir o CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button></header><div class="goal-bar" aria-hidden="true"><i></i></div><div class="goal-foot"><strong id="analytics-total">0</strong><small></small></div></article>
+            <article class="metric-card goal-card" data-goal="active"><header><p>Em andamento</p><button class="goal-open" type="button" data-open-view="crm" aria-label="Abrir o CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button></header><div class="goal-bar" aria-hidden="true"><i></i></div><div class="goal-foot"><strong id="analytics-active">0</strong><small></small></div></article>
+            <article class="metric-card goal-card" data-goal="contacted"><header><p>Contatos iniciados</p><button class="goal-open" type="button" data-open-view="crm" aria-label="Abrir o CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button></header><div class="goal-bar" aria-hidden="true"><i></i></div><div class="goal-foot"><strong id="analytics-contacted">0</strong><small></small></div></article>
+            <article class="metric-card goal-card" data-goal="win"><header><p>Taxa de fechamento</p><button class="goal-open" type="button" data-open-view="crm" aria-label="Abrir o CRM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button></header><div class="goal-bar" aria-hidden="true"><i></i></div><div class="goal-foot"><strong id="analytics-win-rate">—</strong><small></small></div></article>
           </div>
-          <details class="analytics-more-metrics">
-            <summary>Mais indicadores</summary>
-            <div class="metrics-grid" aria-label="Indicadores complementares">
-              <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#phone"></use></svg></span><p>Para contatar</p></div><strong id="analytics-pending">0</strong></article>
-              <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#check"></use></svg></span><p>Fechados</p></div><strong id="analytics-won">0</strong></article>
-              <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#close"></use></svg></span><p>Perdidos</p></div><strong id="analytics-lost">0</strong></article>
-              <article class="metric-card"><div class="card-label"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#location"></use></svg></span><p>Localidades</p></div><strong id="analytics-localities">0</strong></article>
-            </div>
-          </details>
           <div class="analytics-charts">
             <section class="analytics-card analytics-funnel-card">
               <header class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#filter"></use></svg></span><div><h2>Funil do CRM</h2><p>Leads na etapa atual, conforme os filtros selecionados.</p></div></header>
@@ -621,7 +612,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=maps-crm-20261216"></script>
+    <script type="module" src="app.js?v=cards-20261216"></script>
   </body>
 </html>
 
