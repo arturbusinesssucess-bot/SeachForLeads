@@ -360,8 +360,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   // Rows hidden by the filter are unchecked, so saving never includes a lead the user cannot see.
   function applyResultFilter(filter) {
     for (const button of resultFilterButtons) button.setAttribute("aria-pressed", String(button.dataset.resultFilter === filter));
-    for (const { row, choice, hasPhone } of resultButtons.values()) {
-      row.hidden = filter === "phone" && !hasPhone;
+    for (const { row, choice, hasPhone, hasSite } of resultButtons.values()) {
+      row.hidden = (filter === "phone" && !hasPhone) || (filter === "nosite" && hasSite);
       if (row.hidden) choice.checked = false;
     }
     syncButtons();
@@ -411,7 +411,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       choice.setAttribute("aria-label", `Selecionar ${lead.company}`);
       choice.addEventListener("change", syncButtons);
       button.addEventListener("click", () => saveResults([lead]));
-      resultButtons.set(lead.id, { button, choice, label, lead, row, hasPhone: Boolean(contact.phone) });
+      resultButtons.set(lead.id, { button, choice, label, lead, row, hasPhone: Boolean(contact.phone), hasSite: Boolean(contact.website) });
       items.append(item);
     }
     results.replaceChildren(items);
@@ -420,10 +420,15 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     document.querySelector("#trial-result-count").textContent = foundLeadCount(batch.length);
     document.querySelector("#trial-results-tools").hidden = !batch.length;
     const withPhone = [...resultButtons.values()].filter(({ hasPhone }) => hasPhone).length;
-    resultFilters.hidden = !withPhone || withPhone === batch.length;
+    const withoutSite = [...resultButtons.values()].filter(({ hasSite }) => !hasSite).length;
+    const filterCounts = { all: ["Todos", batch.length], phone: ["Com telefone", withPhone], nosite: ["Sem site", withoutSite] };
     for (const button of resultFilterButtons) {
-      button.textContent = button.dataset.resultFilter === "phone" ? `Com telefone (${countFormat.format(withPhone)})` : `Todos (${countFormat.format(batch.length)})`;
+      const filter = button.dataset.resultFilter;
+      const [name, count] = filterCounts[filter];
+      button.textContent = `${name} (${countFormat.format(count)})`;
+      button.hidden = filter !== "all" && (!count || (filter === "phone" && count === batch.length));
     }
+    resultFilters.hidden = resultFilterButtons.every((button) => button.dataset.resultFilter === "all" || button.hidden);
     resultStatus.textContent = !batch.length
       ? "Nenhuma empresa encontrada para esse tipo de empresa nesta região. Tente o estado inteiro, uma cidade maior ou outro tipo de empresa. Nada foi descontado da sua cota."
       : batch.length <= 3 ? "Para ver mais empresas, aumente a quantidade, tente uma região maior ou um tipo de empresa parecido." : "";

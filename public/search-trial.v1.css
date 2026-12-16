@@ -213,7 +213,7 @@
   .trial-results-tools { flex-wrap: wrap; }
   .product-app #trial-save-selected { gap: 6px; padding-inline: 10px; }
   .trial-result-filters { order: 3; width: 100%; }
-  .trial-result-filters button { flex: 1; }
+  .trial-result-filters button { flex: 1; min-width: 0; padding: 4px 6px; font-size: 13px; line-height: 1.25; white-space: normal; }
   .trial-selection { padding: 0 8px; }
   #trial-result-list > li { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 6px; padding: 14px 14px 14px 4px; contain-intrinsic-size: auto 150px; }
   .trial-result-choice { width: 40px; }

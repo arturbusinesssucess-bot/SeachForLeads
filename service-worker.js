@@ -1,10 +1,10 @@
-const CACHE_NAME = "sfl-pwa-v86";
+const CACHE_NAME = "sfl-pwa-v87";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
-  "/app/app.js?v=delete-cancel-20261215",
+  "/app/app.js?v=no-site-20261215",
   "/app/toast.js?v=app-toast-20261214",
-  "/app/search-trial.js?v=quantities-20261215",
+  "/app/search-trial.js?v=no-site-20261215",
   "/app/settings.js?v=app-toast-20261214",
   "/app/crm-views.js?v=app-toast-20261214",
   "/app/analytics.js?v=char-limits-20261213",

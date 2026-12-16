@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/public/mobile-glass-restore.v1.css?v=lead-drawer-20261215" media="(max-width: 767px)" />
     <link rel="stylesheet" href="/public/mobile-polish.v1.css?v=mobile-polish-20261215" media="(max-width: 767px)" />
     <link rel="stylesheet" href="/public/app-settings.v1.css?v=feedback-form-20261206" />
-    <link rel="stylesheet" href="/public/search-trial.v1.css?v=results-list-20261215" />
+    <link rel="stylesheet" href="/public/search-trial.v1.css?v=no-site-20261215" />
     <link rel="stylesheet" href="/public/crm-views.v1.css?v=app-presence-20261213" />
     <link rel="stylesheet" href="/public/crm-lead-drawer.v1.css?v=transparent-footer-20261208" />
     <link rel="stylesheet" href="/public/plans-pricing.v1.css?v=app-plans-neutral-20261214" />
@@ -286,7 +286,7 @@
               <label class="trial-selection"><input id="trial-select-all" type="checkbox" disabled><span>Selecionar todos</span></label>
               <div class="trial-result-filters" id="trial-result-filters" role="group" aria-label="Filtrar resultados" hidden>
                 <button type="button" data-result-filter="all" aria-pressed="true">Todos</button>
-                <button type="button" data-result-filter="phone" aria-pressed="false">Com telefone</button>
+                <button type="button" data-result-filter="phone" aria-pressed="false">Com telefone</button><button type="button" data-result-filter="nosite" aria-pressed="false">Sem site</button>
               </div>
               <button class="app-button app-button--primary" id="trial-save-selected" type="button" disabled><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" class="app-button-icon" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#save"></use></svg><span class="app-button-label">Salvar no CRM</span></button>
             </div>
@@ -598,7 +598,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=delete-cancel-20261215"></script>
+    <script type="module" src="app.js?v=no-site-20261215"></script>
   </body>
 </html>
 
