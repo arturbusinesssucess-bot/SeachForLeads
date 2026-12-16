@@ -190,3 +190,13 @@ body.dashboard-app.dashboard-app.dashboard-app .app-view[data-view="analytics"] 
   body.dashboard-app.dashboard-app.dashboard-app .app-view:is([data-view="home"], [data-view="analytics"]) :is(.stat-card, .metric-card, .analytics-card)::before,
   body.dashboard-app.dashboard-app.dashboard-app .app-view:is([data-view="home"], [data-view="analytics"]) :is(.stat-card, .metric-card, .analytics-card)::after { display: none; }
 }
+
+/* Home: card azul sem a moldura cinza */
+body.dashboard-app.dashboard-app.dashboard-app .app-view[data-view="home"] .home-hero {
+  padding: 23px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+body.dashboard-app.dashboard-app.dashboard-app .app-view[data-view="home"] .home-hero::before { inset: 0 32px auto; }
+body.dashboard-app.dashboard-app.dashboard-app .app-view[data-view="home"] .home-hero::after { inset: 11px 16px auto; }
+body.dashboard-app.dashboard-app.dashboard-app .home-onboarding { border: 1px solid rgb(255 255 255 / .09); border-radius: 26px; background: #1e1e20; }
+@media (max-width: 767px) {
+  body.dashboard-app.dashboard-app.dashboard-app .app-view[data-view="home"] .home-hero > .home-onboarding:not([hidden]) { margin-top: 0; }
+}
