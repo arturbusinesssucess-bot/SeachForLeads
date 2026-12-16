@@ -2,6 +2,7 @@ import { dialLeadPhone, leadMapURL, readLeadContact } from "../shared/lead-conta
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
+import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { initializeFollowUp } from "./follow-up.js?v=card-20261216";
 
 const limit = 900;
@@ -21,15 +22,6 @@ function readSaved(key, fallback = []) {
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed)) throw new Error("invalid-trial-data");
   return readLeads(parsed);
-}
-
-// Parece aleatório, mas a mesma empresa fica sempre com a mesma cor.
-function avatarGradient(name) {
-  let hash = 0;
-  for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0), 2654435761) >>> 0;
-  const hue = hash % 360;
-  const turn = 40 + (hash >>> 9) % 70;
-  return `linear-gradient(${(hash >>> 17) % 360}deg, hsl(${hue} 72% 54%), hsl(${(hue + turn) % 360} 76% 40%))`;
 }
 
 function isLead(lead) {
@@ -514,9 +506,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const contact = readLeadContact(lead);
       const dial = dialLeadPhone(contact.phone);
       item.querySelector("h3").textContent = lead.company;
-      const initial = item.querySelector("[data-result-initial]");
-      initial.textContent = [...lead.company.trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
-      initial.style.setProperty("--avatar-gradient", avatarGradient(lead.company));
+      setAvatarGradient(item.querySelector("[data-result-initial]"), lead.company);
       const category = item.querySelector("[data-result-category]");
       category.textContent = lead.category;
       category.hidden = !lead.category || lead.category === niche;

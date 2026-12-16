@@ -1,3 +1,4 @@
+import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { initializeActivity } from "./activity-card.js";
 import { contactRingPath } from "./contact-ring.mjs";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
@@ -290,8 +291,7 @@ export function initializeAnalytics(tbody) {
         stage.append(stageDot(stageDefinition.color), stageDefinition.label);
         const avatar = document.createElement("span");
         avatar.className = "recent-lead-avatar";
-        avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = [...String(record.name ?? "").trim()][0]?.toLocaleUpperCase("pt-BR") ?? "";
+        setAvatarGradient(avatar, record.name);
         item.append(avatar, company, stage); fragment.append(item);
       }
       recent.replaceChildren(fragment);
