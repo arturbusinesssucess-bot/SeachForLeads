@@ -138,6 +138,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
   let legacyLeads = [];
   let snapshotVersion = 0;
   let saved = [];
+  // What the server last confirmed, plus stage moves that are on screen but still being saved.
+  let confirmedLeads = [];
+  const pendingStages = new Map();
   let editingId = null;
   let returnFocus;
   let confirmedStage = "";
@@ -283,16 +286,28 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     else if (leads.length) onProgress("search", "save");
   }
 
+  function withStage(lead, stage) {
+    return { ...lead, stage, contacted: lead.contacted === true || contactedStages.has(stage) };
+  }
+
+  function showSaved() {
+    const next = pendingStages.size
+      ? confirmedLeads.map((lead) => pendingStages.has(lead.id) ? withStage(lead, pendingStages.get(lead.id).stage) : lead)
+      : confirmedLeads;
+    if (JSON.stringify(saved) !== JSON.stringify(next)) {
+      saved = next;
+      renderRows();
+    }
+  }
+
   function receiveLeads(next) {
     crmStatus.textContent = "";
     onUsageCRM(next, { confirmed: true });
     try {
       localStorage.setItem(cacheKey(uid), JSON.stringify(next));
     } catch { /* CRM stays usable when browser storage is unavailable. */ }
-    if (JSON.stringify(saved) !== JSON.stringify(next)) {
-      saved = next;
-      renderRows();
-    }
+    confirmedLeads = next;
+    showSaved();
     onCRMReady(true);
     markCRMProgress(next);
   }
@@ -312,7 +327,33 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     return true;
   }
 
+  // The lead changes column right away; saving happens behind it and a failure puts it back.
   async function moveLeadStage(id, stage, expectedStage) {
+    if (!syncClient || !uid) throw new Error("trial-not-authorized");
+    const session = revision;
+    const move = pendingStages.get(id) ?? { queue: Promise.resolve() };
+    const token = {};
+    move.stage = stage;
+    move.token = token;
+    pendingStages.set(id, move);
+    showSaved();
+    const request = move.queue.then(() => session === revision && saveLeadStage(id, stage, expectedStage));
+    move.queue = request.catch(() => {});
+    try {
+      const updated = await request;
+      if (updated && session === revision) {
+        confirmedLeads = confirmedLeads.map((lead) => lead.id === id ? withStage(lead, stage) : lead);
+      }
+      return updated;
+    } finally {
+      if (session === revision && pendingStages.get(id)?.token === token) {
+        pendingStages.delete(id);
+        showSaved();
+      }
+    }
+  }
+
+  async function saveLeadStage(id, stage, expectedStage) {
     const session = revision;
     const updated = await updateSaved((leads, pipeline) => {
       if (!(pipeline ?? getDefaultPipeline()).some(({ key }) => key === stage)) throw new Error("trial-stage-changed");
@@ -321,8 +362,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const lead = leads[index];
       if (lead.stage === stage) return leads;
       if (lead.stage !== expectedStage) throw new Error("trial-stage-conflict");
-      const updated = { ...lead, stage, contacted: lead.contacted === true || contactedStages.has(stage) };
-      return leads.with(index, updated);
+      return leads.with(index, withStage(lead, stage));
     });
     if (updated && session === revision && stage !== expectedStage) onProgress("search", "save", "move");
     return updated;
@@ -849,6 +889,8 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       syncClient = undefined;
       legacyLeads = [];
       saved = [];
+      confirmedLeads = [];
+      pendingStages.clear();
       resultButtons = new Map();
       results.replaceChildren();
       resultStatus.textContent = "";
@@ -868,6 +910,7 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const account = user.uid;
       try { legacyLeads = readSaved(`sfl:search-trial:v1:${account}`); } catch { legacyLeads = []; }
       try { saved = readSaved(cacheKey(account), legacyLeads); } catch { saved = legacyLeads; }
+      confirmedLeads = saved;
       onUsageCRM(saved, { confirmed: false });
       crmStatus.textContent = "";
       renderRows();

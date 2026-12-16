@@ -9,7 +9,6 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
   const list = document.querySelector("#crm-lead-list");
   const board = document.querySelector("#crm-lead-board");
   const status = document.querySelector("#crm-board-status");
-  const moving = new Set();
   const template = document.querySelector("#crm-lead-card-template");
   const toggles = [...document.querySelectorAll("[data-crm-mode]")];
   let mode = "list";
@@ -22,16 +21,12 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
 
   const drag = initializeBoardDrag(board, async (button, column) => {
     const id = button.dataset.crmLeadId;
-    if (!id || moving.has(id)) return;
-    moving.add(id);
-    button.setAttribute("aria-busy", "true");
-    status.textContent = "Movendo lead…";
+    if (!id) return;
+    const label = column.dataset.crmStageLabel;
+    status.textContent = `Lead movido para ${label}.`;
     try {
       const updated = await moveLeadStage(id, column.dataset.crmDropStage, button.dataset.crmSourceStage);
-      if (updated) {
-        status.textContent = `Lead movido para ${column.dataset.crmStageLabel}.`;
-        showToast(status.textContent, "success");
-      }
+      if (updated) showToast(`Lead movido para ${label}.`, "success");
     } catch (error) {
       status.textContent = error.message === "trial-stage-conflict"
         ? "O lead mudou de etapa em outro dispositivo. Confira a etapa atual."
@@ -39,9 +34,6 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
           ? "Essa etapa mudou em outro dispositivo. Confira o funil atualizado."
           : "Não foi possível mover o lead. Tente novamente.";
       showToast(status.textContent, "error");
-    } finally {
-      moving.delete(id);
-      cardButtons.get(id)?.removeAttribute("aria-busy");
     }
   });
 
@@ -57,7 +49,6 @@ export function initializeCRMViews({ openLead, moveLeadStage }) {
     button.disabled = !id;
     button.dataset.crmLeadId = id ?? "";
     if (mode === "board") button.dataset.crmSourceStage = record.row.dataset.status ?? record.stage;
-    if (moving.has(id)) button.setAttribute("aria-busy", "true");
     item.querySelector("[data-crm-card-name]").textContent = record.name;
     item.querySelector("[data-crm-card-city]").textContent = record.city;
     const category = item.querySelector("[data-crm-card-category]");
