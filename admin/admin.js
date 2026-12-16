@@ -1,7 +1,7 @@
 import { setAvatarGradient } from "/public/user-avatar.v1.js?v=avatar-gradients-20261207";
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
-const labels = { overview: ['Dashboard', 'Como o SearchForLeads está indo.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Pagamentos confirmados pela Cakto.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados nas Configurações do app.']};
+const labels = { overview: ['Dashboard', 'Como o SearchForLeads está indo.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Pagamentos confirmados pela Cakto.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados pelo app.']};
 let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '', userStatusFilter = 'all', logsSearch = '', logsOutcomeFilter = 'all', logsAreaFilter = 'all';
 const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';

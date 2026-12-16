@@ -8,11 +8,11 @@ import { getNeonAuth, readNeonSession } from "../public/neon-auth-client.v1.js";
 import { setAvatarGradient } from "../public/user-avatar.v1.js?v=avatar-gradients-20261207";
 import { migrateLegacyWorkspace } from "./legacy-migration.js?v=neon-migration-20261205";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
-import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=app-presence-20261213";
+import { mountMobileNavigation } from "./mobile-navigation-runtime.js?v=feedback-20261216";
 import { animatePresence } from "./presence.js?v=app-presence-20261213";
 import { showToast } from "./toast.js?v=app-toast-20261214";
 
-import { initializeSettings } from "./settings.js?v=app-toast-20261214";
+import { initializeSettings } from "./settings.js?v=feedback-20261216";
 import { initializeUsage } from "./usage.js?v=trial-banner-removed-20261212";
 import { initializeNumberCards } from "./number-cards.js?v=number-cards";
 import { setPipelineUser, resolveRowStage, getAnalyticsStages } from "./pipeline.js?v=mobile-sync-20261126";

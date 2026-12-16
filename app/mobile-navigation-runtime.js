@@ -80,6 +80,17 @@ export function mountMobileNavigation({ host, sidebar, settingsLink, onNavigate,
     morePanel.append(link);
   }
 
+  const feedbackButton = document.createElement("button");
+  feedbackButton.className = "mobile-more-link";
+  feedbackButton.type = "button";
+  feedbackButton.dataset.openFeedback = "";
+  feedbackButton.append(makeIconSlot(spriteIcon("feedback")));
+  const feedbackLabel = document.createElement("span");
+  feedbackLabel.textContent = "Enviar feedback";
+  feedbackButton.append(feedbackLabel);
+  feedbackButton.addEventListener("click", () => setOpen(false));
+  morePanel.append(feedbackButton);
+
   const signOutButton = document.createElement("button");
   signOutButton.className = "mobile-more-link";
   signOutButton.type = "button";

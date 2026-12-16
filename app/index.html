@@ -53,6 +53,8 @@
     <link rel="stylesheet" href="/public/app-cards.v1.css?v=4" />
     <link rel="stylesheet" href="/public/follow-up.v1.css?v=1" />
     <script type="module" src="rail-signout.js?v=1"></script>
+    <link rel="stylesheet" href="/public/app-feedback.v1.css?v=feedback-20261216" />
+    <script type="module" src="feedback-dialog.js?v=feedback-20261216"></script>
 
   </head>
   <body class="product-app sidebar-ui typeset-app dashboard-app" data-auth="checking" data-loading="true">
@@ -120,6 +122,7 @@
             <a class="dashboard-nav-link" href="#settings" data-view-link="settings" aria-label="Configurações" title="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#settings"></use></svg><span class="dashboard-tip">Configurações</span></a>
             </div>
             <div class="rail-group rail-exit">
+            <button class="rail-signout" type="button" data-open-feedback aria-haspopup="dialog" aria-label="Enviar feedback" title="Enviar feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#feedback"></use></svg></button>
             <button class="rail-signout" id="rail-sign-out" type="button" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/public/app-icons/sprite.svg?v=heroicons-1#logout"></use></svg></button>
             </div>
           </nav>
@@ -520,7 +523,6 @@
                   <button id="settings-tab-general" data-settings-tab="general" type="button" role="tab" aria-controls="settings-panel-general" aria-selected="true" tabindex="0" aria-label="Geral" aria-describedby="settings-tab-description-general"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#settings"></use></svg></span><span class="settings-tab-copy"><strong>Geral</strong><small id="settings-tab-description-general">Ajustes principais do seu espaço</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#chevron-right"></use></svg></button>
                   <button id="settings-tab-profile" data-settings-tab="profile" type="button" role="tab" aria-controls="settings-panel-profile" aria-selected="false" tabindex="-1" aria-label="Perfil" aria-describedby="settings-tab-description-profile"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#profile"></use></svg></span><span class="settings-tab-copy"><strong>Perfil</strong><small id="settings-tab-description-profile">Nome e dados do seu perfil</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#chevron-right"></use></svg></button>
                   <button id="settings-tab-security" data-settings-tab="security" type="button" role="tab" aria-controls="settings-panel-security" aria-selected="false" tabindex="-1" aria-label="Segurança" aria-describedby="settings-tab-description-security"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#security"></use></svg></span><span class="settings-tab-copy"><strong>Segurança</strong><small id="settings-tab-description-security">Acesso e proteção da conta</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#chevron-right"></use></svg></button>
-                  <button id="settings-tab-feedback" data-settings-tab="feedback" type="button" role="tab" aria-controls="settings-panel-feedback" aria-selected="false" tabindex="-1" aria-label="Feedback" aria-describedby="settings-tab-description-feedback"><span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#feedback"></use></svg></span><span class="settings-tab-copy"><strong>Feedback</strong><small id="settings-tab-description-feedback">Conte o que gostou ou relate um bug</small></span><svg class="settings-tab-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/public/app-icons/sprite.svg?v=heroicons-1#chevron-right"></use></svg></button>
                 </div>
                 <div class="settings-tab-group" role="group" aria-labelledby="settings-group-account">
                   <h2 id="settings-group-account" class="settings-group-title">Conta</h2>
@@ -594,15 +596,6 @@
                   <p id="settings-pipeline-status" class="settings-status" role="status" aria-live="polite"></p>
                 </section>
               </section>
-              <section id="settings-panel-feedback" data-settings-panel="feedback" class="settings-panel" role="tabpanel" aria-labelledby="settings-tab-feedback" tabindex="0" hidden>
-                <header class="settings-panel-heading"><h2>Feedback</h2><p>Ajude a melhorar o SearchForLeads contando sua experiência.</p></header>
-                <form id="settings-feedback-form" class="settings-card settings-form">
-                  <div class="settings-field"><label for="settings-feedback-kind">Sobre o que você quer falar?</label><select id="settings-feedback-kind" name="kind" required><option value="">Selecione uma opção</option><option value="like">Gostei do app</option><option value="suggestion">Tenho uma sugestão</option><option value="bug">Quero relatar um bug</option></select></div>
-                  <div class="settings-field"><label for="settings-feedback-message">Conte mais (opcional para elogios)</label><textarea id="settings-feedback-message" name="message" rows="5" maxlength="2000" aria-describedby="settings-feedback-help"></textarea><p id="settings-feedback-help">Se relatar um bug ou enviar uma sugestão, descreva o que aconteceu. Não inclua senhas ou dados pessoais.</p></div>
-                  <div class="settings-form-actions"><button type="submit" id="settings-feedback-submit" class="app-button app-button--primary" disabled><span class="app-button-label">Enviar feedback</span></button></div>
-                  <p id="settings-feedback-status" class="settings-status" role="status" aria-live="polite"></p>
-                </form>
-              </section>
             </div>
           </div>
         </section>
@@ -625,7 +618,7 @@
     </script>
     <script type="module" src="/public/auth-loader.v1.js?v=app-orbit-loader-20261206"></script>
     <script type="module" src="app-loading.js?v=app-loading-skeleton-v2"></script>
-    <script type="module" src="app.js?v=whatsapp-20261216"></script>
+    <script type="module" src="app.js?v=feedback-20261216"></script>
   </body>
 </html>
 
