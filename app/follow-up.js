@@ -34,6 +34,87 @@ export function dueLeads(leads, now = new Date()) {
     .sort((a, b) => a.followUp.localeCompare(b.followUp));
 }
 
+const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long" });
+const shortDate = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric", month: "short" });
+
+// Calendário no estilo do iPhone, no lugar do seletor de data do navegador (que não aceita estilo).
+function createCalendar(input) {
+  const trigger = document.createElement("button");
+  const panel = document.createElement("div");
+  trigger.type = "button";
+  trigger.className = "ios-date-trigger";
+  trigger.setAttribute("aria-expanded", "false");
+  panel.className = "ios-calendar";
+  panel.hidden = true;
+  panel.innerHTML = '<div class="ios-calendar-head"><strong aria-live="polite"></strong><button type="button" data-step="-1" aria-label="Mês anterior">‹</button><button type="button" data-step="1" aria-label="Próximo mês">›</button></div>'
+    + '<div class="ios-calendar-week" aria-hidden="true"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div><div class="ios-calendar-days"></div>';
+  input.hidden = true;
+  input.before(trigger);
+  input.parentElement.after(panel);
+  const title = panel.querySelector("strong");
+  const days = panel.querySelector(".ios-calendar-days");
+  const previous = panel.querySelector('[data-step="-1"]');
+  let year;
+  let month;
+
+  function draw() {
+    const today = dayKey();
+    const name = monthName.format(new Date(year, month, 1));
+    title.textContent = `${name[0].toLocaleUpperCase("pt-BR")}${name.slice(1)} de ${year}`;
+    previous.disabled = dayKey(new Date(year, month, 1)) <= today;
+    const cells = Array.from({ length: new Date(year, month, 1).getDay() }, () => document.createElement("span"));
+    for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day += 1) {
+      const date = new Date(year, month, day);
+      const key = dayKey(date);
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.textContent = String(day);
+      cell.dataset.day = key;
+      cell.disabled = key < today;
+      cell.setAttribute("aria-label", longDate.format(date));
+      cell.setAttribute("aria-pressed", String(key === input.value));
+      if (key === today) cell.setAttribute("aria-current", "date");
+      cells.push(cell);
+    }
+    days.replaceChildren(...cells);
+  }
+
+  function open(show) {
+    panel.hidden = !show;
+    trigger.setAttribute("aria-expanded", String(show));
+    if (!show) return;
+    const start = parseDay(input.value) ?? new Date();
+    year = start.getFullYear();
+    month = start.getMonth();
+    draw();
+    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function sync() {
+    const date = parseDay(input.value);
+    trigger.textContent = date ? shortDate.format(date) : "Escolher o dia";
+  }
+
+  trigger.addEventListener("click", () => open(panel.hidden));
+  panel.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.step) {
+      const next = new Date(year, month + Number(button.dataset.step), 1);
+      year = next.getFullYear();
+      month = next.getMonth();
+      draw();
+    } else if (button.dataset.day) {
+      input.value = button.dataset.day;
+      sync();
+      open(false);
+      trigger.focus();
+    }
+  });
+  sync();
+  return { open, sync };
+}
+
 export function initializeFollowUp({ setFollowUp, openLead, onError }) {
   const section = document.querySelector("#crm-follow-up");
   const current = section.querySelector("[data-follow-up-current]");
@@ -43,14 +124,22 @@ export function initializeFollowUp({ setFollowUp, openLead, onError }) {
   let lead;
   let leads = [];
   let busy = false;
+  const calendar = createCalendar(input);
 
   function renderLead(next) {
-    if (lead?.id !== next.id) input.value = "";
+    if (lead?.id !== next.id) {
+      input.value = "";
+      calendar.sync();
+      calendar.open(false);
+    }
     lead = next;
     const description = describeDay(lead.followUp);
     current.hidden = !description;
     choices.hidden = Boolean(description);
-    if (description) current.querySelector("span").textContent = `📌 Falar de novo: ${description}`;
+    if (description) {
+      current.querySelector("span").textContent = `📌 Falar de novo: ${description}`;
+      calendar.open(false);
+    }
     input.min = dayKey();
   }
 
@@ -101,7 +190,7 @@ export function initializeFollowUp({ setFollowUp, openLead, onError }) {
     if (button.dataset.followUpDays) save(dayKey(new Date(), Number(button.dataset.followUpDays)));
     else if ("followUpSet" in button.dataset) {
       if (parseDay(input.value) && input.value >= dayKey()) save(input.value);
-      else input.focus();
+      else calendar.open(true);
     } else if ("followUpClear" in button.dataset) save(null);
   });
   // The date changes while the app stays open in the background.

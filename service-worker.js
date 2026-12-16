@@ -1,11 +1,11 @@
-const CACHE_NAME = "sfl-pwa-v99";
+const CACHE_NAME = "sfl-pwa-v100";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=app-presence-20261213",
-  "/app/app.js?v=site-contacts-20261216",
+  "/app/app.js?v=ios-20261216",
   "/app/toast.js?v=app-toast-20261214",
-  "/app/search-trial.js?v=site-contacts-20261216",
-  "/app/whatsapp-message.js?v=1","/app/follow-up.js?v=1","/public/follow-up.v1.css?v=1",
+  "/app/search-trial.js?v=ios-20261216",
+  "/app/whatsapp-message.js?v=1","/app/follow-up.js?v=ios-20261216","/public/follow-up.v1.css?v=1",
   "/public/whatsapp-message.v1.css?v=1",
   "/app/settings.js?v=app-toast-20261214",
   "/app/crm-views.js?v=fluid-20261216",
@@ -36,7 +36,7 @@ const APP_SHELL = [
   "/public/mobile-glass-restore.v1.css?v=lead-drawer-20261215",
   "/public/mobile-polish.v1.css?v=mobile-polish-20261215",
   "/public/liquid-glass-tab-bar.v1.css?v=app-presence-20261213",
-  "/public/crm-views.v1.css?v=site-contacts-20261216",
+  "/public/crm-views.v1.css?v=ios-controls-20261216",
   "/public/typeset.v1.css",
   "/public/number-cards.v1.css",
   "/styles.css",
