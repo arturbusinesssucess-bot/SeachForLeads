@@ -2,6 +2,7 @@ import { AdminError } from '../server/admin-auth.mjs';
 import { verifyNeonToken } from '../server/neon-auth.mjs';
 import { neonSql, ensureNeonSchema } from '../server/neon-db.mjs';
 import { ensureCaktoSchema } from '../server/cakto-billing.mjs';
+import { cancelCaktoSubscriptions, CaktoCancelError } from '../server/cakto-cancel.mjs';
 
 const headers = {
   'Cache-Control': 'private, no-store, max-age=0',
@@ -39,6 +40,14 @@ export async function POST(request) {
 
     const email = claims.email.trim().toLowerCase();
     const sql = await ensureCaktoSchema(await ensureNeonSchema(neonSql(env)));
+
+    // A assinatura é cancelada antes de apagar qualquer coisa: se falhar, a conta fica como está.
+    try {
+      await cancelCaktoSubscriptions({ sql, email, emailVerified: claims.emailVerified === true, env });
+    } catch (error) {
+      if (error instanceof CaktoCancelError) return errorResponse(error.code, error.code === 'EMAIL_NOT_VERIFIED' ? 409 : 503);
+      return errorResponse('SUBSCRIPTION_CANCEL_FAILED', 503);
+    }
 
     // Include older Cakto events reachable through stored order IDs, plus all
     // events written after email_key was added to the event schema.

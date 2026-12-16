@@ -467,12 +467,14 @@ confirmAccountDeleteButton.addEventListener("click", async () => {
       method: "POST",
       cache: "no-store",
       credentials: "same-origin",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(60000),
       headers: { Authorization: `Bearer ${token}` },
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       const messages = {
+        SUBSCRIPTION_CANCEL_FAILED: "Não conseguimos cancelar sua assinatura agora, então sua conta não foi apagada. Tente de novo em alguns minutos ou fale com o suporte.",
+        EMAIL_NOT_VERIFIED: "Confirme seu e-mail antes de apagar a conta, para podermos cancelar sua assinatura. Se precisar, fale com o suporte.",
         DELETE_ACCOUNT_NOT_CONFIGURED: "A exclusão ainda não foi configurada no servidor. Adicione as variáveis do Neon na Vercel.",
         AUTH_ACCOUNT_DELETE_FAILED: "Não foi possível concluir a exclusão. Seus dados do app podem já ter sido removidos; tente novamente.",
         ACCOUNT_DATA_DELETE_FAILED: "Não foi possível apagar os dados da conta. Nada foi concluído; tente novamente.",

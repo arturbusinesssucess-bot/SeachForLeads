@@ -240,7 +240,9 @@ async function handleCaktoItem(sql, event, data, now) {
     await upsertSubscription(sql, { email, productId, offerId, offer, status: 'paused', orderId });
   } else if (event === 'subscription_canceled') {
     const current = await sql`SELECT status, access_until FROM sfl_cakto_subscriptions WHERE email_key = ${email} LIMIT 1`;
-    const currentEnd = dateOrNull(current[0]?.access_until);
+    // Sem registro (ex.: conta apagada pelo app, que cancela antes): não recria os dados do cliente.
+    if (!current[0]) return false;
+    const currentEnd = dateOrNull(current[0].access_until);
     const retainAccess = current[0]?.status !== 'trialing' && currentEnd && currentEnd > now;
     await upsertSubscription(sql, { email, productId, offerId, offer, status: 'canceled', accessUntil: retainAccess ? currentEnd : now, orderId });
   } else if (event === 'refund' || event === 'chargeback') {
