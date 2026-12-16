@@ -59,6 +59,19 @@ function readLastSearch(uid) {
   } catch { return null; }
 }
 
+const opportunities = {
+  hot: { rank: 0, label: "🔥 Quente", reason: "Não tem site e tem telefone ou WhatsApp" },
+  warm: { rank: 1, label: "🟡 Morna", reason: "Não tem site, mas tem Instagram" },
+  cold: { rank: 2, label: "⚪ Fria", reason: "Já tem site ou não tem como entrar em contato" },
+};
+
+function leadOpportunity(lead) {
+  const { website, instagram, whatsapp, phone } = readLeadContact(lead);
+  if (website) return opportunities.cold;
+  if (instagram) return opportunities.warm;
+  return whatsapp || dialLeadPhone(phone) ? opportunities.hot : opportunities.cold;
+}
+
 function csvCell(value) {
   const text = String(value);
   const safe = /^\s*[=+@-]|^[\t\r\n]/u.test(text) ? `'${text}` : text;
@@ -374,8 +387,14 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
     const [niche, ...place] = scope.split(" · ");
     const items = document.createDocumentFragment();
     resultButtons = new Map();
-    for (const [index, lead] of batch.entries()) {
+    const ranked = batch.map((lead) => ({ lead, opportunity: leadOpportunity(lead) }))
+      .sort((a, b) => a.opportunity.rank - b.opportunity.rank);
+    for (const [index, { lead, opportunity }] of ranked.entries()) {
       const item = template.content.cloneNode(true);
+      const tag = item.querySelector("[data-result-tag]");
+      tag.textContent = opportunity.label;
+      tag.title = opportunity.reason;
+      tag.dataset.rank = String(opportunity.rank);
       const row = item.firstElementChild;
       row.style.setProperty("--lead-enter-delay", `${Math.min(index, 12) * 30}ms`);
       const contact = readLeadContact(lead);

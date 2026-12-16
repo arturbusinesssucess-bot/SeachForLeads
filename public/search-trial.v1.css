@@ -223,3 +223,7 @@
 }
 @media (prefers-reduced-motion: reduce) { #trial-result-list > li { animation: none; } }
 @media (forced-colors: active) { :is(.trial-selection, .trial-result-choice) input { appearance: auto; } }
+
+.trial-result-tag { display: inline-flex; align-items: center; width: fit-content; margin: 4px 0 2px; padding: 3px 9px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 999px; background: rgb(255 255 255 / 5%); color: #c9c9d0; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.trial-result-tag[data-rank="0"] { border-color: rgb(255 122 46 / 40%); background: rgb(255 122 46 / 14%); color: #ffab7a; }
+.trial-result-tag[data-rank="1"] { border-color: rgb(245 197 24 / 35%); background: rgb(245 197 24 / 11%); color: #f1d06a; }
