@@ -96,3 +96,10 @@ test("link de Instagram no campo de site vira Instagram, em qualquer formato de 
   }
   assert.equal(readLeadContact({ website: "https://www.instagram.com/p/Cabc/" }).instagram, undefined);
 });
+
+test("página do Facebook vira botão de Facebook e não conta como site", () => {
+  const page = "https://www.facebook.com/748092945205558";
+  assert.deepEqual(readLeadContact({ facebook: page }), { facebook: page });
+  assert.deepEqual(readLeadContact({ website: page }), { facebook: page });
+  assert.deepEqual(readLeadContact({ facebook: "https://exemplo.com/x" }), {});
+});

@@ -570,7 +570,7 @@
 .product-app .app-button .app-button-icon.brand-icon{fill:currentColor;stroke:none;stroke-width:0}
 .product-app .brand-icon--whatsapp{color:#25D366}
 .product-app .brand-icon--google-maps{color:#4285F4}
-.product-app .brand-icon--instagram{color:#E4405F}
+.product-app .brand-icon--instagram{color:#E4405F}.product-app .brand-icon--facebook{color:#1877F2}
 
 /* The stage board keeps a visible scrollbar, so there is a way across with a mouse. */
 @media (hover: hover) and (pointer: fine) {

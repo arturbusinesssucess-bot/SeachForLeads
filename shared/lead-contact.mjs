@@ -79,6 +79,15 @@ function instagramProfile(value) {
     ? `https://www.instagram.com/${handle}/` : null;
 }
 
+const FACEBOOK_HOSTS = new Set(["facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com", "pt-br.facebook.com", "fb.com", "www.fb.com"]);
+
+function facebookPage(value) {
+  const url = webURL(value);
+  if (!url || !FACEBOOK_HOSTS.has(url.hostname) || url.port || url.pathname === "/") return null;
+  url.protocol = "https:";
+  return url.href;
+}
+
 export function readLeadContact(lead) {
   const details = {};
   const address = plainText(lead.address, 300);
@@ -88,6 +97,7 @@ export function readLeadContact(lead) {
   // Many businesses list their Instagram or a WhatsApp link as the "site" on Google Maps.
   const siteInstagram = website && INSTAGRAM_HOSTS.has(website.hostname) ? instagramProfile(website.href) : null;
   const siteWhatsapp = website ? whatsappNumber(website.href) : null;
+  const siteFacebook = website ? facebookPage(website.href) : null;
   const map = webURL(lead.mapsUrl);
   const whatsapp = whatsappNumber(lead.whatsapp === true ? lead.phone : lead.whatsapp)
     ?? whatsappNumber(lead.whatsappPhone) ?? whatsappNumber(lead.whatsappUrl) ?? siteWhatsapp;
@@ -95,10 +105,12 @@ export function readLeadContact(lead) {
   if (address) details.address = address;
   if (source) details.source = source;
   if (phone) details.phone = phone;
-  if (website && !siteInstagram && !siteWhatsapp) details.website = website.href;
+  const facebook = facebookPage(lead.facebook) ?? siteFacebook;
+  if (website && !siteInstagram && !siteWhatsapp && !siteFacebook) details.website = website.href;
   if (map && MAP_HOSTS.has(map.hostname) && (map.hostname.startsWith("maps.") || map.pathname.startsWith("/maps"))) details.mapsUrl = map.href;
   if (whatsapp) details.whatsapp = whatsapp;
   if (instagram) details.instagram = instagram;
+  if (facebook) details.facebook = facebook;
   if (typeof lead.websiteChecked === "boolean") details.websiteChecked = lead.websiteChecked;
   if (typeof lead.rating === "number" && lead.rating >= 0 && lead.rating <= 5) details.rating = lead.rating;
   if (Number.isInteger(lead.reviewCount) && lead.reviewCount >= 0 && lead.reviewCount <= 100000000) details.reviewCount = lead.reviewCount;

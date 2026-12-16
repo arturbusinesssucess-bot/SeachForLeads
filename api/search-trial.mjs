@@ -7,6 +7,7 @@ import { ensureNeonSchema, neonSql } from '../server/neon-db.mjs';
 import { fetchQuantity, rememberSeen, withoutSeen } from '../server/search-seen.mjs';
 import { findSiteContacts } from '../server/site-contacts.mjs';
 import { refreshLead } from '../server/lead-refresh.mjs';
+import { searchOverture } from '../server/overture-search.mjs';
 
 const maxSearchQuantity = 900;
 // O servidor de busca faz uma pesquisa no Google para cada 60 empresas pedidas.
@@ -52,6 +53,13 @@ async function findLeads(sql, userId, criteria, env, fetchSearch) {
   const found = new Map();
   let unseen = [];
   let fresh = [];
+  const local = searchOverture(criteria);
+  if (local) {
+    const all = normalizeResults(local, criteria);
+    unseen = criteria.onlyNew ? await withoutSeen(sql, userId, all).catch(() => all) : all;
+    fresh = criteria.onlyWhatsapp ? unseen.filter(hasLikelyWhatsapp) : unseen;
+    return { leads: fresh.slice(0, criteria.quantity), skipped: all.length - unseen.length };
+  }
   for (const depth of [first, ...widerSearches.filter((value) => value > first)]) {
     const elapsed = Date.now() - startedAt;
     if (depth !== first && (fresh.length >= criteria.quantity || elapsed > startWiderSearchBefore)) break;
@@ -82,8 +90,12 @@ async function fetchVPSResults(criteria, env, fetchSearch, timeout) {
   if (!response.ok) throw new Error('search-upstream');
   const { leads } = await response.json();
   if (!Array.isArray(leads)) throw new Error('invalid-search-results');
+  return normalizeResults(leads.slice(0, criteria.quantity), criteria);
+}
+
+function normalizeResults(leads, criteria) {
   const results = new Map();
-  for (const lead of leads.slice(0, criteria.quantity)) {
+  for (const lead of leads) {
     if (!validText(lead?.id, 300) || !validText(lead.company, 160) || !validText(lead.location, 100)) throw new Error('invalid-search-result');
     const id = `vps:${lead.id.trim()}`;
     results.set(id, { id, company: lead.company.trim(), location: leadLocation(lead, criteria).slice(0, 100),

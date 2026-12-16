@@ -1,4 +1,4 @@
-import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=insta-20261216";
+import { callLeadPhone, dialLeadPhone, leadLocation, readLeadContact } from "../shared/lead-contact.mjs?v=facebook-20261216";
 const savedDate = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long" });
 const ratingFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const amountFormat = new Intl.NumberFormat("pt-BR");
@@ -72,6 +72,7 @@ export function initializeLeadDetails() {
       call: contact.phone ? `tel:${callLeadPhone(contact.phone)}` : null,
       maps: contact.mapsUrl,
       instagram: contact.instagram,
+      facebook: contact.facebook,
       website: contact.website,
     };
     for (const link of contactLinks) {
@@ -112,6 +113,7 @@ export function initializeLeadDetails() {
     addField(companyFields, "Telefone", contact.phone ?? "Não informado", urls.call);
     addField(companyFields, "Site", contact.website ? new URL(contact.website).hostname : "Não informado", contact.website);
     addField(companyFields, "Instagram", contact.instagram ? "Abrir perfil" : "Não informado", urls.instagram);
+    addField(companyFields, "Facebook", contact.facebook ? "Abrir página" : "Não informado", contact.facebook);
     addField(companyFields, "Fonte do lead", contact.source ?? (lead.id.startsWith("vps:") ? "Busca" : "Busca de teste"));
     addField(companyFields, "Salvo no CRM", Number.isFinite(timestamp) ? savedDate.format(timestamp) : "Data não registrada");
     addField(companyFields, "Contato", lead.contacted === true || contactStages.has(lead.stage) ? "Contato iniciado" : "Aguardando contato");

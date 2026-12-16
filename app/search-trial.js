@@ -1,4 +1,4 @@
-import { dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=insta-20261216";
+import { dialLeadPhone, leadLocation, leadMapURL, readLeadContact } from "../shared/lead-contact.mjs?v=facebook-20261216";
 import { getDefaultPipeline, getPipeline } from "./pipeline.js?v=mobile-sync-20261126";
 import { appLoading } from "./app-loading.js?v=app-loading-skeleton-v2";
 import { showToast } from "./toast.js?v=app-toast-20261214";
@@ -613,6 +613,9 @@ export function initializeSearchTrial({ form, criteria, rows, showSearchScreen, 
       const instagram = item.querySelector("[data-result-instagram]");
       instagram.hidden = !contact.instagram;
       if (contact.instagram) instagram.href = contact.instagram;
+      const facebook = item.querySelector("[data-result-facebook]");
+      facebook.hidden = !contact.facebook;
+      if (contact.facebook) facebook.href = contact.facebook;
       setContactLink(item.querySelector("[data-result-maps]"), leadMapURL(lead, contact), "Localização no Maps indisponível");
       const button = item.querySelector(".trial-result-save");
       const choice = item.querySelector('input[type="checkbox"]');
