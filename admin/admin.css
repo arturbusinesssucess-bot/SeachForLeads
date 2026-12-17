@@ -300,3 +300,8 @@
 @keyframes avatar-gradient-motion { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .avatar-gradient { animation: none; background-position: 50% 50%; } }
 .admin-copy{min-height:36px;padding:6px 12px;font-size:12px;margin-top:10px}.admin-row-click{cursor:pointer}.admin-row-click:hover td{background:#151b25}.admin-detail-row td{background:#0e121a;padding:14px 20px}.admin-user-detail{max-width:520px}td .admin-copy{margin-top:0}
+.admin-user-more{margin-top:16px;max-width:760px;cursor:default}.admin-user-more .panel{margin-bottom:14px}.admin-user-detail{white-space:normal}.admin-usage-track{height:8px;border-radius:99px;background:#1d2433;overflow:hidden;margin:4px 0 10px}.admin-usage-track i{display:block;height:100%;background:#4f86f7;border-radius:99px}.admin-danger{border-color:#5a2730;background:#1a1114}.admin-danger-button{border:1px solid #8a2f3c;border-radius:10px;background:#5b1a24;color:#ffd9de;min-height:44px;padding:10px 16px;white-space:nowrap}.admin-danger-button:hover{background:#74202d}
+.admin-detail-row td{white-space:normal}
+.admin-table thead th{background:#151b25}.admin-table-wrap{overflow:auto}
+html body.product-app.product-app .admin-table-wrap{overflow:auto}html body.product-app.product-app .admin-table thead th{background:var(--a-card,#232224)}html body.product-app.product-app .admin-detail-row td{background:transparent;white-space:normal}
+html body.product-app.product-app #content .admin-table-wrap{overflow:auto}

@@ -100,3 +100,45 @@ export async function funnelView(sql, now = new Date()) {
   const customers = buildCustomerIndex(await loadCustomerFacts(sql), now);
   return { ...buildFunnel(customers, now), partial: customers.length === 5000 };
 }
+
+const LIMIT_KEYS = { trial: 'trial', start: 'Start', reach: 'Reach', expansion: 'Expansion' };
+
+// Uso detalhado de uma conta, só leitura.
+export async function userUsageView(sql, uid, limits, now = new Date()) {
+  await ensureCaktoSchema(sql);
+  const users = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" WHERE id = ${uid} LIMIT 1`;
+  const user = users[0];
+  if (!user) return null;
+  const email = String(user.email || '').toLowerCase();
+  const [subs, usage, workspace, feedback, sessions] = await Promise.all([
+    sql`SELECT plan, billing_period, status, trial_ends_at, access_until FROM sfl_cakto_subscriptions WHERE user_id = ${uid} OR lower(email_key) = ${email} LIMIT 1`,
+    sql`SELECT period, companies_used FROM sfl_cakto_search_usage WHERE user_id = ${uid} ORDER BY period DESC LIMIT 12`,
+    sql`SELECT data, updated_at FROM sfl_workspaces WHERE user_id = ${uid} LIMIT 1`,
+    sql`SELECT count(*)::integer AS count FROM sfl_user_feedback WHERE user_id = ${uid}`,
+    sql`SELECT max("updatedAt") AS last FROM neon_auth.session WHERE "userId" = ${uid}`.catch(() => []),
+  ]);
+  const customer = buildCustomerIndex({ users: [user], subs: subs.map((row) => ({ ...row, user_id: uid, email_key: email })), usage: [], leads: [] }, now)[0];
+  const plan = customer.state === 'paid' || customer.state === 'trial' ? LIMIT_KEYS[String(customer.plan).toLowerCase()] : null;
+  const planLimits = plan ? limits[plan] : null;
+  const period = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(now);
+  const thisMonth = Number(usage.find((row) => row.period === period)?.companies_used || 0);
+  const leads = Array.isArray(workspace[0]?.data?.leads) ? workspace[0].data.leads : [];
+  const stages = new Map();
+  let contacted = 0, withWhatsapp = 0;
+  for (const lead of leads) {
+    if (lead?.contacted === true) contacted++;
+    if (lead?.whatsapp || lead?.whatsappPhone || lead?.whatsappUrl) withWhatsapp++;
+    const key = typeof lead?.stage === 'string' ? lead.stage : 'new';
+    stages.set(key, (stages.get(key) || 0) + 1);
+  }
+  return {
+    user: { uid: String(user.id), email: user.email || '', name: user.name || '', verified: Boolean(user.emailVerified), disabled: user.banned === true,
+      createdAt: asIso(user.createdAt), lastSignInAt: asIso(sessions[0]?.last) },
+    plan: { plan: customer.plan, period: customer.period, state: customer.state, trialEndsAt: customer.trialEndsAt, accessUntil: customer.accessUntil },
+    limits: planLimits ? { companies: planLimits.companies, crm: planLimits.crm } : null,
+    usage: { period, companiesThisMonth: thisMonth, totalCompanies: usage.reduce((sum, row) => sum + Number(row.companies_used || 0), 0),
+      months: usage.map((row) => ({ month: row.period, count: Number(row.companies_used || 0) })).reverse() },
+    crm: { leads: leads.length, contacted, withWhatsapp, stages: [...stages].map(([key, count]) => ({ key, count })), updatedAt: asIso(workspace[0]?.updated_at) },
+    feedback: Number(feedback[0]?.count || 0),
+  };
+}

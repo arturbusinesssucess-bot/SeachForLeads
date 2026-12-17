@@ -33,7 +33,8 @@ test('all admin views authorize before database access and reject mutations', as
     load: async () => { reads++; },
   });
   for (const view of ['overview', 'users', 'sales', 'analytics', 'logs']) assert.equal((await handler(request(`/api/admin?view=${view}`))).status, 403);
-  assert.equal((await handler(request('/api/admin', { method: 'POST' }))).status, 405);
+  assert.equal((await handler(request('/api/admin', { method: 'PUT' }))).status, 405);
+  assert.equal((await handler(request('/api/admin', { method: 'POST' }))).status, 403);
   assert.equal(reads, 0);
   assert.equal((await handler(request('/api/admin', { headers: {} }))).status, 401);
 });
@@ -98,3 +99,30 @@ test('admin page serves files only to the verified single owner and reports asse
   assert.equal(unavailable.headers.get('location'), null);
 });
 
+
+test('admin account deletion needs same origin, exact e-mail and never removes the owner', async () => {
+  const audit = [];
+  const people = { u1: { id: 'u1', email: 'Cliente@Example.com', emailVerified: true }, owner: { id: 'owner-id', email: ADMIN_OWNER.email, emailVerified: true } };
+  const sql = async (parts, ...values) => {
+    const statement = parts.join('?');
+    if (statement.includes('INSERT INTO sfl_admin_logs')) audit.push({ action: values[1], outcome: statement.includes("'success'") ? 'success' : 'failure' });
+    if (statement.includes('FROM neon_auth."user" WHERE id')) return people[values[0]] ? [people[values[0]]] : [];
+    return [];
+  };
+  const removed = [];
+  const handler = createAdminHandler({ services: () => ({ sql }), authenticate: async () => ({ uid: 'owner-id', email: ADMIN_OWNER.email }),
+    removeAccount: async (input) => { removed.push(input); } });
+  const post = (body, origin = 'https://example.test') => handler(new Request('https://example.test/api/admin', { method: 'POST',
+    headers: { Authorization: 'Bearer signed-token', 'Content-Type': 'application/json', ...(origin ? { Origin: origin } : {}) }, body: JSON.stringify(body) }));
+  assert.equal((await post({ action: 'delete-user', uid: 'u1', confirmEmail: 'cliente@example.com' }, 'https://evil.test')).status, 403);
+  assert.equal((await post({ action: 'delete-user', uid: 'u1', confirmEmail: 'outro@example.com' })).status, 400);
+  assert.equal((await post({ action: 'delete-user', uid: 'owner', confirmEmail: ADMIN_OWNER.email })).status, 403);
+  assert.equal((await post({ action: 'delete-user', uid: 'nobody', confirmEmail: 'x@y.com' })).status, 404);
+  assert.equal(removed.length, 0);
+  const ok = await post({ action: 'delete-user', uid: 'u1', confirmEmail: ' CLIENTE@example.com ' });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(removed.map((item) => [item.userId, item.email, item.emailVerified]), [['u1', 'cliente@example.com', true]]);
+  assert.ok(audit.some((item) => item.action === 'admin.users.delete' && item.outcome === 'success'));
+  assert.ok(audit.some((item) => item.action === 'admin.users.delete' && item.outcome === 'failure'));
+  assert.ok(!JSON.stringify(audit).includes('cliente@example.com'));
+});

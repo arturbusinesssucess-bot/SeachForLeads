@@ -1,6 +1,6 @@
 import { AdminError } from './admin-auth.mjs';
-import { ensureCaktoSchema } from './cakto-billing.mjs';
-import { buildCustomerIndex, funnelView, loadCustomerFacts, summarizeCustomers } from './admin-customers.mjs';
+import { ensureCaktoSchema, PLAN_LIMITS } from './cakto-billing.mjs';
+import { buildCustomerIndex, funnelView, loadCustomerFacts, summarizeCustomers, userUsageView } from './admin-customers.mjs';
 
 export function publicUser(user) {
   return { uid: String(user.id ?? user.uid ?? ''), email: user.email || '', name: user.name || user.displayName || '',
@@ -180,6 +180,13 @@ export async function loadAdminView(view, params, { sql }) {
       userName: row.user_name || 'Usuário do app', createdAt: asIso(row.created_at) })), limit: 200 };
   }
   if (view === 'funnel') return funnelView(sql);
+  if (view === 'user') {
+    const uid = (params.get('uid') || '').trim();
+    if (!uid || uid.length > 200) throw new AdminError(400, 'INVALID_QUERY');
+    const detail = await userUsageView(sql, uid, PLAN_LIMITS);
+    if (!detail) throw new AdminError(404, 'USER_NOT_FOUND');
+    return detail;
+  }
   if (view === 'sales') return salesView(sql);
   if (view === 'logs') {
     const rows = await sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 100`;

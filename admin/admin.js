@@ -109,7 +109,7 @@ function stageBars(stages) {
 }
 const planNames = { trial: 'Teste 14 dias', start: 'Start', reach: 'Reach', expansion: 'Expansion' };
 const stateNames = { paid: 'Assinante', trial: 'Em teste', trial_expired: 'Teste acabou', canceled: 'Cancelado', refunded: 'Reembolsado', chargeback: 'Chargeback', past_due: 'Pagamento atrasado', other: 'Outro', none: 'Sem plano' };
-const planLabel = item => item.plan ? (planNames[item.plan] || item.plan) + (item.period === 'annual' && item.plan !== 'trial' ? ' anual' : '') : '—';
+const planLabel = item => item.plan ? (planNames[String(item.plan).toLowerCase()] || item.plan) + (item.period === 'annual' && item.plan !== 'trial' ? ' anual' : '') : '—';
 const dayOnly = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
 function copyButton(text) {
   const button = el('button', 'secondary admin-copy', 'Copiar e-mail'); button.type = 'button';
@@ -128,6 +128,65 @@ function personCell(item) {
 function customerTable(items, extraHeaders, extraCells, extraValues) {
   const rows = items.map(item => ({ cells: [personCell(item), planLabel(item), ...extraCells(item), copyButton(item.email)], values: [item.name || item.email, planLabel(item), ...extraValues(item), ''] }));
   return sortableTable(['Pessoa', 'Plano', ...extraHeaders, 'Ação'], rows, 0, 1);
+}
+const deleteMessages = {
+  CONFIRMATION_MISMATCH: 'O e-mail digitado não é igual ao da conta.',
+  CANNOT_DELETE_OWNER: 'A conta do dono não pode ser apagada por aqui.',
+  USER_NOT_FOUND: 'Essa conta não existe mais.',
+  EMAIL_NOT_VERIFIED: 'A pessoa tem assinatura mas não confirmou o e-mail. Cancele a assinatura na Cakto antes.',
+  SUBSCRIPTION_CANCEL_FAILED: 'Não consegui cancelar a assinatura na Cakto. Nada foi apagado. Tente de novo ou cancele pela Cakto.',
+  DELETE_ACCOUNT_NOT_CONFIGURED: 'Falta configuração do Neon no Vercel para apagar contas.',
+  ACCOUNT_DATA_DELETE_FAILED: 'Falhou ao apagar os dados. Tente de novo.',
+  AUTH_ACCOUNT_DELETE_FAILED: 'Os dados foram apagados, mas o login não. Tente de novo para terminar.',
+};
+async function loadUserDetail(holder, user) {
+  holder.replaceChildren(el('p', 'ad-note', 'Carregando uso da conta…'));
+  let detail;
+  try {
+    const response = await fetch(`/api/admin?${new URLSearchParams({ view: 'user', uid: user.uid })}`, { credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 401 && renewViaApp()) return;
+    if (!response.ok) throw new Error('fail');
+    detail = (await response.json()).data;
+  } catch { holder.replaceChildren(el('p', 'ad-note', 'Não foi possível carregar o uso desta conta.')); return; }
+  holder.replaceChildren();
+  const usage = panel('Uso da conta', `Mês atual (${detail.usage.period})`);
+  const used = detail.usage.companiesThisMonth, limit = detail.limits?.companies || 0;
+  row(usage, 'Empresas buscadas este mês', limit ? `${fmt(used)} de ${fmt(limit)} (${Math.round(used / limit * 100)}%)` : fmt(used));
+  if (limit) { const track = el('div', 'admin-usage-track'), fill = el('i'); fill.style.width = `${Math.min(100, used / limit * 100)}%`; track.append(fill); usage.append(track); }
+  row(usage, 'Empresas buscadas no total', fmt(detail.usage.totalCompanies));
+  row(usage, 'Leads no CRM', detail.limits?.crm ? `${fmt(detail.crm.leads)} de ${fmt(detail.limits.crm)}` : fmt(detail.crm.leads));
+  row(usage, 'Leads contatados', fmt(detail.crm.contacted));
+  row(usage, 'Leads com WhatsApp', fmt(detail.crm.withWhatsapp));
+  row(usage, 'Último uso do CRM', date(detail.crm.updatedAt));
+  row(usage, 'Último acesso', date(detail.user.lastSignInAt));
+  row(usage, 'Feedbacks enviados', fmt(detail.feedback));
+  if (detail.usage.months.length) usage.append(columns(detail.usage.months, 'count', value => `${fmt(value)} empresas`, 'Sem buscas.'));
+  if (detail.crm.stages.length) usage.append(stageBars(detail.crm.stages));
+  holder.append(usage);
+  if (String(user.email).toLowerCase() === ($('#owner-email').textContent || '').toLowerCase()) return;
+  const danger = panel('Apagar conta', 'Cancela a assinatura na Cakto, apaga o CRM, o uso e o login. Não dá pra desfazer. O e-mail não ganha outro teste grátis.');
+  danger.classList.add('admin-danger');
+  const form = el('form', 'toolbar admin-toolbar'), input = el('input'); input.type = 'email'; input.placeholder = 'Digite o e-mail da conta para confirmar'; input.setAttribute('aria-label', 'Digite o e-mail da conta para confirmar'); input.autocomplete = 'off';
+  const button = el('button', 'admin-danger-button', 'Apagar conta'); button.type = 'submit';
+  const status = el('p', 'ad-note'); status.setAttribute('role', 'status');
+  form.append(input, button);
+  form.onclick = event => event.stopPropagation();
+  form.onsubmit = async event => {
+    event.preventDefault(); event.stopPropagation();
+    if (input.value.trim().toLowerCase() !== String(user.email).toLowerCase()) { status.textContent = deleteMessages.CONFIRMATION_MISMATCH; return; }
+    if (!window.confirm(`Apagar a conta ${user.email} para sempre?`)) return;
+    button.disabled = true; status.textContent = 'Apagando…';
+    try {
+      const response = await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete-user', uid: user.uid, confirmEmail: input.value.trim() }) });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401 && renewViaApp()) return;
+      if (!response.ok) { status.textContent = deleteMessages[result.error] || 'Não foi possível apagar. Tente de novo.'; button.disabled = false; return; }
+      status.textContent = 'Conta apagada.';
+      setTimeout(() => loadView(), 900);
+    } catch { status.textContent = 'Sem conexão. Tente de novo.'; button.disabled = false; }
+  };
+  danger.append(form, status);
+  holder.append(danger);
 }
 function renderFunnel(data) {
   const summary = data.summary || {};
@@ -261,7 +320,7 @@ function renderSales(data) {
   const plans = panel('Vendas por plano', 'Quanto cada plano e cobrança trouxe.');
   const planBody = document.createElement('tbody'); const planTable = el('table', 'admin-table'); const planHead = document.createElement('thead'); const planRow = document.createElement('tr');
   ['Plano', 'Cobrança', 'Pagamentos', 'Receita'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; planRow.append(th); }); planHead.append(planRow);
-  (data.plans || []).forEach(item => { const tr = document.createElement('tr'); [planNames[item.plan] || item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value))); planBody.append(tr); });
+  (data.plans || []).forEach(item => { const tr = document.createElement('tr'); [planNames[String(item.plan).toLowerCase()] || item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value))); planBody.append(tr); });
   if (!(data.plans || []).length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhuma venda ainda.'); td.colSpan = 4; tr.append(td); planBody.append(tr); }
   const planWrap = el('div', 'table-wrap admin-table-wrap'); planTable.append(planHead, planBody); planWrap.append(planTable); plans.append(planWrap);
   const monthly = panel('Resumo mensal', 'Pagamentos aprovados agrupados pelo mês de confirmação.');
@@ -364,6 +423,8 @@ function renderUsers(data) {
           [['Plano', user.state ? `${planLabel(user)} · ${stateNames[user.state] || ''}` : 'Sem plano'], ['Teste acaba em', dayOnly(user.trialEndsAt)], ['Acesso até', dayOnly(user.accessUntil)],
             ['Empresas buscadas', fmt(user.used || 0)], ['Leads salvos', fmt(user.leads || 0)], ['E-mail', user.email]].forEach(([label, value]) => row(box, label, value));
           box.append(copyButton(user.email));
+          const more = el('div', 'admin-user-more'); box.append(more);
+          loadUserDetail(more, user);
           return box;
         };
         return { cells: [name, status, planLabel(user), fmt(user.used || 0), date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, planLabel(user), user.used || 0, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0], detail };
