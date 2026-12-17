@@ -10,7 +10,7 @@
   ],
   "routes": [
     {
-      "src": "/(server|shared|scripts)(/.*)?$",
+      "src": "/(server|scripts)(/.*)?$",
       "dest": "/api/admin-page"
     },
     {
