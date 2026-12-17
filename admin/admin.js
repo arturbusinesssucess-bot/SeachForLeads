@@ -375,6 +375,16 @@ function showLoadingState() {
     content.replaceChildren(skeleton('skeleton--table'));
   }
 }
+// On an expired session, go through the app once to renew it; never loop.
+function renewViaApp() {
+  try {
+    const last = Number(sessionStorage.getItem('sfl:admin-renew') || 0);
+    if (Date.now() - last < 60000) return false;
+    sessionStorage.setItem('sfl:admin-renew', String(Date.now()));
+  } catch { return false; }
+  window.location.replace('/app/?openAdmin=1');
+  return true;
+}
 async function loadView({ focusHeading = false } = {}) {
   const activeElement = document.activeElement;
   const restoreSearchFocus = view === 'users' && !!content.querySelector('.toolbar')?.contains(activeElement);
@@ -393,6 +403,7 @@ async function loadView({ focusHeading = false } = {}) {
       const failure = await response.json().catch(() => ({}));
       const messages = { 401: 'Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.', 403: 'Esta conta não tem acesso à administração.', 503: 'A administração ainda precisa da configuração de servidor do Neon. O acesso permanece bloqueado.' };
       if (response.status === 503 && failure.error !== 'ADMIN_NOT_CONFIGURED') messages[503] = 'A administração está temporariamente indisponível. Tente novamente em instantes.';
+      if (response.status === 401 && renewViaApp()) return;
       if ([401, 403, 503].includes(response.status)) return gate(messages[response.status]);
       throw new Error('Não foi possível consultar os dados. Tente atualizar.');
     }
@@ -408,7 +419,7 @@ async function loadView({ focusHeading = false } = {}) {
     else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
     else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });
     $('#page-status').textContent = ''; $('#updated-at').textContent = `Atualizado em ${date(result.generatedAt)}`;
-    clearTimeout(expiryTimer); expiryTimer = setTimeout(() => gate('Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.'), 15 * 60 * 1000);
+    clearTimeout(expiryTimer); expiryTimer = setTimeout(() => { if (!renewViaApp()) gate('Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.'); }, 14 * 60 * 1000);
   } catch (error) {
     if (error.name === 'AbortError' || id !== generation) return;
     if ($('#dashboard').hidden) gate('Não foi possível verificar o acesso. Tente novamente.');

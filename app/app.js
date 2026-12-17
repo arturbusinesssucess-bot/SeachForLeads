@@ -603,9 +603,15 @@ async function applyAuthUser(user) {
       return;
     }
     if (isAdminAccount(user)) {
-      connectAdminSession().catch((error) => {
+      const wantsAdmin = new URL(window.location.href).searchParams.get('openAdmin') === '1';
+      const renewAdmin = () => connectAdminSession().then(() => true).catch((error) => {
         console.error("Admin session activation failed", error);
+        return false;
       });
+      renewAdmin().then((ok) => { if (ok && wantsAdmin) window.location.replace('/admin/'); });
+      // The admin cookie lasts 15 minutes: renew it while the app stays open.
+      setInterval(() => { if (!document.hidden) renewAdmin(); }, 8 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) renewAdmin(); });
     }
     referralUser = user;
     if (activeView === 'referrals') showReferrals();
