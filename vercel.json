@@ -11,18 +11,15 @@
   "routes": [
     {
       "src": "/(server|shared|scripts)(/.*)?$",
-      "dest": "/api/blocked",
-      "status": 404
+      "dest": "/api/admin-page"
     },
     {
       "src": "/AGENTS\\.md$",
-      "dest": "/api/blocked",
-      "status": 404
+      "dest": "/api/admin-page"
     },
     {
       "src": "/ux-audit-[^/]+(/.*)?$",
-      "dest": "/api/blocked",
-      "status": 404
+      "dest": "/api/admin-page"
     },
     {
       "src": "/admin/?$",
