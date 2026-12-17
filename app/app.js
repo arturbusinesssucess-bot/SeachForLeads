@@ -475,9 +475,9 @@ confirmAccountDeleteButton.addEventListener("click", async () => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
       const messages = {
-        SUBSCRIPTION_CANCEL_FAILED: "Não conseguimos cancelar sua assinatura agora, então sua conta não foi apagada. Tente de novo em alguns minutos ou fale com o suporte.",
-        EMAIL_NOT_VERIFIED: "Confirme seu e-mail antes de apagar a conta, para podermos cancelar sua assinatura. Se precisar, fale com o suporte.",
-        DELETE_ACCOUNT_NOT_CONFIGURED: "Não conseguimos apagar sua conta por aqui agora. Fale com o suporte que a gente apaga para você.",
+        SUBSCRIPTION_CANCEL_FAILED: "Não conseguimos cancelar sua assinatura agora, então sua conta não foi apagada. Tente de novo em alguns minutos ou chame o suporte no WhatsApp (73) 99984-4036.",
+        EMAIL_NOT_VERIFIED: "Confirme seu e-mail antes de apagar a conta, para podermos cancelar sua assinatura. Se precisar, chame o suporte no WhatsApp (73) 99984-4036.",
+        DELETE_ACCOUNT_NOT_CONFIGURED: "Não conseguimos apagar sua conta por aqui agora. Chame o suporte no WhatsApp (73) 99984-4036 que a gente apaga para você.",
         AUTH_ACCOUNT_DELETE_FAILED: "Não foi possível concluir a exclusão. Seus dados do app podem já ter sido removidos; tente novamente.",
         ACCOUNT_DATA_DELETE_FAILED: "Não foi possível apagar os dados da conta. Nada foi concluído; tente novamente.",
       };
