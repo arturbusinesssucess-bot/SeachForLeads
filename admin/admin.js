@@ -544,6 +544,39 @@ function showLoadingState() {
     content.replaceChildren(skeleton('skeleton--table'));
   }
 }
+// Entrance effects: staggered cards, growing charts and counting numbers.
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function countUp(node) {
+  const text = node.textContent || '';
+  const match = text.match(/\d[\d.]*(?:,\d+)?/);
+  if (!match) return;
+  const raw = match[0];
+  const decimals = raw.includes(',') ? raw.split(',')[1].length : 0;
+  const target = Number(raw.replace(/\./g, '').replace(',', '.'));
+  if (!Number.isFinite(target) || target === 0) return;
+  const format = value => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+  const start = performance.now(), duration = 900;
+  const step = now => {
+    if (!node.isConnected) return;
+    const t = Math.min(1, (now - start) / duration), eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = text.replace(raw, format(target * eased));
+    if (t < 1) requestAnimationFrame(step); else node.textContent = text;
+  };
+  requestAnimationFrame(step);
+}
+function animateIn() {
+  if (reduceMotion()) return;
+  content.querySelectorAll('.ad-card, .metric, .panel, .admin-feedback-item').forEach((node, index) => node.style.setProperty('--i', String(Math.min(index, 14))));
+  content.querySelectorAll('.ad-columns, .ad-bars').forEach(group => [...group.children].forEach((child, index) => child.style.setProperty('--c', String(index))));
+  content.querySelectorAll('.ad-number, .metric-value').forEach(countUp);
+}
+content.addEventListener('pointermove', event => {
+  const target = event.target.closest?.('.ad-card, .metric');
+  if (!target) return;
+  const box = target.getBoundingClientRect();
+  target.style.setProperty('--mx', `${event.clientX - box.left}px`);
+  target.style.setProperty('--my', `${event.clientY - box.top}px`);
+});
 // On an expired session, go through the app once to renew it; never loop.
 function renewViaApp() {
   try {
@@ -585,6 +618,7 @@ async function loadView({ focusHeading = false } = {}) {
     else if (view === 'sales') renderSales(result.data);
     else if (view === 'feedback') renderFeedback(result.data);
     else if (view === 'funnel') renderFunnel(result.data);
+    animateIn();
     if (focusHeading) $('#page-title').focus();
     else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
     else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });
