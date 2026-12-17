@@ -10,6 +10,18 @@
   ],
   "routes": [
     {
+      "src": "/(server|shared|scripts)(/.*)?$",
+      "status": 404
+    },
+    {
+      "src": "/AGENTS\\.md$",
+      "status": 404
+    },
+    {
+      "src": "/ux-audit-[^/]+(/.*)?$",
+      "status": 404
+    },
+    {
       "src": "/admin/?$",
       "dest": "/api/admin-page?asset=index.html"
     },
