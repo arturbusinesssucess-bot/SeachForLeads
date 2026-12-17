@@ -1,5 +1,6 @@
 import { AdminError } from './admin-auth.mjs';
 import { ensureCaktoSchema } from './cakto-billing.mjs';
+import { buildCustomerIndex, funnelView, loadCustomerFacts, summarizeCustomers } from './admin-customers.mjs';
 
 export function publicUser(user) {
   return { uid: String(user.id ?? user.uid ?? ''), email: user.email || '', name: user.name || user.displayName || '',
@@ -96,7 +97,7 @@ async function billingSummary(sql) {
 }
 async function salesView(sql) {
   await ensureCaktoSchema(sql);
-  const [monthly, totals, orders] = await Promise.all([
+  const [monthly, totals, orders, subscriptionRows, planRows] = await Promise.all([
     sql`SELECT to_char(date_trunc('month', paid_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM') AS month,
                count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue
         FROM sfl_cakto_orders
@@ -105,7 +106,11 @@ async function salesView(sql) {
     sql`SELECT count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue FROM sfl_cakto_orders WHERE status = 'paid'`,
     sql`SELECT id, plan, billing_period, amount, currency, paid_at, status
         FROM sfl_cakto_orders ORDER BY paid_at DESC NULLS LAST LIMIT 100`,
+    sql`SELECT status, count(*)::integer AS count FROM sfl_cakto_subscriptions GROUP BY status`,
+    sql`SELECT plan, billing_period, count(*)::integer AS count, COALESCE(sum(amount), 0)::numeric AS revenue
+        FROM sfl_cakto_orders WHERE status = 'paid' GROUP BY 1, 2 ORDER BY 4 DESC`,
   ]);
+  const paidCount = Number(totals[0]?.count || 0), paidRevenue = Number(totals[0]?.revenue || 0);
   const months = Array.from({ length: 12 }, (_, index) => {
     const date = new Date(); date.setDate(1); date.setMonth(date.getMonth() - 11 + index);
     const key = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(date);
@@ -119,11 +124,25 @@ async function salesView(sql) {
   return {
     available: true,
     reason: 'Valores em BRL calculados a partir das vendas aprovadas recebidas no webhook.',
-    totals: { count: Number(totals[0]?.count || 0), revenue: Number(totals[0]?.revenue || 0) },
+    totals: { count: paidCount, revenue: paidRevenue },
+    average: paidCount ? paidRevenue / paidCount : 0,
+    subscriptions: Object.fromEntries(subscriptionRows.map((row) => [row.status, Number(row.count)])),
+    plans: planRows.map((row) => ({ plan: row.plan, period: row.billing_period, count: Number(row.count), revenue: Number(row.revenue) })),
     months,
     items: orders.map(row => ({ id: row.id, plan: row.plan, period: row.billing_period, amount: Number(row.amount), currency: row.currency, paidAt: asIso(row.paid_at), status: row.status })),
     partial: orders.length === 100,
   };
+}
+async function withCustomerDetails(sql, items) {
+  try {
+    const facts = await loadCustomerFacts(sql);
+    const byId = new Map(buildCustomerIndex(facts).map((customer) => [customer.uid, customer]));
+    return items.map((item) => {
+      const customer = byId.get(item.uid);
+      return customer ? { ...item, plan: customer.plan, period: customer.period, state: customer.state, trialEndsAt: customer.trialEndsAt,
+        accessUntil: customer.accessUntil, used: customer.used, leads: customer.leads } : item;
+    });
+  } catch { return items; }
 }
 export async function loadAdminView(view, params, { sql }) {
     if (view === 'overview' || view === 'analytics') {
@@ -133,7 +152,11 @@ export async function loadAdminView(view, params, { sql }) {
         ? sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 4`
         : Promise.resolve([]),
     ]);
-    return { users, workspace, billing, activity: activity.map(row => ({ id: String(row.id), action: row.action, createdAt: asIso(row.created_at), actor: row.actor, outcome: row.outcome })) };
+    let customers = null;
+    if (view === 'overview') {
+      try { customers = summarizeCustomers(buildCustomerIndex(await loadCustomerFacts(sql))); } catch { customers = null; }
+    }
+    return { users, workspace, billing, customers, activity: activity.map(row => ({ id: String(row.id), action: row.action, createdAt: asIso(row.created_at), actor: row.actor, outcome: row.outcome })) };
   }
   if (view === 'users') {
     const q = (params.get('q') || '').trim();
@@ -142,10 +165,10 @@ export async function loadAdminView(view, params, { sql }) {
     const offset = Number(rawCursor);
     if (q) {
       const items = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" WHERE lower(email) = lower(${q}) LIMIT 1`;
-      return { items: items.map(publicUser), nextCursor: null };
+      return { items: await withCustomerDetails(sql, items.map(publicUser)), nextCursor: null };
     }
     const rows = await sql`SELECT id, email, name, "emailVerified", "createdAt", banned FROM neon_auth."user" ORDER BY "createdAt" DESC LIMIT 50 OFFSET ${offset}`;
-    return { items: rows.map(publicUser), nextCursor: rows.length === 50 ? String(offset + rows.length) : null };
+    return { items: await withCustomerDetails(sql, rows.map(publicUser)), nextCursor: rows.length === 50 ? String(offset + rows.length) : null };
   }
   if (view === 'feedback') {
     const rows = await sql`SELECT f.id, f.kind, f.message, f.created_at, u.name AS user_name
@@ -156,6 +179,7 @@ export async function loadAdminView(view, params, { sql }) {
     return { items: rows.map(row => ({ id: String(row.id), kind: row.kind, message: row.message,
       userName: row.user_name || 'Usuário do app', createdAt: asIso(row.created_at) })), limit: 200 };
   }
+  if (view === 'funnel') return funnelView(sql);
   if (view === 'sales') return salesView(sql);
   if (view === 'logs') {
     const rows = await sql`SELECT id, action, created_at, actor, outcome FROM sfl_admin_logs ORDER BY created_at DESC LIMIT 100`;

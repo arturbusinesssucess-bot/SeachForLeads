@@ -299,3 +299,4 @@
 .avatar-gradient { border: 0 !important; border-radius: 50% !important; background-image: var(--avatar-gradient) !important; background-size: 220% 220%; animation: avatar-gradient-motion 6s ease-in-out infinite; }
 @keyframes avatar-gradient-motion { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) { .avatar-gradient { animation: none; background-position: 50% 50%; } }
+.admin-copy{min-height:36px;padding:6px 12px;font-size:12px;margin-top:10px}.admin-row-click{cursor:pointer}.admin-row-click:hover td{background:#151b25}.admin-detail-row td{background:#0e121a;padding:14px 20px}.admin-user-detail{max-width:520px}td .admin-copy{margin-top:0}

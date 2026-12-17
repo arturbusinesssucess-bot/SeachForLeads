@@ -1,7 +1,7 @@
 import { setAvatarGradient } from "/public/user-avatar.v1.js?v=avatar-gradients-20261207";
 const $ = selector => document.querySelector(selector);
 const content = $('#content');
-const labels = { overview: ['Dashboard', 'Como o SearchForLeads está indo.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Pagamentos confirmados pela Cakto.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados pelo app.']};
+const labels = { overview: ['Dashboard', 'Como o SearchForLeads está indo.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Pagamentos confirmados pela Cakto.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados pelo app.'], funnel: ['Funil e clientes', 'Do cadastro até a assinatura: quem está perto de comprar e quem precisa de um empurrão.']};
 let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '', userStatusFilter = 'all', logsSearch = '', logsOutcomeFilter = 'all', logsAreaFilter = 'all';
 const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
@@ -107,6 +107,66 @@ function stageBars(stages) {
   });
   return node;
 }
+const planNames = { trial: 'Teste 14 dias', start: 'Start', reach: 'Reach', expansion: 'Expansion' };
+const stateNames = { paid: 'Assinante', trial: 'Em teste', trial_expired: 'Teste acabou', canceled: 'Cancelado', refunded: 'Reembolsado', chargeback: 'Chargeback', past_due: 'Pagamento atrasado', other: 'Outro', none: 'Sem plano' };
+const planLabel = item => item.plan ? (planNames[item.plan] || item.plan) + (item.period === 'annual' && item.plan !== 'trial' ? ' anual' : '') : '—';
+const dayOnly = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
+function copyButton(text) {
+  const button = el('button', 'secondary admin-copy', 'Copiar e-mail'); button.type = 'button';
+  button.onclick = async event => {
+    event.stopPropagation();
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado ✓'; } catch { button.textContent = 'Não copiou'; }
+    setTimeout(() => { button.textContent = 'Copiar e-mail'; }, 1800);
+  };
+  return button;
+}
+function personCell(item) {
+  const wrap = el('span', 'admin-user-copy');
+  wrap.append(el('strong', '', item.name || 'Sem nome'), el('small', '', item.email));
+  return wrap;
+}
+function customerTable(items, extraHeaders, extraCells, extraValues) {
+  const rows = items.map(item => ({ cells: [personCell(item), planLabel(item), ...extraCells(item), copyButton(item.email)], values: [item.name || item.email, planLabel(item), ...extraValues(item), ''] }));
+  return sortableTable(['Pessoa', 'Plano', ...extraHeaders, 'Ação'], rows, 0, 1);
+}
+function renderFunnel(data) {
+  const summary = data.summary || {};
+  const grid = el('div', 'ad-grid');
+  grid.append(
+    stat('Cadastros hoje', fmt(summary.signupsToday || 0), `${fmt(summary.signupsWeek || 0)} nos últimos 7 dias`, 'add'),
+    stat('Testes ativos', fmt(summary.trialsActive || 0), 'contas nos 14 dias grátis', 'clock'),
+    stat('Assinantes', fmt(summary.paid || 0), `de ${fmt(summary.total || 0)} contas`, 'star'),
+    stat('Teste → pago', `${String(summary.conversion || 0).replace('.', ',')}%`, `${fmt(summary.paid || 0)} de ${fmt(summary.startedTrial || 0)} que ativaram`, 'analytics'),
+  );
+  const funnel = card('Funil de conversão', 'pipeline', data.partial ? 'Amostra das 5.000 contas mais recentes' : 'Quantas contas chegaram em cada passo', true);
+  const base = Math.max(1, data.steps?.[0]?.count || 0);
+  const bars = el('div', 'ad-bars');
+  (data.steps || []).forEach((step, index) => {
+    const bar = el('div', 'ad-bar'), caption = el('div'), track = el('span'), fill = el('i');
+    const percent = Math.round(step.count / base * 100);
+    const previous = index ? data.steps[index - 1].count : null;
+    const drop = previous ? ` · ${previous > step.count ? `perdeu ${fmt(previous - step.count)}` : 'sem perda'}` : '';
+    caption.append(el('span', '', step.label), el('strong', '', `${fmt(step.count)} (${percent}%)${drop}`));
+    fill.style.width = `${step.count ? Math.max(2, step.count / base * 100) : 0}%`;
+    track.append(fill); bar.append(caption, track); bars.append(bar);
+  });
+  funnel.append(bars, el('p', 'ad-note', 'Cada passo conta as contas que fizeram aquela ação, mesmo que tenham pulado passos.'));
+  const section = (title, iconName, description, items, emptyText, headers, cells, values) => {
+    const node = card(title, iconName, description); node.classList.add('ad-card--full');
+    if (!items?.length) node.append(el('p', 'ad-empty', emptyText)); else node.append(customerTable(items, headers, cells, values));
+    return node;
+  };
+  const ending = section('Testes acabando', 'clock', 'Terminam em até 3 dias. Chama no WhatsApp ou e-mail antes de perder.', data.trialEnding, 'Nenhum teste acabando nos próximos 3 dias.',
+    ['Acaba em', 'Buscas', 'Leads'], item => [item.daysLeft === 0 ? 'hoje' : `${item.daysLeft} dia(s)`, fmt(item.used), fmt(item.leads)], item => [item.daysLeft, item.used, item.leads]);
+  const expired = section('Teste acabou e não comprou', 'security', 'Terminaram nos últimos 7 dias. Ainda dá tempo de oferecer ajuda.', data.trialExpired, 'Nenhum teste acabou nos últimos 7 dias sem compra.',
+    ['Acabou em', 'Buscas', 'Leads'], item => [dayOnly(item.trialEndsAt), fmt(item.used), fmt(item.leads)], item => [Date.parse(item.trialEndsAt || '') || 0, item.used, item.leads]);
+  const top = section('Quem mais usa', 'star', 'Contas com mais buscas e leads. São as que estão mais perto de comprar.', data.topUsers, 'Ninguém usou o app ainda.',
+    ['Situação', 'Buscas', 'Leads'], item => [stateNames[item.state] || '—', fmt(item.used), fmt(item.leads)], item => [stateNames[item.state] || '', item.used, item.leads]);
+  const stalled = section('Cadastros parados', 'account', 'Criaram a conta há mais de 1 dia e nunca buscaram nem salvaram leads.', data.stalled, 'Nenhum cadastro parado.',
+    ['E-mail', 'Cadastro'], item => [item.verified ? 'Confirmado' : 'Pendente', dayOnly(item.createdAt)], item => [item.verified ? 1 : 0, Date.parse(item.createdAt || '') || 0]);
+  grid.append(funnel, ending, expired, top, stalled);
+  content.append(grid);
+}
 function renderDashboard(data) {
   const users = data.users || {}, workspace = data.workspace || {}, billing = data.billing || {};
   const grid = el('div', 'ad-grid');
@@ -116,6 +176,15 @@ function renderDashboard(data) {
     stat('Contas', fmt(users.total || 0), `${fmt(users.active30 || 0)} ativas nos últimos 30 dias`, 'account'),
     stat('Leads salvos', fmt(workspace.leads || 0), `em ${fmt(workspace.workspaces || 0)} espaços de trabalho`, 'crm'),
   );
+  if (data.customers) {
+    const customers = data.customers;
+    grid.append(
+      stat('Cadastros hoje', fmt(customers.signupsToday || 0), `${fmt(customers.signupsWeek || 0)} nos últimos 7 dias`, 'add'),
+      stat('Testes ativos', fmt(customers.trialsActive || 0), 'contas nos 14 dias grátis', 'clock'),
+      stat('Assinantes pagos', fmt(customers.paid || 0), 'com plano ativo', 'star'),
+      stat('Teste → pago', `${String(customers.conversion || 0).replace('.', ',')}%`, `${fmt(customers.paid || 0)} de ${fmt(customers.startedTrial || 0)} que ativaram`, 'analytics'),
+    );
+  }
   const signups = card('Novos cadastros', 'analytics', users.partial ? 'Últimos 12 meses, amostra das contas' : 'Últimos 12 meses', true);
   signups.append(columns(users.months || [], 'count', value => `${fmt(value)} cadastros`, 'Sem cadastros neste período.'));
   const contact = card('Leads contatados', 'phone', workspace.partial ? 'Amostra dos espaços' : 'De todos os leads salvos', true);
@@ -180,6 +249,21 @@ function renderSales(data) {
     metric('Pagamentos', fmt(data.totals.count), 'Vendas confirmadas pela Cakto'),
     metric('Vendas recentes', fmt(data.items.length), data.partial ? 'Últimas 100 vendas' : 'Todas as vendas sincronizadas'),
   );
+  const statusNames = { active: 'Ativas', trialing: 'Em teste', canceled: 'Canceladas', refunded: 'Reembolsadas', chargeback: 'Chargebacks', past_due: 'Atrasadas' };
+  const subscriptions = data.subscriptions || {};
+  const extra = el('div', 'metrics');
+  extra.append(
+    metric('Ticket médio', currency(data.average || 0), 'Receita dividida pelos pagamentos'),
+    metric('Assinaturas ativas', fmt(subscriptions.active || 0), `${fmt(subscriptions.trialing || 0)} em teste`),
+    metric('Canceladas', fmt(subscriptions.canceled || 0), 'Assinaturas encerradas'),
+    metric('Reembolsos e chargebacks', fmt((subscriptions.refunded || 0) + (subscriptions.chargeback || 0)), `${fmt(subscriptions.past_due || 0)} com pagamento atrasado`),
+  );
+  const plans = panel('Vendas por plano', 'Quanto cada plano e cobrança trouxe.');
+  const planBody = document.createElement('tbody'); const planTable = el('table', 'admin-table'); const planHead = document.createElement('thead'); const planRow = document.createElement('tr');
+  ['Plano', 'Cobrança', 'Pagamentos', 'Receita'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; planRow.append(th); }); planHead.append(planRow);
+  (data.plans || []).forEach(item => { const tr = document.createElement('tr'); [planNames[item.plan] || item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value))); planBody.append(tr); });
+  if (!(data.plans || []).length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhuma venda ainda.'); td.colSpan = 4; tr.append(td); planBody.append(tr); }
+  const planWrap = el('div', 'table-wrap admin-table-wrap'); planTable.append(planHead, planBody); planWrap.append(planTable); plans.append(planWrap);
   const monthly = panel('Resumo mensal', 'Pagamentos aprovados agrupados pelo mês de confirmação.');
   const table = el('table', 'admin-table');
   const head = document.createElement('thead'); const headerRow = document.createElement('tr');
@@ -203,7 +287,7 @@ function renderSales(data) {
   });
   if (!data.items.length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhum pagamento recebido ainda.'); td.colSpan = 5; tr.append(td); orderBody.append(tr); }
   const ordersWrap = el('div', 'table-wrap admin-table-wrap'); orders.append(orderHead, orderBody); ordersWrap.append(orders); recent.append(ordersWrap);
-  content.append(metrics, monthly, recent);
+  content.append(metrics, extra, plans, monthly, recent);
 }
 function sortableTable(headers, rows, initialColumn = 0, initialDirection = -1) {
   const wrap = el('div', 'table-wrap admin-table-wrap'), t = el('table', 'admin-table'), head = el('thead'), tr = el('tr'), body = el('tbody');
@@ -234,6 +318,15 @@ function sortableTable(headers, rows, initialColumn = 0, initialDirection = -1) 
     body.replaceChildren(...sorted.map(item => {
       const rowNode = el('tr');
       item.cells.forEach(cell => { const td = el('td'); if (cell instanceof Node) td.append(cell); else td.textContent = cell; rowNode.append(td); });
+      if (!item.detail) return rowNode;
+      rowNode.className = 'admin-row-click'; rowNode.tabIndex = 0; rowNode.setAttribute('aria-expanded', 'false');
+      const open = () => {
+        const next = rowNode.nextElementSibling;
+        if (next?.classList.contains('admin-detail-row')) { next.remove(); rowNode.setAttribute('aria-expanded', 'false'); return; }
+        const holder = el('tr', 'admin-detail-row'), cell = el('td'); cell.colSpan = item.cells.length; cell.append(item.detail()); holder.append(cell);
+        rowNode.after(holder); rowNode.setAttribute('aria-expanded', 'true');
+      };
+      rowNode.onclick = open; rowNode.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } };
       return rowNode;
     }));
   }
@@ -266,9 +359,16 @@ function renderUsers(data) {
         name.append(avatar, copy);
         const state = user.disabled ? 'disabled' : user.verified ? 'verified' : 'pending';
         const status = el('span', `badge ${state === 'verified' ? 'admin-badge--verified' : state === 'pending' ? 'admin-badge--pending' : 'muted'}`, user.disabled ? 'Desativado' : user.verified ? 'Verificado' : 'E-mail pendente');
-        return { cells: [name, status, date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0] };
+        const detail = () => {
+          const box = el('div', 'admin-user-detail');
+          [['Plano', user.state ? `${planLabel(user)} · ${stateNames[user.state] || ''}` : 'Sem plano'], ['Teste acaba em', dayOnly(user.trialEndsAt)], ['Acesso até', dayOnly(user.accessUntil)],
+            ['Empresas buscadas', fmt(user.used || 0)], ['Leads salvos', fmt(user.leads || 0)], ['E-mail', user.email]].forEach(([label, value]) => row(box, label, value));
+          box.append(copyButton(user.email));
+          return box;
+        };
+        return { cells: [name, status, planLabel(user), fmt(user.used || 0), date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, planLabel(user), user.used || 0, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0], detail };
       });
-      results.append(sortableTable(['Usuário', 'Situação', 'Cadastro', 'Último acesso'], rows, 2, -1));
+      results.append(el('p', 'table-context', 'Clique numa linha pra ver os detalhes da conta.'), sortableTable(['Usuário', 'Situação', 'Plano', 'Buscas', 'Cadastro', 'Último acesso'], rows, 4, -1));
     }
   };
   statusFilter.onchange = () => { userStatusFilter = statusFilter.value; updateRows(); };
@@ -289,15 +389,19 @@ function renderUsers(data) {
   content.append(pages);
 }
 function renderFeedback(data) {
+  // "Resolvido" is saved only in this browser: nothing is changed on the server.
+  let resolved = new Set();
+  try { resolved = new Set(JSON.parse(localStorage.getItem('sfl:admin-feedback-done') || '[]').map(String)); } catch { /* start empty */ }
+  const saveResolved = () => { try { localStorage.setItem('sfl:admin-feedback-done', JSON.stringify([...resolved].slice(-1000))); } catch { /* ignore */ } };
   const filter = el('select', 'admin-select');
   filter.setAttribute('aria-label', 'Filtrar tipo de feedback');
-  [['all', 'Todos os feedbacks'], ['like', 'Gostei do app'], ['suggestion', 'Sugestões'], ['bug', 'Bugs']].forEach(([value, label]) => {
+  [['all', 'Todos os feedbacks'], ['open', 'Só pendentes'], ['like', 'Gostei do app'], ['suggestion', 'Sugestões'], ['bug', 'Bugs']].forEach(([value, label]) => {
     const option = el('option', '', label); option.value = value; filter.append(option);
   });
   const results = el('section', 'admin-results');
   const list = el('div', 'admin-feedback-list');
   const render = () => {
-    const items = data.items.filter(item => filter.value === 'all' || item.kind === filter.value);
+    const items = data.items.filter(item => filter.value === 'all' || (filter.value === 'open' ? !resolved.has(String(item.id)) : item.kind === filter.value));
     list.replaceChildren();
     if (!items.length) {
       list.append(empty(data.items.length ? 'Nenhum feedback desse tipo' : 'Ainda não há feedback', data.items.length ? 'Escolha outro tipo para ver os relatos.' : 'As respostas enviadas nas Configurações aparecerão aqui.'));
@@ -311,7 +415,11 @@ function renderFeedback(data) {
         const body = el('p', 'admin-feedback-message', item.message || 'O usuário marcou que gostou do app.');
         body.style.whiteSpace = 'pre-wrap';
         body.style.overflowWrap = 'anywhere';
-        card.append(head, body, el('p', 'admin-feedback-user', item.userName || 'Usuário do app'));
+        const done = resolved.has(String(item.id));
+        if (done) card.style.opacity = '.55';
+        const toggle = el('button', 'secondary admin-copy', done ? 'Marcar como pendente' : 'Marcar como resolvido'); toggle.type = 'button';
+        toggle.onclick = () => { if (resolved.has(String(item.id))) resolved.delete(String(item.id)); else resolved.add(String(item.id)); saveResolved(); render(); };
+        card.append(head, body, el('p', 'admin-feedback-user', item.userName || 'Usuário do app'), toggle);
         list.append(card);
       }
     }
@@ -328,7 +436,7 @@ function renderLogs(data) {
   const outcome = el('select', 'admin-select'); outcome.setAttribute('aria-label', 'Filtrar resultado');
   [['all', 'Todos os resultados'], ['success', 'Autorizados'], ['failure', 'Falhas']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; outcome.append(option); }); outcome.value = logsOutcomeFilter;
   const area = el('select', 'admin-select'); area.setAttribute('aria-label', 'Filtrar área');
-  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs'], ['feedback', 'Feedback']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
+  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs'], ['feedback', 'Feedback'], ['funnel', 'Funil e clientes']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
   const submit = el('button', 'secondary', 'Buscar'); submit.type = 'submit';
   const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; input.value = ''; outcome.value = 'all'; area.value = 'all'; updateRows(); };
   form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Filtrar logs de acesso'); form.append(input, outcome, area, submit, reset);
@@ -415,6 +523,7 @@ async function loadView({ focusHeading = false } = {}) {
     else if (view === 'logs') renderLogs(result.data);
     else if (view === 'sales') renderSales(result.data);
     else if (view === 'feedback') renderFeedback(result.data);
+    else if (view === 'funnel') renderFunnel(result.data);
     if (focusHeading) $('#page-title').focus();
     else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
     else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });
