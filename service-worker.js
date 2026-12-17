@@ -1,4 +1,4 @@
-const CACHE_NAME = "sfl-pwa-v121";
+const CACHE_NAME = "sfl-pwa-v122";
 const APP_SHELL = [
   "/app/",
   "/app/app.css?v=azul-20261216",
