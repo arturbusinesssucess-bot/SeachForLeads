@@ -1,582 +1,622 @@
-import { setAvatarGradient } from "/public/user-avatar.v1.js?v=avatar-gradients-20261207";
-const $ = selector => document.querySelector(selector);
+// Sala de comando: the SearchForLeads admin. Plain DOM, no external code (strict CSP).
+const $ = (selector, root = document) => root.querySelector(selector);
 const content = $('#content');
-const labels = { overview: ['Dashboard', 'Como o SearchForLeads está indo.'], users: ['Usuários', 'Contas cadastradas e últimos acessos ao SearchForLeads.'], sales: ['Vendas mensais', 'Pagamentos confirmados pela Cakto.'], analytics: ['Analytics', 'Cadastros dos últimos 12 meses e distribuição dos leads por etapa no CRM.'], logs: ['Logs de acesso', 'Histórico das consultas realizadas nesta administração.'] , feedback: ['Feedback dos usuários', 'Opiniões e relatos enviados pelo app.'], funnel: ['Funil e clientes', 'Do cadastro até a assinatura: quem está perto de comprar e quem precisa de um empurrão.']};
-let view = 'overview', controller, generation = 0, expiryTimer, nextCursor = null, currentCursor = '', previousCursors = [], search = '', userStatusFilter = 'all', logsSearch = '', logsOutcomeFilter = 'all', logsAreaFilter = 'all';
-const fmt = value => new Intl.NumberFormat('pt-BR').format(value);
-const date = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
-function el(tag, className, text) { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; }
-function clear() { controller?.abort(); generation++; clearTimeout(expiryTimer); content.replaceChildren(); $('#owner-email').textContent = ''; $('#updated-at').textContent = ''; $('#dashboard').hidden = true; }
-function gate(message) { const returnFocus = !$('#dashboard').hidden && $('#dashboard').contains(document.activeElement); clear(); $('#gate').hidden = false; $('#gate-message').textContent = message; $('#gate-sign-out').hidden = false; if (returnFocus) $('#gate-title').focus(); }
-function metric(label, value, note) { const node = el('article', 'metric'); node.append(el('p', 'metric-label', label), el('strong', 'metric-value', value), el('p', 'metric-note', note)); return node; }
-function panel(title, description) { const node = el('section', 'panel'); node.append(el('h2', '', title)); if (description) node.append(el('p', '', description)); return node; }
-function row(parent, label, value) { const node = el('div', 'detail-row'); node.append(el('span', '', label), el('strong', '', value)); parent.append(node); }
-function empty(title, message) { const node = panel(title, message); node.classList.add('empty'); return node; }
-const SVG_NS = 'http://www.w3.org/2000/svg';
-function svgElement(tag, attributes = {}) {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
-  return node;
-}
-const money = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(Number(value) || 0);
-const stageNames = { new: 'Novos', qualified: 'Qualificados', contacted: 'Primeiro contato', responded: 'Em conversa', won: 'Fechado', lost: 'Perdido' };
-const stageOrder = Object.keys(stageNames);
-function icon(name) {
-  const svg = svgElement('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
-  svg.append(svgElement('use', { href: `/public/app-icons/sprite.svg?v=heroicons-1#${name}` }));
-  return svg;
-}
-function card(title, iconName, description = '', wide = false) {
-  const node = el('section', `ad-card${wide ? ' ad-card--wide' : ''}`);
-  const head = el('header', 'ad-head'), badge = el('span', 'ad-icon'), copy = el('div');
-  badge.append(icon(iconName));
-  copy.append(el('h2', '', title));
-  if (description) copy.append(el('p', '', description));
-  head.append(badge, copy); node.append(head);
-  return node;
-}
-function stat(label, value, note, iconName) {
-  const node = card(label, iconName);
-  node.classList.add('ad-stat');
-  node.append(el('strong', 'ad-number', value), el('p', 'ad-note', note));
-  return node;
-}
-function monthName(value) {
-  const [year, month] = String(value).split('-').map(Number);
-  const text = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-  return text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
-}
-function columns(months, key, format, emptyText) {
-  if (!months.some(item => Number(item[key]) > 0)) return el('p', 'ad-empty', emptyText);
-  const max = Math.max(...months.map(item => Number(item[key]) || 0));
-  const node = el('div', 'ad-columns'); node.setAttribute('role', 'list');
-  months.forEach(item => {
-    const value = Number(item[key]) || 0;
-    const column = el('div', 'ad-column'); column.setAttribute('role', 'listitem');
-    column.setAttribute('aria-label', `${monthName(item.month)}: ${format(value)}`);
-    column.title = `${monthName(item.month)}: ${format(value)}`;
-    const track = el('div', 'ad-column-track'), fill = el('i');
-    fill.style.height = `${value ? Math.max(8, value / max * 100) : 0}%`;
-    track.append(fill); column.append(track, el('span', '', monthName(item.month))); node.append(column);
-  });
-  return node;
-}
-function donut(part, total, caption, labels) {
-  const percent = total ? Math.round(part / total * 100) : 0;
-  const wrap = el('div', 'ad-donut');
-  const ring = el('div', 'ad-ring'); ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', `${percent}% ${caption}`);
-  const svg = svgElement('svg', { viewBox: '0 0 110 110', 'aria-hidden': 'true' });
-  const defs = svgElement('defs');
-  const hatch = svgElement('pattern', { id: 'ad-hatch', width: 3.6, height: 3.6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-  hatch.append(svgElement('rect', { width: 1.7, height: 3.6, fill: '#f6f6f7' })); defs.append(hatch); svg.append(defs);
-  const radius = 44, pad = 11.5 / radius, turn = 2 * Math.PI;
-  const point = at => `${(55 + radius * Math.cos(at)).toFixed(3)} ${(55 + radius * Math.sin(at)).toFixed(3)}`;
-  const arc = (from, to, stroke) => {
-    const a = from + pad, b = to - pad;
-    const d = b - a < .001 ? `M ${point((from + to) / 2)} L ${point((from + to) / 2)}` : `M ${point(a)} A ${radius} ${radius} 0 ${b - a > Math.PI ? 1 : 0} 1 ${point(b)}`;
-    svg.append(svgElement('path', { d, fill: 'none', stroke, 'stroke-width': 18, 'stroke-linecap': 'round' }));
-  };
-  const full = stroke => svg.append(svgElement('circle', { cx: 55, cy: 55, r: radius, fill: 'none', stroke, 'stroke-width': 18 }));
-  if (percent <= 0) full('url(#ad-hatch)');
-  else if (percent >= 100) full('#22c05a');
-  else {
-    const split = Math.min(turn - 2 * pad, Math.max(2 * pad, part / total * turn));
-    arc(split, turn, 'url(#ad-hatch)'); arc(0, split, '#22c05a');
+const drawer = $('#drawer');
+const tip = $('#tooltip');
+const TZ = 'America/Sao_Paulo';
+
+const VIEWS = {
+  overview: { title: 'Hoje', group: 'Agora', description: 'O pulso do negócio e quem precisa da sua atenção.' },
+  funnel: { title: 'Funil de clientes', group: 'Clientes', description: 'Do cadastro à assinatura, e quem está perto de comprar.' },
+  users: { title: 'Usuários', group: 'Clientes', description: 'Todas as contas. Clique numa pessoa para ver o uso e as ações.' },
+  sales: { title: 'Vendas', group: 'Dinheiro', description: 'Pagamentos e assinaturas confirmados pela Cakto.' },
+  analytics: { title: 'Uso do app', group: 'Produto', description: 'Crescimento de contas e como os leads andam no CRM.' },
+  feedback: { title: 'Feedback', group: 'Produto', description: 'O que os usuários mandaram pelo app.' },
+  logs: { title: 'Registro de acesso', group: 'Sistema', description: 'Cada consulta feita nesta administração.' },
+};
+const ORDER = Object.keys(VIEWS);
+
+let view = 'overview', controller, generation = 0, expiryTimer, ownerEmail = '';
+let search = '', userFilter = 'all', currentCursor = '', previousCursors = [];
+let logsSearch = '', logsOutcome = 'all', logsArea = 'all', funnelList = 'trialEnding', feedbackFilter = 'all', growthMonths = 12;
+
+// ---------- formatting ----------
+const fmt = value => new Intl.NumberFormat('pt-BR').format(Number(value) || 0);
+const money = (value, cents = false) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).format(Number(value) || 0);
+const plural = (count, one, many) => `${fmt(count)} ${Number(count) === 1 ? one : many}`;
+const pct = (part, total) => total ? Math.round(part / total * 100) : 0;
+const isDate = value => value && Number.isFinite(Date.parse(value));
+const date = value => isDate(value) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: TZ }).format(new Date(value)) : '—';
+const dayOnly = value => isDate(value) ? new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: TZ }).format(new Date(value)).replace(/\./g, '') : '—';
+function ago(value) {
+  if (!isDate(value)) return '—';
+  const seconds = (Date.now() - Date.parse(value)) / 1000;
+  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  for (const [unit, size] of [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(seconds) >= size) return rtf.format(-Math.round(seconds / size), unit);
   }
-  ring.append(svg, el('strong', '', `${percent}%`), el('small', '', caption));
-  const legend = el('ul', 'ad-legend');
-  [[labels[0], part, ''], [labels[1], Math.max(0, total - part), ' ad-dot--rest']].forEach(([label, value, extra]) => {
-    const item = el('li'); item.append(el('i', `ad-dot${extra}`), el('span', '', label), el('strong', '', fmt(value))); legend.append(item);
-  });
-  wrap.append(ring, legend);
-  return wrap;
+  return 'agora';
 }
-function orderedStages(stages) {
-  const rank = key => stageOrder.includes(key) ? stageOrder.indexOf(key) : stageOrder.length;
-  return [...stages].sort((a, b) => rank(a.key) - rank(b.key));
-}
-function stageBars(stages) {
-  if (!stages.length) return el('p', 'ad-empty', 'Ainda não há leads nas etapas do CRM.');
-  const max = Math.max(1, ...stages.map(item => Number(item.count) || 0));
-  const node = el('div', 'ad-bars');
-  orderedStages(stages).forEach(item => {
-    const bar = el('div', 'ad-bar'), caption = el('div'), track = el('span'), fill = el('i');
-    caption.append(el('span', '', stageNames[item.key] || item.key || 'Sem etapa'), el('strong', '', fmt(item.count || 0)));
-    fill.style.width = `${(Number(item.count) || 0) / max * 100}%`;
-    track.append(fill); bar.append(caption, track); node.append(bar);
-  });
-  return node;
+function monthName(value, long = false) {
+  const [year, month] = String(value).split('-').map(Number);
+  if (!year || !month) return String(value || '—');
+  const text = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: long ? 'long' : 'short' }).replace('.', '');
+  return text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) + (long ? ` de ${year}` : '');
 }
 const planNames = { trial: 'Teste 14 dias', start: 'Start', reach: 'Reach', expansion: 'Expansion' };
-const stateNames = { paid: 'Assinante', trial: 'Em teste', trial_expired: 'Teste acabou', canceled: 'Cancelado', refunded: 'Reembolsado', chargeback: 'Chargeback', past_due: 'Pagamento atrasado', other: 'Outro', none: 'Sem plano' };
-const planLabel = item => item.plan ? (planNames[String(item.plan).toLowerCase()] || item.plan) + (item.period === 'annual' && item.plan !== 'trial' ? ' anual' : '') : '—';
-const dayOnly = value => value && Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(new Date(value)) : '—';
-function copyButton(text) {
-  const button = el('button', 'secondary admin-copy', 'Copiar e-mail'); button.type = 'button';
-  button.onclick = async event => {
+const planLabel = item => item?.plan ? (planNames[String(item.plan).toLowerCase()] || item.plan) + (item.period === 'annual' && item.plan !== 'trial' ? ' anual' : '') : '—';
+const STATES = {
+  paid: ['Assinante', 'good'], trial: ['Em teste', 'info'], trial_expired: ['Teste acabou', 'warn'], canceled: ['Cancelado', 'muted'],
+  refunded: ['Reembolsado', 'bad'], chargeback: ['Chargeback', 'bad'], past_due: ['Pagamento atrasado', 'warn'], other: ['Outro', 'muted'], none: ['Sem plano', 'muted'],
+};
+const stageNames = { new: 'Novos', qualified: 'Qualificados', contacted: 'Primeiro contato', responded: 'Em conversa', won: 'Fechados', lost: 'Perdidos' };
+const stageOrder = Object.keys(stageNames);
+
+// ---------- DOM helpers ----------
+function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value == null || value === false) continue;
+    if (key === 'class') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else if (key === 'vars') for (const [name, v] of Object.entries(value)) node.style.setProperty(`--${name}`, String(v));
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children.flat()) if (child != null && child !== false) node.append(child instanceof Node ? child : String(child));
+  return node;
+}
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function icon(name) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', `/public/app-icons/sprite.svg?v=heroicons-1#${name}`);
+  svg.append(use);
+  return svg;
+}
+function block(title, { note = '', span = 12, action = null, className = '' } = {}) {
+  return h('section', { class: `block span-${span} ${className}`.trim() },
+    h('header', { class: 'block-head' }, h('div', {}, h('h2', { text: title }), note ? h('p', { text: note }) : null), action));
+}
+function empty(title, text = '') {
+  return h('div', { class: 'empty' }, h('b', { text: title }), text ? h('span', { text }) : null);
+}
+function badge(text, tone = 'muted') { return h('span', { class: `badge badge--${tone}`, text }); }
+function stateBadge(state) { const [label, tone] = STATES[state] || STATES.none; return badge(label, tone); }
+function initials(text) {
+  const parts = String(text || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase();
+}
+function avatar(seed, name) {
+  let hash = 0;
+  for (const char of String(seed || '')) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return h('span', { class: 'av', 'aria-hidden': 'true', vars: { hue: hash % 360 }, text: initials(name || seed) });
+}
+function person(item) {
+  return h('span', { class: 'person' }, avatar(item.email, item.name),
+    h('span', { class: 'person-copy' }, h('b', { text: item.name || 'Sem nome' }), h('small', { text: item.email || '' })));
+}
+function copyButton(text, label = 'Copiar e-mail') {
+  const button = h('button', { class: 'btn btn--sm', type: 'button', text: label });
+  button.addEventListener('click', async event => {
     event.stopPropagation();
-    try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado ✓'; } catch { button.textContent = 'Não copiou'; }
-    setTimeout(() => { button.textContent = 'Copiar e-mail'; }, 1800);
-  };
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado ✓'; button.classList.add('is-done'); }
+    catch { button.textContent = 'Não copiou'; }
+    setTimeout(() => { button.textContent = label; button.classList.remove('is-done'); }, 1600);
+  });
   return button;
 }
-function personCell(item) {
-  const wrap = el('span', 'admin-user-copy');
-  wrap.append(el('strong', '', item.name || 'Sem nome'), el('small', '', item.email));
+function chips(options, current, onChange, label) {
+  const group = h('div', { class: 'chips', role: 'group', 'aria-label': label });
+  for (const option of options) {
+    const button = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(option.value === current) },
+      h('span', { text: option.label }), option.count != null ? h('b', { text: fmt(option.count) }) : null);
+    button.addEventListener('click', () => {
+      group.querySelectorAll('.chip').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      onChange(option.value);
+    });
+    group.append(button);
+  }
+  return group;
+}
+
+// ---------- tooltip ----------
+function showTip(target, parts) {
+  tip.replaceChildren(...parts); tip.hidden = false;
+  const box = target.getBoundingClientRect(), width = tip.offsetWidth, height = tip.offsetHeight;
+  const left = Math.min(window.innerWidth - width - 8, Math.max(8, box.left + box.width / 2 - width / 2));
+  const top = box.top - height - 10 < 8 ? box.bottom + 10 : box.top - height - 10;
+  tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+}
+const hideTip = () => { tip.hidden = true; };
+function withTip(node, build) {
+  node.addEventListener('pointerenter', () => showTip(node, build()));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => showTip(node, build()));
+  node.addEventListener('blur', hideTip);
+}
+
+// ---------- data pieces ----------
+function niceMax(value) {
+  if (value <= 0) return 1;
+  const power = 10 ** Math.floor(Math.log10(value)), n = value / power;
+  return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(step => n <= step) || 10) * power;
+}
+function monthPoints(months = [], key) {
+  return months.map(item => ({ label: monthName(item.month, true), short: monthName(item.month), value: Number(item[key]) || 0 }));
+}
+// Single-series column chart: thin rounded bars, recessive grid, hover/focus tooltip, last value labelled.
+function columns(points, { format = fmt, emptyText = 'Sem dados ainda.', unit = '' } = {}) {
+  const values = points.map(point => point.value);
+  if (!values.some(Boolean)) return empty('Nada por aqui ainda', emptyText);
+  const max = niceMax(Math.max(...values));
+  const chart = h('div', { class: 'cols' });
+  chart.append(h('div', { class: 'cols-grid', 'aria-hidden': 'true' }, [1, 0.5, 0].map(f => h('span', { 'data-v': format(max * f) }))));
+  const bars = h('div', { class: 'cols-bars', role: 'list' });
+  let lastFilled = -1;
+  values.forEach((value, index) => { if (value) lastFilled = index; });
+  points.forEach((point, index) => {
+    const column = h('div', { class: 'col', role: 'listitem', tabindex: '0', 'aria-label': `${point.label}: ${format(point.value)}${unit}`, vars: { h: `${point.value / max * 100}%`, d: index } },
+      h('div', { class: 'col-track' }, h('i', { class: point.value ? 'col-bar' : 'col-bar is-zero' }), index === lastFilled ? h('b', { class: 'col-val', text: format(point.value) }) : null),
+      h('span', { class: 'col-label', text: point.short }));
+    withTip(column, () => [h('strong', { text: `${format(point.value)}${unit}` }), h('span', { text: point.label })]);
+    bars.append(column);
+  });
+  chart.append(bars);
+  return chart;
+}
+function hbars(items, { format = fmt, max } = {}) {
+  const top = max || Math.max(1, ...items.map(item => Number(item.value) || 0));
+  return h('ul', { class: 'hbars' }, items.map((item, index) => h('li', { class: 'hbar', vars: { w: `${(Number(item.value) || 0) / top * 100}%`, d: index } },
+    h('div', { class: 'hbar-row' }, h('span', { text: item.label }), h('strong', { text: item.display ?? format(item.value) })),
+    h('div', { class: 'hbar-track' }, h('i')),
+    item.note ? h('small', { text: item.note }) : null)));
+}
+function stageBars(stages = []) {
+  if (!stages.length) return empty('CRM vazio', 'Ainda não há leads nas etapas do CRM.');
+  const rank = key => stageOrder.includes(key) ? stageOrder.indexOf(key) : stageOrder.length;
+  return hbars([...stages].sort((a, b) => rank(a.key) - rank(b.key)).map(item => ({ label: stageNames[item.key] || item.key || 'Sem etapa', value: item.count })));
+}
+function meter(label, part, total, { note = '', tone = 'good', format = fmt } = {}) {
+  const percent = pct(part, total);
+  return h('div', { class: 'meter', 'data-tone': tone, role: 'img', 'aria-label': `${label}: ${percent}%` },
+    h('div', { class: 'meter-top' }, h('span', { text: label }), h('strong', { text: `${percent}%` })),
+    h('div', { class: 'meter-track', vars: { w: `${Math.min(100, percent)}%` } }, h('i')),
+    h('small', { text: note || `${format(part)} de ${format(total)}` }));
+}
+function strip(cells) {
+  return h('div', { class: 'strip span-12' }, cells.map(cell => h('div', { class: 'strip-cell' },
+    h('p', { class: 'strip-label', text: cell.label }),
+    h('strong', { class: 'num', 'data-count': '', text: cell.value }),
+    h('p', { class: 'strip-note', text: cell.note || '' }))));
+}
+function minis(items) {
+  return h('p', { class: 'minis span-12' }, items.map(([value, label]) => h('span', {}, h('b', { text: value }), label)));
+}
+function table(headers, rows, { sortBy = 0, direction = -1, label = 'Tabela' } = {}) {
+  const wrap = h('div', { class: 'table-wrap' });
+  const tableNode = h('table', { 'aria-label': label });
+  const headRow = h('tr');
+  const body = h('tbody');
+  const sorters = headers.map((header, index) => {
+    const config = typeof header === 'string' ? { label: header } : header;
+    const th = h('th', { scope: 'col', class: config.numeric ? 'is-num' : '' });
+    if (config.sort === false) { th.textContent = config.label; headRow.append(th); return { th, config }; }
+    const arrow = h('span', { class: 'sort-arrow', 'aria-hidden': 'true' });
+    const button = h('button', { type: 'button' }, config.label, arrow);
+    button.addEventListener('click', () => { if (sortBy === index) direction *= -1; else { sortBy = index; direction = -1; } draw(); });
+    th.append(button); headRow.append(th);
+    return { th, arrow, config };
+  });
+  tableNode.append(h('thead', {}, headRow), body); wrap.append(tableNode);
+  function draw() {
+    sorters.forEach(({ th, arrow }, index) => {
+      if (!arrow) return;
+      th.setAttribute('aria-sort', index === sortBy ? (direction === 1 ? 'ascending' : 'descending') : 'none');
+      arrow.textContent = index === sortBy ? (direction === 1 ? '↑' : '↓') : '';
+    });
+    const sorted = [...rows].sort((left, right) => {
+      const a = left.values?.[sortBy] ?? '', b = right.values?.[sortBy] ?? '';
+      return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' })) * direction;
+    });
+    body.replaceChildren(...sorted.map(row => {
+      const tr = h('tr', {}, row.cells.map((cell, index) => h('td', { class: sorters[index]?.config.numeric ? 'is-num' : '' }, cell)));
+      if (row.open) {
+        tr.className = 'is-clickable'; tr.tabIndex = 0; tr.setAttribute('aria-label', row.openLabel || 'Abrir detalhes');
+        tr.append(h('td', { class: 'row-go', 'aria-hidden': 'true' }, icon('chevron-right')));
+        tr.addEventListener('click', row.open);
+        tr.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.open(); } });
+      }
+      return tr;
+    }));
+  }
+  if (rows.some(row => row.open)) headRow.append(h('th', { class: 'row-go', 'aria-hidden': 'true' }));
+  draw();
   return wrap;
 }
-function customerTable(items, extraHeaders, extraCells, extraValues) {
-  const rows = items.map(item => ({ cells: [personCell(item), planLabel(item), ...extraCells(item), copyButton(item.email)], values: [item.name || item.email, planLabel(item), ...extraValues(item), ''] }));
-  return sortableTable(['Pessoa', 'Plano', ...extraHeaders, 'Ação'], rows, 0, 1);
+function toolbar(...children) { return h('div', { class: 'toolbar' }, children); }
+function searchField({ value, placeholder, label, type = 'search', onSubmit }) {
+  const input = h('input', { type, value, placeholder, 'aria-label': label, autocomplete: 'off', maxlength: '254' });
+  const form = h('form', { class: 'field', role: 'search', 'aria-label': label }, icon('search'), input);
+  form.addEventListener('submit', event => { event.preventDefault(); onSubmit(input.value.trim()); });
+  return form;
 }
+
+// ---------- views ----------
+function attention(funnel) {
+  if (!funnel) return empty('Lista indisponível', 'Não deu pra carregar quem precisa de atenção. Tente atualizar.');
+  const items = [
+    ...(funnel.trialEnding || []).map(item => ({ item, why: item.daysLeft === 0 ? 'Teste acaba hoje' : `Teste acaba em ${item.daysLeft} dia${item.daysLeft === 1 ? '' : 's'}`, tone: 'warn', meta: `${fmt(item.used)} buscas · ${fmt(item.leads)} leads` })),
+    ...(funnel.trialExpired || []).map(item => ({ item, why: 'Testou e não comprou', tone: 'bad', meta: `Acabou em ${dayOnly(item.trialEndsAt)} · ${fmt(item.used)} buscas` })),
+    ...(funnel.stalled || []).map(item => ({ item, why: 'Nunca usou', tone: 'muted', meta: `Cadastrou ${ago(item.createdAt)}` })),
+  ];
+  const seen = new Set();
+  const unique = items.filter(({ item }) => { const key = String(item.email).toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; });
+  if (!unique.length) return empty('Tudo em dia', 'Ninguém com teste acabando, teste perdido ou cadastro parado.');
+  const list = h('ul', { class: 'todo' }, unique.slice(0, 6).map(({ item, why, tone, meta }) => h('li', {},
+    avatar(item.email, item.name),
+    h('div', { class: 'todo-main' }, h('div', { class: 'todo-line' }, h('b', { text: item.name || item.email }), badge(why, tone)), h('small', { text: `${item.email} · ${meta}` })),
+    copyButton(item.email, 'Copiar'))));
+  const more = unique.length > 6 ? h('button', { class: 'btn btn--ghost btn--sm', type: 'button', text: `Ver todos os ${fmt(unique.length)} no funil →`, onclick: () => go('funnel') }) : null;
+  return h('div', { class: 'todo-wrap' }, list, more);
+}
+function renderOverview(data, funnel) {
+  const users = data.users || {}, workspace = data.workspace || {}, billing = data.billing || {};
+  const customers = data.customers || funnel?.summary || {};
+  const grid = h('div', { class: 'grid' });
+  grid.append(strip([
+    { label: 'Receita total', value: billing.available ? money(billing.revenue) : '—', note: billing.available ? plural(billing.paidOrders, 'pagamento aprovado', 'pagamentos aprovados') : 'A Cakto ainda não sincronizou' },
+    { label: 'Assinantes pagos', value: fmt(customers.paid), note: `${plural(billing.activeSubscriptions, 'assinatura ativa', 'assinaturas ativas')} na Cakto` },
+    { label: 'Testes ativos', value: fmt(customers.trialsActive), note: 'contas nos 14 dias grátis' },
+    { label: 'Teste → pago', value: `${String(customers.conversion || 0).replace('.', ',')}%`, note: `${fmt(customers.paid)} de ${fmt(customers.startedTrial)} que testaram` },
+  ]));
+  const todo = block('Precisa de você', { note: 'Gente perto de comprar ou de desistir', span: 5 });
+  todo.append(attention(funnel));
+  const revenue = block('Receita por mês', { note: 'Pagamentos aprovados nos últimos 12 meses', span: 7 });
+  revenue.append(columns(monthPoints(billing.months, 'revenue'), { format: value => money(value), emptyText: 'Quando a primeira venda cair, ela aparece aqui.' }));
+  const signups = block('Novos cadastros', { note: `${plural(users.total, 'conta', 'contas')} no total${users.partial ? ' (amostra)' : ''}`, span: 7 });
+  signups.append(columns(monthPoints(users.months, 'count'), { unit: ' cadastros', emptyText: 'Sem cadastros neste período.' }));
+  const crm = block('CRM dos clientes', { note: `${plural(workspace.leads, 'lead', 'leads')} em ${plural(workspace.workspaces, 'conta', 'contas')}`, span: 5 });
+  crm.append(meter('Leads já contatados', workspace.contacted || 0, workspace.leads || 0), stageBars(Array.isArray(workspace.stages) ? workspace.stages : []));
+  grid.append(todo, revenue, signups, crm, minis([
+    [fmt(customers.signupsToday), 'cadastros hoje'], [fmt(customers.signupsWeek), 'nos últimos 7 dias'],
+    [fmt(users.active30), 'contas ativas em 30 dias'], [fmt(billing.webhookEvents), 'avisos recebidos da Cakto'],
+  ]));
+  content.append(grid);
+}
+function renderFunnel(data) {
+  const summary = data.summary || {};
+  const grid = h('div', { class: 'grid' });
+  grid.append(strip([
+    { label: 'Teste → pago', value: `${String(summary.conversion || 0).replace('.', ',')}%`, note: `${fmt(summary.paid)} de ${fmt(summary.startedTrial)} que testaram` },
+    { label: 'Cadastros hoje', value: fmt(summary.signupsToday), note: `${fmt(summary.signupsWeek)} nos últimos 7 dias` },
+    { label: 'Testes ativos', value: fmt(summary.trialsActive), note: 'contas nos 14 dias grátis' },
+    { label: 'Assinantes', value: fmt(summary.paid), note: `de ${plural(summary.total, 'conta', 'contas')}` },
+  ]));
+  const steps = data.steps || [];
+  const funnel = block('Funil de conversão', { note: data.partial ? 'Amostra das 5.000 contas mais recentes' : 'Quantas contas chegaram em cada passo' });
+  if (!steps.length) funnel.append(empty('Sem dados do funil'));
+  else {
+    const base = Math.max(1, steps[0].count || 0);
+    const list = h('ol', { class: 'fsteps' });
+    steps.forEach((step, index) => {
+      if (index) {
+        const previous = steps[index - 1].count || 0, lost = Math.max(0, previous - step.count);
+        list.append(h('li', { class: 'fdrop', 'aria-hidden': 'true' }, h('span', { text: `↓ ${pct(step.count, previous)}% seguiram${lost ? ` · ${fmt(lost)} ficaram` : ''}` })));
+      }
+      list.append(h('li', { class: 'fstep', vars: { w: `${step.count ? Math.max(1.5, step.count / base * 100) : 0}%`, d: index } },
+        h('span', { class: 'fstep-label', text: step.label }),
+        h('span', { class: 'fstep-bar' }, h('i')),
+        h('span', { class: 'fstep-num' }, fmt(step.count), h('small', { text: `${pct(step.count, base)}% do total` }))));
+    });
+    funnel.append(list, h('p', { class: 'fine', text: 'Cada passo conta quem fez aquela ação, mesmo que tenha pulado algum passo antes.' }));
+  }
+  const lists = {
+    trialEnding: { label: 'Teste acabando', note: 'Terminam em até 3 dias. Chame antes que acabe.', headers: ['Pessoa', 'Plano', 'Acaba', { label: 'Buscas', numeric: true }, { label: 'Leads', numeric: true }],
+      cells: item => [person(item), planLabel(item), item.daysLeft === 0 ? 'hoje' : `em ${item.daysLeft} dia(s)`, fmt(item.used), fmt(item.leads)], values: item => [item.name || item.email, planLabel(item), item.daysLeft, item.used, item.leads], sort: 2, dir: 1, emptyText: 'Nenhum teste acaba nos próximos 3 dias.' },
+    trialExpired: { label: 'Testou e não comprou', note: 'Teste acabou nos últimos 7 dias, sem compra.', headers: ['Pessoa', 'Acabou em', { label: 'Buscas', numeric: true }, { label: 'Leads', numeric: true }],
+      cells: item => [person(item), dayOnly(item.trialEndsAt), fmt(item.used), fmt(item.leads)], values: item => [item.name || item.email, Date.parse(item.trialEndsAt || '') || 0, item.used, item.leads], sort: 1, dir: -1, emptyText: 'Ninguém perdeu o teste nos últimos 7 dias.' },
+    topUsers: { label: 'Mais engajados', note: 'Quem mais busca e salva leads. Os mais perto de comprar.', headers: ['Pessoa', 'Situação', { label: 'Buscas', numeric: true }, { label: 'Leads', numeric: true }],
+      cells: item => [person(item), stateBadge(item.state), fmt(item.used), fmt(item.leads)], values: item => [item.name || item.email, item.state || '', item.used, item.leads], sort: 2, dir: -1, emptyText: 'Ninguém usou o app ainda.' },
+    stalled: { label: 'Cadastros parados', note: 'Criaram conta há mais de 1 dia e nunca buscaram nem salvaram leads.', headers: ['Pessoa', 'E-mail', 'Cadastro'],
+      cells: item => [person(item), item.verified ? badge('Confirmado', 'good') : badge('Pendente', 'warn'), ago(item.createdAt)], values: item => [item.name || item.email, item.verified ? 1 : 0, Date.parse(item.createdAt || '') || 0], sort: 2, dir: -1, emptyText: 'Nenhum cadastro parado.' },
+  };
+  const people = block('Pessoas para chamar', { note: lists[funnelList].note });
+  const holder = h('div');
+  const drawList = key => {
+    funnelList = key; const config = lists[key], items = data[key] || [];
+    people.querySelector('.block-head p').textContent = config.note;
+    holder.replaceChildren(items.length ? table([...config.headers, { label: '', sort: false }], items.map(item => ({ cells: [...config.cells(item), copyButton(item.email, 'Copiar')], values: [...config.values(item), ''] })), { sortBy: config.sort, direction: config.dir, label: config.label }) : empty('Ninguém aqui', config.emptyText));
+  };
+  people.append(chips(Object.entries(lists).map(([value, config]) => ({ value, label: config.label, count: (data[value] || []).length })), funnelList, drawList, 'Escolher lista'), holder);
+  drawList(funnelList);
+  grid.append(funnel, people);
+  content.append(grid);
+}
+function renderUsers(data) {
+  const items = data.items || [];
+  const stateOf = user => user.state || 'none';
+  const filters = [
+    { value: 'all', label: 'Todos', test: () => true }, { value: 'paid', label: 'Assinantes', test: u => stateOf(u) === 'paid' },
+    { value: 'trial', label: 'Em teste', test: u => stateOf(u) === 'trial' }, { value: 'trial_expired', label: 'Teste acabou', test: u => stateOf(u) === 'trial_expired' },
+    { value: 'none', label: 'Sem plano', test: u => stateOf(u) === 'none' }, { value: 'pending', label: 'E-mail pendente', test: u => !u.verified && !u.disabled },
+  ];
+  const results = h('div');
+  const draw = () => {
+    const test = filters.find(filter => filter.value === userFilter)?.test || (() => true);
+    const visible = items.filter(test);
+    const count = h('p', { class: 'fine', 'aria-live': 'polite', text: `${fmt(visible.length)} de ${fmt(items.length)} nesta página${search ? ` · busca por "${search}"` : ''}` });
+    if (!visible.length) return results.replaceChildren(count, empty(items.length ? 'Ninguém neste filtro' : 'Nenhum usuário encontrado', items.length ? 'Escolha outro filtro.' : 'Confira o e-mail exato ou limpe a busca.'));
+    results.replaceChildren(count, table(
+      ['Pessoa', 'Situação', 'Plano', { label: 'Buscas', numeric: true }, { label: 'Leads', numeric: true }, 'Cadastro', 'Último acesso'],
+      visible.map(user => ({
+        cells: [person(user), user.disabled ? badge('Desativado', 'bad') : stateBadge(stateOf(user)), planLabel(user), fmt(user.used), fmt(user.leads), dayOnly(user.createdAt), ago(user.lastSignInAt)],
+        values: [user.name || user.email, stateOf(user), planLabel(user), user.used || 0, user.leads || 0, Date.parse(user.createdAt || '') || 0, Date.parse(user.lastSignInAt || '') || 0],
+        open: () => openUser(user), openLabel: `Abrir detalhes de ${user.name || user.email}`,
+      })), { sortBy: 5, direction: -1, label: 'Usuários' }));
+  };
+  const field = searchField({ value: search, type: 'email', placeholder: 'Buscar pelo e-mail exato', label: 'Buscar usuário pelo e-mail exato', onSubmit: value => { search = value; currentCursor = ''; previousCursors = []; loadView(); } });
+  if (search) field.append(h('button', { class: 'btn btn--ghost btn--sm', type: 'button', text: 'Limpar', onclick: () => { search = ''; currentCursor = ''; previousCursors = []; loadView(); } }));
+  content.append(toolbar(field, chips(filters.map(filter => ({ value: filter.value, label: filter.label, count: filter.value === 'all' ? items.length : items.filter(filter.test).length })), userFilter, value => { userFilter = value; draw(); }, 'Filtrar situação')), results);
+  draw();
+  const pager = h('nav', { class: 'pager', 'aria-label': 'Páginas de usuários' }, h('span', { text: `Página ${previousCursors.length + 1}` }));
+  if (previousCursors.length) pager.append(h('button', { class: 'btn btn--sm', type: 'button', text: '← Anterior', onclick: () => { currentCursor = previousCursors.pop() || ''; loadView(); } }));
+  if (data.nextCursor) pager.append(h('button', { class: 'btn btn--sm', type: 'button', text: 'Próxima →', onclick: () => { previousCursors.push(currentCursor); currentCursor = data.nextCursor; loadView(); } }));
+  content.append(pager);
+}
+function renderSales(data) {
+  const totals = data.totals || {}, subscriptions = data.subscriptions || {};
+  const grid = h('div', { class: 'grid' });
+  grid.append(strip([
+    { label: 'Receita confirmada', value: money(totals.revenue, true), note: 'Soma dos pagamentos aprovados' },
+    { label: 'Pagamentos', value: fmt(totals.count), note: data.partial ? 'Últimas 100 vendas' : 'Todas as vendas sincronizadas' },
+    { label: 'Ticket médio', value: money(data.average, true), note: 'Receita ÷ pagamentos' },
+    { label: 'Assinaturas ativas', value: fmt(subscriptions.active), note: `${fmt(subscriptions.trialing)} em teste agora` },
+  ]));
+  const chart = block('Receita por mês', { note: 'Pelo mês em que o pagamento foi confirmado', span: 8 });
+  chart.append(columns((data.months || []).slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).slice(-12).map(item => ({ label: monthName(item.month, true), short: monthName(item.month), value: Number(item.revenue) || 0 })), { format: value => money(value), emptyText: 'Quando a primeira venda cair, ela aparece aqui.' }));
+  const health = block('Saúde das assinaturas', { note: 'O que pede cuidado', span: 4 });
+  const churn = (subscriptions.canceled || 0) + (subscriptions.refunded || 0) + (subscriptions.chargeback || 0);
+  health.append(hbars([
+    { label: 'Ativas', value: subscriptions.active || 0 },
+    { label: 'Em teste', value: subscriptions.trialing || 0 },
+    { label: 'Pagamento atrasado', value: subscriptions.past_due || 0 },
+    { label: 'Canceladas', value: subscriptions.canceled || 0 },
+    { label: 'Reembolsos e chargebacks', value: (subscriptions.refunded || 0) + (subscriptions.chargeback || 0) },
+  ]), h('p', { class: 'fine', text: churn ? `${plural(churn, 'assinatura saiu', 'assinaturas saíram')} até agora.` : 'Nenhuma assinatura perdida até agora.' }));
+  const plans = block('Vendas por plano', { note: 'Quanto cada plano e cobrança trouxe', span: 6 });
+  plans.append((data.plans || []).length ? table(['Plano', 'Cobrança', { label: 'Pagamentos', numeric: true }, { label: 'Receita', numeric: true }],
+    data.plans.map(item => ({ cells: [planNames[String(item.plan).toLowerCase()] || item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', fmt(item.count), money(item.revenue, true)], values: [item.plan, item.period, item.count, Number(item.revenue) || 0] })), { sortBy: 3, label: 'Vendas por plano' }) : empty('Nenhuma venda ainda'));
+  const recent = block('Pagamentos recentes', { note: 'Recebidos pelo aviso automático da Cakto', span: 6 });
+  recent.append((data.items || []).length ? table(['Plano', 'Valor', 'Data', 'Status'],
+    data.items.map(item => ({ cells: [`${planNames[String(item.plan).toLowerCase()] || item.plan} ${item.period === 'annual' ? 'anual' : 'mensal'}`, money(item.amount, true), date(item.paidAt), item.status === 'paid' ? badge('Confirmado', 'good') : badge(item.status || '—', 'warn')], values: [item.plan, Number(item.amount) || 0, Date.parse(item.paidAt || '') || 0, item.status] })), { sortBy: 2, label: 'Pagamentos recentes' }) : empty('Nenhum pagamento recebido ainda'));
+  grid.append(chart, health, plans, recent);
+  content.append(grid);
+}
+function renderAnalytics(data) {
+  const users = data.users || {}, workspace = data.workspace || {};
+  const months = users.months || [];
+  const grid = h('div', { class: 'grid' });
+  grid.append(strip([
+    { label: 'Novos cadastros', value: fmt(months.reduce((total, item) => total + (Number(item.count) || 0), 0)), note: 'nos últimos 12 meses' },
+    { label: 'Ativos em 30 dias', value: fmt(users.active30), note: `${pct(users.active30, users.total)}% das contas` },
+    { label: 'Leads salvos', value: fmt(workspace.leads), note: `em ${plural(workspace.workspaces || workspace.sampled, 'conta', 'contas')}` },
+    { label: 'Contas desativadas', value: fmt(users.disabled), note: users.partial ? 'na amostra de até 5.000 contas' : 'na base inteira' },
+  ]));
+  const chartHolder = h('div');
+  const drawGrowth = count => { growthMonths = count; chartHolder.replaceChildren(columns(monthPoints(months.slice(-count), 'count'), { unit: ' cadastros', emptyText: 'Sem cadastros neste período.' })); animateIn(chartHolder); };
+  const growth = block('Crescimento de contas', { note: 'Novas contas por mês', span: 8, action: chips([{ value: 3, label: '3 meses' }, { value: 6, label: '6 meses' }, { value: 12, label: '12 meses' }], growthMonths, drawGrowth, 'Período do gráfico') });
+  growth.append(chartHolder); drawGrowth(growthMonths);
+  const quality = block('Qualidade da base', { note: plural(users.total, 'conta', 'contas'), span: 4 });
+  quality.append(meter('E-mails confirmados', users.verified || 0, users.total || 0), meter('Ativas em 30 dias', users.active30 || 0, users.total || 0, { tone: 'info' }), meter('Leads já contatados', workspace.contacted || 0, workspace.leads || 0, { tone: 'info' }));
+  const stages = block('Leads por etapa do CRM', { note: workspace.partial ? `Amostra de ${fmt(workspace.sampled)} contas` : 'Somando o CRM de todas as contas' });
+  stages.append(stageBars(Array.isArray(workspace.stages) ? workspace.stages : []));
+  grid.append(growth, quality, stages);
+  content.append(grid);
+}
+function renderFeedback(data) {
+  const items = data.items || [];
+  let resolved = new Set();
+  try { resolved = new Set(JSON.parse(localStorage.getItem('sfl:admin-feedback-done') || '[]').map(String)); } catch { /* start empty */ }
+  const save = () => { try { localStorage.setItem('sfl:admin-feedback-done', JSON.stringify([...resolved].slice(-1000))); } catch { /* ignore */ } };
+  const kinds = { bug: ['Bug', 'bad'], suggestion: ['Sugestão', 'info'], like: ['Elogio', 'good'] };
+  const filters = [
+    { value: 'all', label: 'Todos', test: () => true }, { value: 'open', label: 'Pendentes', test: item => !resolved.has(String(item.id)) },
+    { value: 'bug', label: 'Bugs', test: item => item.kind === 'bug' }, { value: 'suggestion', label: 'Sugestões', test: item => item.kind === 'suggestion' }, { value: 'like', label: 'Elogios', test: item => item.kind === 'like' },
+  ];
+  const list = h('div', { class: 'fb-list' });
+  const bar = h('div');
+  const draw = () => {
+    bar.replaceChildren(chips(filters.map(filter => ({ value: filter.value, label: filter.label, count: items.filter(filter.test).length })), feedbackFilter, value => { feedbackFilter = value; draw(); }, 'Filtrar feedback'));
+    const test = filters.find(filter => filter.value === feedbackFilter)?.test || (() => true);
+    const visible = items.filter(test);
+    if (!visible.length) return list.replaceChildren(empty(items.length ? 'Nada neste filtro' : 'Ainda não há feedback', items.length ? 'Escolha outro filtro.' : 'O que os usuários mandarem pelo app aparece aqui.'));
+    list.replaceChildren(...visible.map((item, index) => {
+      const done = resolved.has(String(item.id));
+      const [kindLabel, tone] = kinds[item.kind] || ['Feedback', 'muted'];
+      const toggle = h('button', { class: 'btn btn--sm', type: 'button', text: done ? 'Reabrir' : 'Marcar resolvido', onclick: () => { if (done) resolved.delete(String(item.id)); else resolved.add(String(item.id)); save(); draw(); } });
+      return h('article', { class: `fb${done ? ' is-done' : ''}`, vars: { i: Math.min(index, 12) } },
+        h('header', { class: 'fb-head' }, badge(kindLabel, tone), done ? badge('Resolvido', 'good') : null, h('time', { text: ago(item.createdAt), title: date(item.createdAt) })),
+        h('p', { class: 'fb-msg', text: item.message || 'Marcou que gostou do app.' }),
+        h('footer', { class: 'fb-foot' }, h('span', { text: item.userName || 'Usuário do app' }), toggle));
+    }));
+  };
+  content.append(toolbar(bar, h('p', { class: 'fine', text: '"Resolvido" fica salvo só neste navegador.' })), list);
+  draw();
+}
+function renderLogs(data) {
+  const items = data.items || [];
+  const areaName = key => VIEWS[key]?.title || (key === 'users' ? 'Usuários' : 'Consulta');
+  const actionName = action => {
+    const [, area, verb] = String(action || '').split('.');
+    if (area === 'users' && verb === 'delete') return 'Apagou uma conta';
+    if (area === 'user') return 'Abriu detalhes de conta';
+    return areaName(area);
+  };
+  const results = h('div');
+  const draw = () => {
+    const query = logsSearch.toLocaleLowerCase('pt-BR');
+    const visible = items.filter(item => {
+      const area = String(item.action || '').split('.')[1] || '';
+      return (!query || `${item.action || ''} ${item.actor || ''} ${actionName(item.action)}`.toLocaleLowerCase('pt-BR').includes(query))
+        && (logsOutcome === 'all' || item.outcome === logsOutcome) && (logsArea === 'all' || area === logsArea);
+    });
+    const count = h('p', { class: 'fine', 'aria-live': 'polite', text: `${fmt(visible.length)} de ${fmt(items.length)} eventos · últimos ${fmt(data.limit || 100)} registros` });
+    if (!visible.length) return results.replaceChildren(count, empty(items.length ? 'Nenhum evento com esses filtros' : 'Nenhum registro ainda', items.length ? 'Mude os filtros.' : 'As consultas ao painel aparecem aqui.'));
+    results.replaceChildren(count, table(['Quando', 'O que', 'Quem', 'Resultado'], visible.map(item => ({
+      cells: [h('span', { title: date(item.createdAt), text: ago(item.createdAt) }), actionName(item.action), h('code', { class: 'code', text: item.actor || '—' }), item.outcome === 'success' ? badge('Autorizado', 'good') : badge('Falhou', 'bad')],
+      values: [Date.parse(item.createdAt || '') || 0, actionName(item.action), item.actor || '', item.outcome || ''],
+    })), { sortBy: 0, label: 'Registro de acesso' }));
+  };
+  const area = h('select', { class: 'select', 'aria-label': 'Filtrar área' }, [['all', 'Todas as áreas'], ...ORDER.map(key => [key, VIEWS[key].title])].map(([value, label]) => h('option', { value, text: label })));
+  area.value = logsArea; area.addEventListener('change', () => { logsArea = area.value; draw(); });
+  content.append(toolbar(
+    searchField({ value: logsSearch, placeholder: 'Buscar ação ou identificador', label: 'Buscar no registro', onSubmit: value => { logsSearch = value; draw(); } }),
+    h('div', { class: 'toolbar-group' }, chips([{ value: 'all', label: 'Tudo' }, { value: 'success', label: 'Autorizados' }, { value: 'failure', label: 'Falhas' }], logsOutcome, value => { logsOutcome = value; draw(); }, 'Filtrar resultado'), area)),
+    results, h('p', { class: 'fine', text: 'Aqui ficam as leituras autorizadas. Tentativas negadas ficam nos logs da Vercel.' }));
+  draw();
+}
+
+// ---------- user drawer ----------
 const deleteMessages = {
   CONFIRMATION_MISMATCH: 'O e-mail digitado não é igual ao da conta.',
   CANNOT_DELETE_OWNER: 'A conta do dono não pode ser apagada por aqui.',
   USER_NOT_FOUND: 'Essa conta não existe mais.',
   EMAIL_NOT_VERIFIED: 'A pessoa tem assinatura mas não confirmou o e-mail. Cancele a assinatura na Cakto antes.',
   SUBSCRIPTION_CANCEL_FAILED: 'Não consegui cancelar a assinatura na Cakto. Nada foi apagado. Tente de novo ou cancele pela Cakto.',
-  DELETE_ACCOUNT_NOT_CONFIGURED: 'Falta configuração do Neon no Vercel para apagar contas.',
+  DELETE_ACCOUNT_NOT_CONFIGURED: 'Falta configuração do Neon na Vercel para apagar contas.',
   ACCOUNT_DATA_DELETE_FAILED: 'Falhou ao apagar os dados. Tente de novo.',
   AUTH_ACCOUNT_DELETE_FAILED: 'Os dados foram apagados, mas o login não. Tente de novo para terminar.',
 };
+function facts(pairs) {
+  return h('dl', { class: 'facts' }, pairs.map(([label, value]) => h('div', {}, h('dt', { text: label }), h('dd', {}, value))));
+}
+function openUser(user) {
+  hideTip();
+  $('#drawer-title').textContent = 'Conta';
+  const more = h('div', { class: 'drawer-more' }, h('div', { class: 'sk', style: 'height:160px' }), h('div', { class: 'sk', style: 'height:120px' }));
+  $('#drawer-body').replaceChildren(
+    h('div', { class: 'who' }, avatar(user.email, user.name), h('div', {}, h('b', { text: user.name || 'Sem nome' }), h('small', { text: user.email })), copyButton(user.email)),
+    h('div', { class: 'who-tags' }, user.disabled ? badge('Desativado', 'bad') : stateBadge(user.state || 'none'), user.verified ? badge('E-mail confirmado', 'good') : badge('E-mail pendente', 'warn')),
+    facts([['Plano', planLabel(user)], ['Teste acaba', dayOnly(user.trialEndsAt)], ['Acesso até', dayOnly(user.accessUntil)], ['Cadastro', dayOnly(user.createdAt)], ['Último acesso', ago(user.lastSignInAt)], ['Leads salvos', fmt(user.leads)]]),
+    more);
+  if (!drawer.open) drawer.showModal();
+  loadUserDetail(more, user);
+}
 async function loadUserDetail(holder, user) {
-  holder.replaceChildren(el('p', 'ad-note', 'Carregando uso da conta…'));
   let detail;
   try {
     const response = await fetch(`/api/admin?${new URLSearchParams({ view: 'user', uid: user.uid })}`, { credentials: 'same-origin', cache: 'no-store' });
     if (response.status === 401 && renewViaApp()) return;
     if (!response.ok) throw new Error('fail');
     detail = (await response.json()).data;
-  } catch { holder.replaceChildren(el('p', 'ad-note', 'Não foi possível carregar o uso desta conta.')); return; }
-  holder.replaceChildren();
-  const usage = panel('Uso da conta', `Mês atual (${detail.usage.period})`);
-  const used = detail.usage.companiesThisMonth, limit = detail.limits?.companies || 0;
-  row(usage, 'Empresas buscadas este mês', limit ? `${fmt(used)} de ${fmt(limit)} (${Math.round(used / limit * 100)}%)` : fmt(used));
-  if (limit) { const track = el('div', 'admin-usage-track'), fill = el('i'); fill.style.width = `${Math.min(100, used / limit * 100)}%`; track.append(fill); usage.append(track); }
-  row(usage, 'Empresas buscadas no total', fmt(detail.usage.totalCompanies));
-  row(usage, 'Leads no CRM', detail.limits?.crm ? `${fmt(detail.crm.leads)} de ${fmt(detail.limits.crm)}` : fmt(detail.crm.leads));
-  row(usage, 'Leads contatados', fmt(detail.crm.contacted));
-  row(usage, 'Leads com WhatsApp', fmt(detail.crm.withWhatsapp));
-  row(usage, 'Último uso do CRM', date(detail.crm.updatedAt));
-  row(usage, 'Último acesso', date(detail.user.lastSignInAt));
-  row(usage, 'Feedbacks enviados', fmt(detail.feedback));
-  if (detail.usage.months.length) usage.append(columns(detail.usage.months, 'count', value => `${fmt(value)} empresas`, 'Sem buscas.'));
-  if (detail.crm.stages.length) usage.append(stageBars(detail.crm.stages));
-  holder.append(usage);
-  if (String(user.email).toLowerCase() === ($('#owner-email').textContent || '').toLowerCase()) return;
-  const danger = panel('Apagar conta', 'Cancela a assinatura na Cakto, apaga o CRM, o uso e o login. Não dá pra desfazer. O e-mail não ganha outro teste grátis.');
-  danger.classList.add('admin-danger');
-  const form = el('form', 'toolbar admin-toolbar'), input = el('input'); input.type = 'email'; input.placeholder = 'Digite o e-mail da conta para confirmar'; input.setAttribute('aria-label', 'Digite o e-mail da conta para confirmar'); input.autocomplete = 'off';
-  const button = el('button', 'admin-danger-button', 'Apagar conta'); button.type = 'submit';
-  const status = el('p', 'ad-note'); status.setAttribute('role', 'status');
-  form.append(input, button);
-  form.onclick = event => event.stopPropagation();
-  form.onsubmit = async event => {
-    event.preventDefault(); event.stopPropagation();
-    if (input.value.trim().toLowerCase() !== String(user.email).toLowerCase()) { status.textContent = deleteMessages.CONFIRMATION_MISMATCH; return; }
-    if (!window.confirm(`Apagar a conta ${user.email} para sempre?`)) return;
-    button.disabled = true; status.textContent = 'Apagando…';
+  } catch { holder.replaceChildren(empty('Não carregou o uso', 'Feche e abra de novo, ou atualize a página.')); return; }
+  if (!holder.isConnected) return;
+  const used = detail.usage?.companiesThisMonth || 0, limit = detail.limits?.companies || 0, crm = detail.crm || {};
+  const usage = h('section', { class: 'drawer-section' }, h('h3', { text: `Uso em ${monthName(detail.usage?.period, true)}` }));
+  usage.append(limit ? meter('Empresas buscadas', used, limit, { tone: used / limit >= 0.9 ? 'warn' : 'info', note: `${fmt(used)} de ${fmt(limit)} do plano` }) : h('p', { class: 'fine', text: `${fmt(used)} empresas buscadas este mês (sem limite de plano).` }));
+  if (detail.limits?.crm) usage.append(meter('Leads no CRM', crm.leads || 0, detail.limits.crm, { tone: (crm.leads || 0) / detail.limits.crm >= 0.9 ? 'warn' : 'info', note: `${fmt(crm.leads)} de ${fmt(detail.limits.crm)} do plano` }));
+  usage.append(facts([['Empresas no total', fmt(detail.usage?.totalCompanies)], ['Leads contatados', fmt(crm.contacted)], ['Leads com WhatsApp', fmt(crm.withWhatsapp)], ['Feedbacks enviados', fmt(detail.feedback)], ['Último uso do CRM', ago(crm.updatedAt)], ['Último acesso', ago(detail.user?.lastSignInAt)]]));
+  holder.replaceChildren(usage);
+  if ((detail.usage?.months || []).some(item => item.count)) holder.append(h('section', { class: 'drawer-section' }, h('h3', { text: 'Buscas por mês' }), columns(monthPoints(detail.usage.months, 'count'), { unit: ' empresas' })));
+  if ((crm.stages || []).length) holder.append(h('section', { class: 'drawer-section' }, h('h3', { text: 'CRM por etapa' }), stageBars(crm.stages)));
+  if (String(user.email).toLowerCase() !== ownerEmail.toLowerCase()) holder.append(dangerZone(user));
+  animateIn(holder);
+}
+function dangerZone(user) {
+  const input = h('input', { type: 'email', placeholder: user.email, autocomplete: 'off', 'aria-label': `Digite ${user.email} para confirmar` });
+  const button = h('button', { class: 'btn btn--danger', type: 'submit', disabled: true, text: 'Apagar conta' });
+  const status = h('p', { class: 'fine', role: 'status' });
+  const matches = () => input.value.trim().toLowerCase() === String(user.email).toLowerCase();
+  let armed = false, disarm;
+  input.addEventListener('input', () => { button.disabled = !matches(); armed = false; button.textContent = 'Apagar conta'; status.textContent = ''; });
+  const form = h('form', { class: 'danger-form' }, input, button);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!matches()) { status.textContent = deleteMessages.CONFIRMATION_MISMATCH; return; }
+    if (!armed) {
+      armed = true; button.textContent = 'Clique de novo para apagar'; button.classList.add('is-armed');
+      clearTimeout(disarm); disarm = setTimeout(() => { armed = false; button.textContent = 'Apagar conta'; button.classList.remove('is-armed'); }, 5000);
+      return;
+    }
+    clearTimeout(disarm); button.disabled = true; input.disabled = true; status.textContent = 'Apagando…';
     try {
       const response = await fetch('/api/admin', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete-user', uid: user.uid, confirmEmail: input.value.trim() }) });
       const result = await response.json().catch(() => ({}));
       if (response.status === 401 && renewViaApp()) return;
-      if (!response.ok) { status.textContent = deleteMessages[result.error] || 'Não foi possível apagar. Tente de novo.'; button.disabled = false; return; }
+      if (!response.ok) { status.textContent = deleteMessages[result.error] || 'Não foi possível apagar. Tente de novo.'; input.disabled = false; button.disabled = !matches(); armed = false; button.textContent = 'Apagar conta'; button.classList.remove('is-armed'); return; }
       status.textContent = 'Conta apagada.';
-      setTimeout(() => loadView(), 900);
-    } catch { status.textContent = 'Sem conexão. Tente de novo.'; button.disabled = false; }
+      setTimeout(() => { drawer.close(); loadView(); }, 900);
+    } catch { status.textContent = 'Sem conexão. Tente de novo.'; input.disabled = false; button.disabled = false; }
+  });
+  return h('section', { class: 'danger' },
+    h('h3', { text: 'Apagar conta' }),
+    h('p', { text: 'Cancela a assinatura na Cakto e apaga o CRM, o uso e o login. Não dá pra desfazer, e esse e-mail não ganha outro teste grátis.' }),
+    h('label', { class: 'fine', text: 'Digite o e-mail da conta para liberar o botão:' }), form, status);
+}
+drawer.addEventListener('click', event => { if (event.target === drawer || event.target.closest('[data-close]')) drawer.close(); });
+
+// ---------- loading, motion ----------
+function showLoading() {
+  const sk = (height, span = 12) => h('div', { class: `sk span-${span}`, style: `height:${height}px` });
+  const layouts = {
+    overview: [sk(132), sk(320, 5), sk(320, 7), sk(300, 7), sk(300, 5)], funnel: [sk(132), sk(280), sk(260)], sales: [sk(132), sk(300, 8), sk(300, 4), sk(220, 6), sk(220, 6)],
+    analytics: [sk(132), sk(320, 8), sk(320, 4), sk(220)], users: [sk(48), sk(420)], logs: [sk(48), sk(420)], feedback: [sk(48), sk(180, 4), sk(180, 4), sk(180, 4)],
   };
-  danger.append(form, status);
-  holder.append(danger);
+  content.replaceChildren(h('div', { class: 'grid' }, layouts[view] || [sk(320)]));
 }
-function renderFunnel(data) {
-  const summary = data.summary || {};
-  const grid = el('div', 'ad-grid');
-  grid.append(
-    stat('Cadastros hoje', fmt(summary.signupsToday || 0), `${fmt(summary.signupsWeek || 0)} nos últimos 7 dias`, 'add'),
-    stat('Testes ativos', fmt(summary.trialsActive || 0), 'contas nos 14 dias grátis', 'clock'),
-    stat('Assinantes', fmt(summary.paid || 0), `de ${fmt(summary.total || 0)} contas`, 'star'),
-    stat('Teste → pago', `${String(summary.conversion || 0).replace('.', ',')}%`, `${fmt(summary.paid || 0)} de ${fmt(summary.startedTrial || 0)} que ativaram`, 'analytics'),
-  );
-  const funnel = card('Funil de conversão', 'pipeline', data.partial ? 'Amostra das 5.000 contas mais recentes' : 'Quantas contas chegaram em cada passo', true);
-  const base = Math.max(1, data.steps?.[0]?.count || 0);
-  const bars = el('div', 'ad-bars');
-  (data.steps || []).forEach((step, index) => {
-    const bar = el('div', 'ad-bar'), caption = el('div'), track = el('span'), fill = el('i');
-    const percent = Math.round(step.count / base * 100);
-    const previous = index ? data.steps[index - 1].count : null;
-    const drop = previous ? ` · ${previous > step.count ? `perdeu ${fmt(previous - step.count)}` : 'sem perda'}` : '';
-    caption.append(el('span', '', step.label), el('strong', '', `${fmt(step.count)} (${percent}%)${drop}`));
-    fill.style.width = `${step.count ? Math.max(2, step.count / base * 100) : 0}%`;
-    track.append(fill); bar.append(caption, track); bars.append(bar);
-  });
-  funnel.append(bars, el('p', 'ad-note', 'Cada passo conta as contas que fizeram aquela ação, mesmo que tenham pulado passos.'));
-  const section = (title, iconName, description, items, emptyText, headers, cells, values) => {
-    const node = card(title, iconName, description); node.classList.add('ad-card--full');
-    if (!items?.length) node.append(el('p', 'ad-empty', emptyText)); else node.append(customerTable(items, headers, cells, values));
-    return node;
-  };
-  const ending = section('Testes acabando', 'clock', 'Terminam em até 3 dias. Chama no WhatsApp ou e-mail antes de perder.', data.trialEnding, 'Nenhum teste acabando nos próximos 3 dias.',
-    ['Acaba em', 'Buscas', 'Leads'], item => [item.daysLeft === 0 ? 'hoje' : `${item.daysLeft} dia(s)`, fmt(item.used), fmt(item.leads)], item => [item.daysLeft, item.used, item.leads]);
-  const expired = section('Teste acabou e não comprou', 'security', 'Terminaram nos últimos 7 dias. Ainda dá tempo de oferecer ajuda.', data.trialExpired, 'Nenhum teste acabou nos últimos 7 dias sem compra.',
-    ['Acabou em', 'Buscas', 'Leads'], item => [dayOnly(item.trialEndsAt), fmt(item.used), fmt(item.leads)], item => [Date.parse(item.trialEndsAt || '') || 0, item.used, item.leads]);
-  const top = section('Quem mais usa', 'star', 'Contas com mais buscas e leads. São as que estão mais perto de comprar.', data.topUsers, 'Ninguém usou o app ainda.',
-    ['Situação', 'Buscas', 'Leads'], item => [stateNames[item.state] || '—', fmt(item.used), fmt(item.leads)], item => [stateNames[item.state] || '', item.used, item.leads]);
-  const stalled = section('Cadastros parados', 'account', 'Criaram a conta há mais de 1 dia e nunca buscaram nem salvaram leads.', data.stalled, 'Nenhum cadastro parado.',
-    ['E-mail', 'Cadastro'], item => [item.verified ? 'Confirmado' : 'Pendente', dayOnly(item.createdAt)], item => [item.verified ? 1 : 0, Date.parse(item.createdAt || '') || 0]);
-  grid.append(funnel, ending, expired, top, stalled);
-  content.append(grid);
-}
-function renderDashboard(data) {
-  const users = data.users || {}, workspace = data.workspace || {}, billing = data.billing || {};
-  const grid = el('div', 'ad-grid');
-  grid.append(
-    stat('Receita', billing.available ? money(billing.revenue) : '—', billing.available ? `${fmt(billing.paidOrders || 0)} pagamentos aprovados` : 'Cakto ainda não sincronizou', 'payment-card'),
-    stat('Assinaturas ativas', billing.available ? fmt(billing.activeSubscriptions || 0) : '—', billing.available ? `${fmt(billing.webhookEvents || 0)} eventos recebidos da Cakto` : 'Cakto ainda não sincronizou', 'star'),
-    stat('Contas', fmt(users.total || 0), `${fmt(users.active30 || 0)} ativas nos últimos 30 dias`, 'account'),
-    stat('Leads salvos', fmt(workspace.leads || 0), `em ${fmt(workspace.workspaces || 0)} espaços de trabalho`, 'crm'),
-  );
-  if (data.customers) {
-    const customers = data.customers;
-    grid.append(
-      stat('Cadastros hoje', fmt(customers.signupsToday || 0), `${fmt(customers.signupsWeek || 0)} nos últimos 7 dias`, 'add'),
-      stat('Testes ativos', fmt(customers.trialsActive || 0), 'contas nos 14 dias grátis', 'clock'),
-      stat('Assinantes pagos', fmt(customers.paid || 0), 'com plano ativo', 'star'),
-      stat('Teste → pago', `${String(customers.conversion || 0).replace('.', ',')}%`, `${fmt(customers.paid || 0)} de ${fmt(customers.startedTrial || 0)} que ativaram`, 'analytics'),
-    );
-  }
-  const signups = card('Novos cadastros', 'analytics', users.partial ? 'Últimos 12 meses, amostra das contas' : 'Últimos 12 meses', true);
-  signups.append(columns(users.months || [], 'count', value => `${fmt(value)} cadastros`, 'Sem cadastros neste período.'));
-  const contact = card('Leads contatados', 'phone', workspace.partial ? 'Amostra dos espaços' : 'De todos os leads salvos', true);
-  contact.classList.remove('ad-card--wide');
-  contact.classList.add('ad-card--side');
-  contact.append(donut(workspace.contacted || 0, workspace.leads || 0, 'dos leads', ['Contatados', 'Sem contato']));
-  const revenue = card('Receita mensal', 'payment-card', 'Pagamentos aprovados, últimos 12 meses', true);
-  revenue.append(columns(billing.months || [], 'revenue', money, 'Nenhuma venda aprovada ainda.'));
-  const stages = card('Leads por etapa', 'pipeline', 'Onde os leads estão agora', true);
-  stages.classList.remove('ad-card--wide');
-  stages.classList.add('ad-card--side');
-  stages.append(stageBars(Array.isArray(workspace.stages) ? workspace.stages : []));
-  const recent = card('Atividade recente', 'clock', 'Últimas consultas nesta administração');
-  recent.classList.add('ad-card--full');
-  const activity = Array.isArray(data.activity) ? data.activity : [];
-  if (!activity.length) recent.append(el('p', 'ad-empty', 'As ações recentes aparecerão aqui.'));
-  activity.slice(0, 4).forEach(item => {
-    const line = el('div', 'ad-row');
-    const ok = item.outcome === 'success';
-    line.append(el('strong', '', labels[item.action?.split('.')[1]]?.[0] || 'Consulta administrativa'), el('time', '', date(item.createdAt)), el('span', `badge ${ok ? 'admin-badge--verified' : 'admin-badge--pending'}`, ok ? 'Autorizado' : 'Falha'));
-    recent.append(line);
-  });
-  grid.append(signups, contact, revenue, stages, recent);
-  content.append(grid);
-}
-function renderAnalytics(data) {
-  const users = data.users, workspace = data.workspace;
-  const grid = el('div', 'ad-grid');
-  grid.append(
-    stat('Novos cadastros', fmt(users.months.reduce((total, item) => total + item.count, 0)), 'nos últimos 12 meses', 'add'),
-    stat('Ativos em 30 dias', fmt(users.active30), `${users.total ? Math.round(users.active30 / users.total * 100) : 0}% das contas`, 'clock'),
-    stat('E-mails verificados', fmt(users.verified), `de ${fmt(users.total)} contas`, 'check'),
-    stat('Contas desativadas', fmt(users.disabled), users.partial ? 'na amostra de até 5.000 contas' : 'na base inteira', 'security'),
-  );
-  const growth = card('Crescimento', 'analytics', 'Novas contas por mês', true);
-  const periods = el('div', 'ad-seg'); periods.setAttribute('role', 'group'); periods.setAttribute('aria-label', 'Período do gráfico');
-  const chart = el('div', 'ad-chart');
-  const draw = count => chart.replaceChildren(columns(users.months.slice(-count), 'count', value => `${fmt(value)} cadastros`, 'Sem cadastros neste período.'));
-  [[3, '3 meses'], [6, '6 meses'], [12, '12 meses']].forEach(([count, label]) => {
-    const button = el('button', '', label); button.type = 'button'; button.setAttribute('aria-pressed', String(count === 12));
-    button.onclick = () => { periods.querySelectorAll('button').forEach(other => other.setAttribute('aria-pressed', String(other === button))); draw(count); };
-    periods.append(button);
-  });
-  draw(12);
-  growth.append(periods, chart);
-  const verified = card('Contas verificadas', 'check', 'E-mail confirmado');
-  verified.classList.add('ad-card--side');
-  verified.append(donut(users.verified, users.total, 'das contas', ['Verificadas', 'Não verificadas']));
-  const stages = card('Etapas do CRM', 'pipeline', workspace.partial ? `Amostra de ${fmt(workspace.sampled)} espaços` : 'Todos os espaços de trabalho', true);
-  stages.append(stageBars(workspace.stages));
-  const contact = card('Leads contatados', 'phone', `${fmt(workspace.leads)} leads salvos`);
-  contact.classList.add('ad-card--side');
-  contact.append(donut(workspace.contacted || 0, workspace.leads || 0, 'dos leads', ['Contatados', 'Sem contato']));
-  grid.append(growth, verified, stages, contact);
-  content.append(grid);
-}
-function renderSales(data) {
-  const currency = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value) || 0);
-  const metrics = el('div', 'metrics');
-  metrics.append(
-    metric('Receita confirmada', currency(data.totals.revenue), 'Soma dos pagamentos aprovados'),
-    metric('Pagamentos', fmt(data.totals.count), 'Vendas confirmadas pela Cakto'),
-    metric('Vendas recentes', fmt(data.items.length), data.partial ? 'Últimas 100 vendas' : 'Todas as vendas sincronizadas'),
-  );
-  const statusNames = { active: 'Ativas', trialing: 'Em teste', canceled: 'Canceladas', refunded: 'Reembolsadas', chargeback: 'Chargebacks', past_due: 'Atrasadas' };
-  const subscriptions = data.subscriptions || {};
-  const extra = el('div', 'metrics');
-  extra.append(
-    metric('Ticket médio', currency(data.average || 0), 'Receita dividida pelos pagamentos'),
-    metric('Assinaturas ativas', fmt(subscriptions.active || 0), `${fmt(subscriptions.trialing || 0)} em teste`),
-    metric('Canceladas', fmt(subscriptions.canceled || 0), 'Assinaturas encerradas'),
-    metric('Reembolsos e chargebacks', fmt((subscriptions.refunded || 0) + (subscriptions.chargeback || 0)), `${fmt(subscriptions.past_due || 0)} com pagamento atrasado`),
-  );
-  const plans = panel('Vendas por plano', 'Quanto cada plano e cobrança trouxe.');
-  const planBody = document.createElement('tbody'); const planTable = el('table', 'admin-table'); const planHead = document.createElement('thead'); const planRow = document.createElement('tr');
-  ['Plano', 'Cobrança', 'Pagamentos', 'Receita'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; planRow.append(th); }); planHead.append(planRow);
-  (data.plans || []).forEach(item => { const tr = document.createElement('tr'); [planNames[String(item.plan).toLowerCase()] || item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value))); planBody.append(tr); });
-  if (!(data.plans || []).length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhuma venda ainda.'); td.colSpan = 4; tr.append(td); planBody.append(tr); }
-  const planWrap = el('div', 'table-wrap admin-table-wrap'); planTable.append(planHead, planBody); planWrap.append(planTable); plans.append(planWrap);
-  const monthly = panel('Resumo mensal', 'Pagamentos aprovados agrupados pelo mês de confirmação.');
-  const table = el('table', 'admin-table');
-  const head = document.createElement('thead'); const headerRow = document.createElement('tr');
-  ['Mês', 'Pagamentos', 'Receita'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; headerRow.append(th); });
-  head.append(headerRow); const body = document.createElement('tbody');
-  data.months.forEach(item => {
-    const tr = document.createElement('tr');
-    const month = item.month ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${item.month}-01T00:00:00Z`)) : '—';
-    [month, fmt(item.count), currency(item.revenue)].forEach(value => tr.append(el('td', '', value)));
-    body.append(tr);
-  });
-  const monthlyWrap = el('div', 'table-wrap admin-table-wrap'); table.append(head, body); monthlyWrap.append(table); monthly.append(monthlyWrap);
-  const recent = panel('Pagamentos recentes', 'Dados recebidos no webhook da Cakto.');
-  const orders = el('table', 'admin-table'); const orderHead = document.createElement('thead'); const orderHeader = document.createElement('tr');
-  ['Plano', 'Cobrança', 'Valor', 'Data', 'Status'].forEach(label => { const th = el('th', '', label); th.scope = 'col'; orderHeader.append(th); });
-  orderHead.append(orderHeader); const orderBody = document.createElement('tbody');
-  data.items.forEach(item => {
-    const tr = document.createElement('tr');
-    [item.plan, item.period === 'annual' ? 'Anual' : 'Mensal', currency(item.amount), date(item.paidAt), item.status === 'paid' ? 'Confirmado' : item.status].forEach(value => tr.append(el('td', '', value)));
-    orderBody.append(tr);
-  });
-  if (!data.items.length) { const tr = document.createElement('tr'); const td = el('td', '', 'Nenhum pagamento recebido ainda.'); td.colSpan = 5; tr.append(td); orderBody.append(tr); }
-  const ordersWrap = el('div', 'table-wrap admin-table-wrap'); orders.append(orderHead, orderBody); ordersWrap.append(orders); recent.append(ordersWrap);
-  content.append(metrics, extra, plans, monthly, recent);
-}
-function sortableTable(headers, rows, initialColumn = 0, initialDirection = -1) {
-  const wrap = el('div', 'table-wrap admin-table-wrap'), t = el('table', 'admin-table'), head = el('thead'), tr = el('tr'), body = el('tbody');
-  let sortColumn = initialColumn, direction = initialDirection;
-  const sortButtons = [];
-  headers.forEach((label, index) => {
-    const th = el('th'); th.scope = 'col';
-    const button = el('button', 'admin-sort', label); button.type = 'button'; button.setAttribute('aria-label', `Ordenar por ${label}`);
-    const icon = el('span', 'admin-sort-icon', '↕'); icon.setAttribute('aria-hidden', 'true'); button.append(icon);
-    button.onclick = () => {
-      if (sortColumn === index) direction *= -1;
-      else { sortColumn = index; direction = -1; }
-      renderRows();
-    };
-    sortButtons.push({ th, button, icon }); th.append(button); tr.append(th);
-  });
-  head.append(tr); t.append(head, body); wrap.append(t);
-  function renderRows() {
-    sortButtons.forEach(({ th, icon }, index) => {
-      th.setAttribute('aria-sort', index === sortColumn ? (direction === 1 ? 'ascending' : 'descending') : 'none');
-      icon.textContent = index === sortColumn ? (direction === 1 ? '↑' : '↓') : '↕';
-    });
-    const sorted = [...rows].sort((left, right) => {
-      const a = left.values[sortColumn] ?? '', b = right.values[sortColumn] ?? '';
-      const compared = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
-      return compared * direction;
-    });
-    body.replaceChildren(...sorted.map(item => {
-      const rowNode = el('tr');
-      item.cells.forEach(cell => { const td = el('td'); if (cell instanceof Node) td.append(cell); else td.textContent = cell; rowNode.append(td); });
-      if (!item.detail) return rowNode;
-      rowNode.className = 'admin-row-click'; rowNode.tabIndex = 0; rowNode.setAttribute('aria-expanded', 'false');
-      const open = () => {
-        const next = rowNode.nextElementSibling;
-        if (next?.classList.contains('admin-detail-row')) { next.remove(); rowNode.setAttribute('aria-expanded', 'false'); return; }
-        const holder = el('tr', 'admin-detail-row'), cell = el('td'); cell.colSpan = item.cells.length; cell.append(item.detail()); holder.append(cell);
-        rowNode.after(holder); rowNode.setAttribute('aria-expanded', 'true');
-      };
-      rowNode.onclick = open; rowNode.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } };
-      return rowNode;
-    }));
-  }
-  renderRows();
-  return wrap;
-}
-function renderUsers(data) {
-  const form = el('form', 'toolbar admin-toolbar'), input = el('input'); input.type = 'email'; input.placeholder = 'E-mail exato do usuário'; input.setAttribute('aria-label', 'Buscar pelo e-mail exato do usuário'); input.autocomplete = 'email'; input.value = search; input.maxLength = 254;
-  const statusFilter = el('select', 'admin-select'); statusFilter.setAttribute('aria-label', 'Filtrar situação nesta página');
-  [['all', 'Todas as situações'], ['verified', 'Verificado'], ['pending', 'E-mail pendente'], ['disabled', 'Desativado']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; statusFilter.append(option); });
-  statusFilter.value = userStatusFilter;
-  const button = el('button', 'secondary', 'Buscar'); button.type = 'submit'; const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { search = ''; userStatusFilter = 'all'; statusFilter.value = 'all'; currentCursor = ''; previousCursors = []; loadView(); };
-  form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Buscar usuários');
-  form.append(input, statusFilter, button, reset); form.onsubmit = event => { event.preventDefault(); search = input.value.trim(); currentCursor = ''; previousCursors = []; loadView(); };
-  const results = el('section', 'admin-results');
-  const updateRows = () => {
-    const filtered = data.items.filter(user => userStatusFilter === 'all' || (userStatusFilter === 'disabled' ? user.disabled : userStatusFilter === 'verified' ? !user.disabled && user.verified : !user.disabled && !user.verified));
-    results.replaceChildren();
-    const count = el('p', 'table-context admin-result-count'); count.setAttribute('aria-live', 'polite');
-    count.textContent = `${fmt(filtered.length)} de ${fmt(data.items.length)} nesta página${search ? ' · busca por e-mail exato' : ''}`;
-    results.append(count);
-    if (!filtered.length) results.append(empty(data.items.length ? 'Nenhum usuário nesta situação' : 'Nenhum usuário encontrado', data.items.length ? 'Troque o filtro de situação ou selecione todas.' : 'Confira o e-mail exato ou limpe a busca.'));
-    else {
-      const rows = filtered.map(user => {
-        const name = el('span', 'admin-user-name');
-        const avatar = el('span', 'admin-user-avatar');
-        setAvatarGradient(avatar, user.email || user.name);
-        const copy = el('span', 'admin-user-copy');
-        copy.append(el('strong', '', user.name || 'Sem nome'), el('small', '', user.email));
-        name.append(avatar, copy);
-        const state = user.disabled ? 'disabled' : user.verified ? 'verified' : 'pending';
-        const status = el('span', `badge ${state === 'verified' ? 'admin-badge--verified' : state === 'pending' ? 'admin-badge--pending' : 'muted'}`, user.disabled ? 'Desativado' : user.verified ? 'Verificado' : 'E-mail pendente');
-        const detail = () => {
-          const box = el('div', 'admin-user-detail');
-          [['Plano', user.state ? `${planLabel(user)} · ${stateNames[user.state] || ''}` : 'Sem plano'], ['Teste acaba em', dayOnly(user.trialEndsAt)], ['Acesso até', dayOnly(user.accessUntil)],
-            ['Empresas buscadas', fmt(user.used || 0)], ['Leads salvos', fmt(user.leads || 0)], ['E-mail', user.email]].forEach(([label, value]) => row(box, label, value));
-          box.append(copyButton(user.email));
-          const more = el('div', 'admin-user-more'); box.append(more);
-          loadUserDetail(more, user);
-          return box;
-        };
-        return { cells: [name, status, planLabel(user), fmt(user.used || 0), date(user.createdAt), date(user.lastSignInAt)], values: [user.name || user.email, state, planLabel(user), user.used || 0, user.createdAt ? Date.parse(user.createdAt) : 0, user.lastSignInAt ? Date.parse(user.lastSignInAt) : 0], detail };
-      });
-      results.append(el('p', 'table-context', 'Clique numa linha pra ver os detalhes da conta.'), sortableTable(['Usuário', 'Situação', 'Plano', 'Buscas', 'Cadastro', 'Último acesso'], rows, 4, -1));
-    }
-  };
-  statusFilter.onchange = () => { userStatusFilter = statusFilter.value; updateRows(); };
-  content.append(form, results); updateRows();
-  nextCursor = data.nextCursor;
-  const pages = el('nav', 'pagination'); pages.setAttribute('aria-label', 'Paginação de usuários');
-  const indicator = el('span', 'page-indicator', `Página ${previousCursors.length + 1}`); indicator.tabIndex = -1; pages.append(indicator);
-  if (previousCursors.length) {
-    const previous = el('button', 'secondary', 'Página anterior'); previous.type = 'button';
-    previous.onclick = () => { currentCursor = previousCursors.pop() || ''; loadView(); };
-    pages.append(previous);
-  }
-  if (nextCursor) {
-    const next = el('button', 'secondary', 'Próxima página'); next.type = 'button';
-    next.onclick = () => { previousCursors.push(currentCursor); currentCursor = nextCursor; loadView(); };
-    pages.append(next);
-  }
-  content.append(pages);
-}
-function renderFeedback(data) {
-  // "Resolvido" is saved only in this browser: nothing is changed on the server.
-  let resolved = new Set();
-  try { resolved = new Set(JSON.parse(localStorage.getItem('sfl:admin-feedback-done') || '[]').map(String)); } catch { /* start empty */ }
-  const saveResolved = () => { try { localStorage.setItem('sfl:admin-feedback-done', JSON.stringify([...resolved].slice(-1000))); } catch { /* ignore */ } };
-  const filter = el('select', 'admin-select');
-  filter.setAttribute('aria-label', 'Filtrar tipo de feedback');
-  [['all', 'Todos os feedbacks'], ['open', 'Só pendentes'], ['like', 'Gostei do app'], ['suggestion', 'Sugestões'], ['bug', 'Bugs']].forEach(([value, label]) => {
-    const option = el('option', '', label); option.value = value; filter.append(option);
-  });
-  const results = el('section', 'admin-results');
-  const list = el('div', 'admin-feedback-list');
-  const render = () => {
-    const items = data.items.filter(item => filter.value === 'all' || (filter.value === 'open' ? !resolved.has(String(item.id)) : item.kind === filter.value));
-    list.replaceChildren();
-    if (!items.length) {
-      list.append(empty(data.items.length ? 'Nenhum feedback desse tipo' : 'Ainda não há feedback', data.items.length ? 'Escolha outro tipo para ver os relatos.' : 'As respostas enviadas nas Configurações aparecerão aqui.'));
-    } else {
-      for (const item of items) {
-        const card = el('article', 'panel admin-feedback-item');
-        const head = el('header', 'admin-feedback-head');
-        const type = item.kind === 'bug' ? 'Relato de bug' : item.kind === 'suggestion' ? 'Sugestão' : 'Gostou do app';
-        head.style.display = 'flex'; head.style.alignItems = 'center'; head.style.justifyContent = 'space-between'; head.style.gap = '12px';
-        head.append(el('strong', '', type), el('time', '', date(item.createdAt)));
-        const body = el('p', 'admin-feedback-message', item.message || 'O usuário marcou que gostou do app.');
-        body.style.whiteSpace = 'pre-wrap';
-        body.style.overflowWrap = 'anywhere';
-        const done = resolved.has(String(item.id));
-        if (done) card.style.opacity = '.55';
-        const toggle = el('button', 'secondary admin-copy', done ? 'Marcar como pendente' : 'Marcar como resolvido'); toggle.type = 'button';
-        toggle.onclick = () => { if (resolved.has(String(item.id))) resolved.delete(String(item.id)); else resolved.add(String(item.id)); saveResolved(); render(); };
-        card.append(head, body, el('p', 'admin-feedback-user', item.userName || 'Usuário do app'), toggle);
-        list.append(card);
-      }
-    }
-    results.setAttribute('aria-label', `${fmt(items.length)} feedbacks exibidos`);
-  };
-  filter.onchange = render;
-  results.append(list);
-  content.append(filter, results);
-  render();
-}
-function renderLogs(data) {
-  const form = el('form', 'toolbar admin-toolbar admin-logs-toolbar');
-  const input = el('input'); input.type = 'search'; input.placeholder = 'Buscar área ou identificador'; input.setAttribute('aria-label', 'Buscar área ou identificador do operador'); input.value = logsSearch;
-  const outcome = el('select', 'admin-select'); outcome.setAttribute('aria-label', 'Filtrar resultado');
-  [['all', 'Todos os resultados'], ['success', 'Autorizados'], ['failure', 'Falhas']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; outcome.append(option); }); outcome.value = logsOutcomeFilter;
-  const area = el('select', 'admin-select'); area.setAttribute('aria-label', 'Filtrar área');
-  [['all', 'Todas as áreas'], ['overview', 'Dashboard'], ['users', 'Usuários'], ['sales', 'Vendas'], ['analytics', 'Analytics'], ['logs', 'Logs'], ['feedback', 'Feedback'], ['funnel', 'Funil e clientes']].forEach(([value, label]) => { const option = el('option', '', label); option.value = value; area.append(option); }); area.value = logsAreaFilter;
-  const submit = el('button', 'secondary', 'Buscar'); submit.type = 'submit';
-  const reset = el('button', 'secondary', 'Limpar'); reset.type = 'button'; reset.onclick = () => { logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; input.value = ''; outcome.value = 'all'; area.value = 'all'; updateRows(); };
-  form.setAttribute('role', 'search'); form.setAttribute('aria-label', 'Filtrar logs de acesso'); form.append(input, outcome, area, submit, reset);
-  const results = el('section', 'admin-results');
-  const updateRows = () => {
-    const matching = data.items.filter(item => {
-      const areaKey = item.action?.split('.')[1] || '';
-      const matchesText = !logsSearch || `${item.action || ''} ${item.actor || ''} ${item.outcome || ''}`.toLocaleLowerCase('pt-BR').includes(logsSearch.toLocaleLowerCase('pt-BR'));
-      return matchesText && (logsOutcomeFilter === 'all' || item.outcome === logsOutcomeFilter) && (logsAreaFilter === 'all' || areaKey === logsAreaFilter);
-    });
-    results.replaceChildren();
-    const count = el('p', 'table-context admin-result-count'); count.setAttribute('aria-live', 'polite');
-    count.textContent = `${fmt(matching.length)} de ${fmt(data.items.length)} eventos · últimos ${fmt(data.limit || 100)} registros`;
-    results.append(count);
-    if (!matching.length) results.append(empty(data.items.length ? 'Nenhum evento corresponde aos filtros' : 'Nenhum registro ainda', data.items.length ? 'Altere os filtros para ver outros eventos.' : 'As consultas ao painel aparecerão aqui.'));
-    else {
-      const rows = matching.map(item => {
-        const areaKey = item.action?.split('.')[1] || '';
-        const action = labels[areaKey]?.[0] || 'Consulta administrativa';
-        const outcomeLabel = item.outcome === 'success' ? 'Autorizado' : 'Falha';
-        const outcomeBadge = el('span', `badge ${item.outcome === 'success' ? 'admin-badge--verified' : 'admin-badge--pending'}`, outcomeLabel);
-        const actor = el('code', 'admin-actor', item.actor || '—');
-        return { cells: [date(item.createdAt), action, actor, outcomeBadge], values: [item.createdAt ? Date.parse(item.createdAt) : 0, action, item.actor || '', item.outcome || ''] };
-      });
-      results.append(sortableTable(['Data e hora', 'Área', 'Identificador', 'Resultado'], rows, 0, -1));
-    }
-  };
-  form.onsubmit = event => { event.preventDefault(); logsSearch = input.value.trim(); updateRows(); };
-  outcome.onchange = () => { logsOutcomeFilter = outcome.value; updateRows(); };
-  area.onchange = () => { logsAreaFilter = area.value; updateRows(); };
-  content.append(form, results, el('p', 'admin-log-footnote', 'O painel registra leituras autorizadas. Tentativas negadas e falhas de execução ficam nos logs da Vercel.'));
-  updateRows();
-}
-function skeleton(className = '') { const node = el('div', `skeleton ${className}`.trim()); node.setAttribute('aria-hidden', 'true'); return node; }
-function showLoadingState() {
-  if (view === 'overview' || view === 'analytics') {
-    const grid = el('div', 'ad-grid');
-    for (let index = 0; index < 4; index++) grid.append(skeleton('ad-skeleton'));
-    grid.append(skeleton('ad-skeleton ad-card--full ad-skeleton--tall'));
-    content.replaceChildren(grid);
-  } else if (view === 'users') {
-    content.replaceChildren(skeleton('skeleton--toolbar'), skeleton('skeleton--table'));
-  } else {
-    content.replaceChildren(skeleton('skeleton--table'));
-  }
-}
-// Entrance effects: staggered cards, growing charts and counting numbers.
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function countUp(node) {
   const text = node.textContent || '';
   const match = text.match(/\d[\d.]*(?:,\d+)?/);
   if (!match) return;
-  const raw = match[0];
-  const decimals = raw.includes(',') ? raw.split(',')[1].length : 0;
+  const raw = match[0], decimals = raw.includes(',') ? raw.split(',')[1].length : 0;
   const target = Number(raw.replace(/\./g, '').replace(',', '.'));
   if (!Number.isFinite(target) || target === 0) return;
   const format = value => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
-  const start = performance.now(), duration = 900;
+  const start = performance.now(), duration = 850;
   const step = now => {
     if (!node.isConnected) return;
     const t = Math.min(1, (now - start) / duration), eased = 1 - Math.pow(1 - t, 3);
-    node.textContent = text.replace(raw, format(target * eased));
-    if (t < 1) requestAnimationFrame(step); else node.textContent = text;
+    node.textContent = t < 1 ? text.replace(raw, format(target * eased)) : text;
+    if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
-function animateIn() {
+function animateIn(root = content) {
   if (reduceMotion()) return;
-  content.querySelectorAll('.ad-card, .metric, .panel, .admin-feedback-item').forEach((node, index) => node.style.setProperty('--i', String(Math.min(index, 14))));
-  content.querySelectorAll('.ad-columns, .ad-bars').forEach(group => [...group.children].forEach((child, index) => child.style.setProperty('--c', String(index))));
-  content.querySelectorAll('.ad-number, .metric-value').forEach(countUp);
+  root.querySelectorAll('.block, .strip, .minis, .toolbar, .table-wrap, .fb').forEach((node, index) => { node.classList.add('reveal'); node.style.setProperty('--i', String(Math.min(index, 10))); });
+  root.querySelectorAll('[data-count]').forEach(countUp);
 }
-content.addEventListener('pointermove', event => {
-  const target = event.target.closest?.('.ad-card, .metric');
-  if (!target) return;
-  const box = target.getBoundingClientRect();
-  target.style.setProperty('--mx', `${event.clientX - box.left}px`);
-  target.style.setProperty('--my', `${event.clientY - box.top}px`);
-});
+
+// ---------- navigation and loading ----------
+function placePill() {
+  const pill = $('.rail-pill'), active = $('.rail-nav [aria-current="page"]');
+  if (!pill || !active) return;
+  pill.style.width = `${active.offsetWidth}px`; pill.style.height = `${active.offsetHeight}px`;
+  pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  pill.classList.add('is-ready');
+}
+function markNav() {
+  document.querySelectorAll('[data-view]').forEach(button => { if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
+  placePill();
+  $('.rail-nav [aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+}
+function go(next) {
+  if (!VIEWS[next]) return;
+  view = next; search = ''; userFilter = 'all'; currentCursor = ''; previousCursors = []; logsSearch = ''; logsOutcome = 'all'; logsArea = 'all'; feedbackFilter = 'all';
+  window.scrollTo({ top: 0 });
+  loadView({ focusHeading: true });
+}
+function clear() {
+  controller?.abort(); generation++; clearTimeout(expiryTimer); hideTip();
+  if (drawer.open) drawer.close();
+  content.replaceChildren(); $('#owner-email').textContent = ''; $('#updated-at').textContent = ''; $('#dashboard').hidden = true;
+}
+function gate(message) {
+  clear(); $('#gate').hidden = false; $('#gate-message').textContent = message; $('#gate-sign-out').hidden = false; $('#gate-title').focus();
+}
 // On an expired session, go through the app once to renew it; never loop.
 function renewViaApp() {
   try {
@@ -587,63 +627,73 @@ function renewViaApp() {
   window.location.replace('/app/?openAdmin=1');
   return true;
 }
+async function getView(name, params, signal) {
+  const response = await fetch(`/api/admin?${new URLSearchParams({ view: name, ...params })}`, { credentials: 'same-origin', cache: 'no-store', signal });
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({}));
+    throw Object.assign(new Error('request failed'), { status: response.status, code: failure.error });
+  }
+  return response.json();
+}
+const renderers = { overview: renderOverview, funnel: renderFunnel, users: renderUsers, sales: renderSales, analytics: renderAnalytics, feedback: renderFeedback, logs: renderLogs };
 async function loadView({ focusHeading = false } = {}) {
-  const activeElement = document.activeElement;
-  const restoreSearchFocus = view === 'users' && !!content.querySelector('.toolbar')?.contains(activeElement);
-  const restorePaginationFocus = view === 'users' && !!content.querySelector('.pagination')?.contains(activeElement);
-  controller?.abort(); controller = new AbortController(); const id = ++generation;
-  $('#page-title').textContent = labels[view][0]; $('#page-description').textContent = labels[view][1]; $('#page-status').textContent = 'Consultando dados…'; $('#refresh').disabled = true; content.setAttribute('aria-busy', 'true');
-  if (restoreSearchFocus || restorePaginationFocus) $('#page-status').focus({ preventScroll: true });
-  showLoadingState();
-  $('#gate').hidden = true; $('#dashboard').hidden = false;
-  document.querySelectorAll('[data-view]').forEach(button => { if (button.dataset.view === view) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
+  controller?.abort(); controller = new AbortController(); const id = ++generation, signal = controller.signal;
+  const meta = VIEWS[view];
+  document.title = `${meta.title} · Admin SearchForLeads`;
+  $('#crumb').textContent = meta.group; $('#page-title').textContent = meta.title; $('#page-description').textContent = meta.description;
+  $('#page-status').textContent = 'Consultando dados…'; $('#refresh').disabled = true; $('#refresh').setAttribute('aria-busy', 'true'); content.setAttribute('aria-busy', 'true');
+  hideTip(); showLoading();
+  $('#gate').hidden = true; $('#dashboard').hidden = false; markNav();
   try {
-    const params = new URLSearchParams({ view }); if (view === 'users') { if (search) params.set('q', search); if (currentCursor) params.set('cursor', currentCursor); }
-    const response = await fetch(`/api/admin?${params}`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
+    const params = view === 'users' ? { ...(search && { q: search }), ...(currentCursor && { cursor: currentCursor }) } : {};
+    const [result, extra] = await Promise.all([
+      getView(view, params, signal),
+      view === 'overview' ? getView('funnel', {}, signal).catch(error => { if (error.name === 'AbortError') throw error; return null; }) : null,
+    ]);
     if (id !== generation) return;
-    if (!response.ok) {
-      const failure = await response.json().catch(() => ({}));
-      const messages = { 401: 'Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.', 403: 'Esta conta não tem acesso à administração.', 503: 'A administração ainda precisa da configuração de servidor do Neon. O acesso permanece bloqueado.' };
-      if (response.status === 503 && failure.error !== 'ADMIN_NOT_CONFIGURED') messages[503] = 'A administração está temporariamente indisponível. Tente novamente em instantes.';
-      if (response.status === 401 && renewViaApp()) return;
-      if ([401, 403, 503].includes(response.status)) return gate(messages[response.status]);
-      throw new Error('Não foi possível consultar os dados. Tente atualizar.');
-    }
-    const result = await response.json(); if (id !== generation) return;
-    $('#gate').hidden = true; $('#dashboard').hidden = false; $('#owner-email').textContent = result.actor.email; content.replaceChildren();
-    if (view === 'overview') renderDashboard(result.data);
-    else if (view === 'analytics') renderAnalytics(result.data);
-    else if (view === 'users') renderUsers(result.data);
-    else if (view === 'logs') renderLogs(result.data);
-    else if (view === 'sales') renderSales(result.data);
-    else if (view === 'feedback') renderFeedback(result.data);
-    else if (view === 'funnel') renderFunnel(result.data);
+    ownerEmail = result.actor?.email || ''; $('#owner-email').textContent = ownerEmail;
+    content.replaceChildren();
+    renderers[view](result.data || {}, extra?.data);
     animateIn();
-    if (focusHeading) $('#page-title').focus();
-    else if (restoreSearchFocus) content.querySelector('.toolbar input')?.focus({ preventScroll: true });
-    else if (restorePaginationFocus) content.querySelector('.page-indicator')?.focus({ preventScroll: true });
-    $('#page-status').textContent = ''; $('#updated-at').textContent = `Atualizado em ${date(result.generatedAt)}`;
-    clearTimeout(expiryTimer); expiryTimer = setTimeout(() => { if (!renewViaApp()) gate('Sua sessão de administração expirou. Volte às Configurações do app e abra o admin novamente.'); }, 14 * 60 * 1000);
+    if (focusHeading) $('#page-title').focus({ preventScroll: true });
+    $('#page-status').textContent = `${meta.title} carregado.`;
+    $('#updated-at').textContent = `Atualizado ${new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short', timeZone: TZ }).format(new Date(result.generatedAt || Date.now()))}`;
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(() => { if (!renewViaApp()) gate('Sua sessão de administração expirou. Abra o admin de novo pelo app.'); }, 14 * 60 * 1000);
   } catch (error) {
     if (error.name === 'AbortError' || id !== generation) return;
-    if ($('#dashboard').hidden) gate('Não foi possível verificar o acesso. Tente novamente.');
-    else {
-      const state = empty('Não foi possível carregar', 'Confira sua conexão e tente atualizar os dados.');
-      const retry = el('button', 'secondary', 'Tentar novamente'); retry.type = 'button'; retry.onclick = () => loadView(); state.append(retry);
-      content.replaceChildren(state); $('#page-status').textContent = 'Falha na consulta.';
+    if (error.status) {
+      if (error.status === 401 && renewViaApp()) return;
+      const messages = { 401: 'Sua sessão de administração expirou. Abra o admin de novo pelo app.', 403: 'Esta conta não tem acesso à administração.', 503: error.code === 'ADMIN_NOT_CONFIGURED' ? 'A administração ainda precisa da configuração do Neon no servidor. O acesso continua bloqueado.' : 'A administração está fora do ar por um instante. Tente de novo.' };
+      if (messages[error.status]) return gate(messages[error.status]);
     }
-  } finally { if (id === generation) { content.setAttribute('aria-busy', 'false'); $('#refresh').disabled = false; } }
+    if ($('#dashboard').hidden) return gate('Não foi possível verificar o acesso. Tente de novo.');
+    content.replaceChildren(h('div', { class: 'grid' }, h('div', { class: 'span-12' }, empty('Não deu pra carregar', 'Confira a conexão e tente de novo.'), h('button', { class: 'btn', type: 'button', text: 'Tentar de novo', onclick: () => loadView() }))));
+    $('#page-status').textContent = 'Falha na consulta.';
+  } finally {
+    if (id === generation) { content.setAttribute('aria-busy', 'false'); $('#refresh').disabled = false; $('#refresh').removeAttribute('aria-busy'); }
+  }
 }
 async function exit() {
-  try { await fetch('/api/admin-session', { method: 'DELETE', credentials: 'same-origin' }); } catch { /* The browser still returns to the app if sign-out cannot reach the server. */ }
+  try { await fetch('/api/admin-session', { method: 'DELETE', credentials: 'same-origin' }); } catch { /* still leave */ }
   window.location.replace('/app/#settings');
 }
-$('#sign-out').onclick = exit; $('#gate-sign-out').onclick = exit; $('#refresh').onclick = () => loadView();
-document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => { view = button.dataset.view; search = ''; userStatusFilter = 'all'; logsSearch = ''; logsOutcomeFilter = 'all'; logsAreaFilter = 'all'; currentCursor = ''; previousCursors = []; loadView({ focusHeading: true }); });
+
+$('#sign-out').addEventListener('click', exit);
+$('#gate-sign-out').addEventListener('click', exit);
+$('#refresh').addEventListener('click', () => loadView());
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => go(button.dataset.view)));
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || drawer.open || $('#dashboard').hidden) return;
+  if (event.target.closest?.('input, select, textarea, [contenteditable]')) return;
+  const index = Number(event.key) - 1;
+  if (index >= 0 && index < ORDER.length) { event.preventDefault(); go(ORDER[index]); }
+  else if (event.key === 'r' || event.key === 'R') { event.preventDefault(); loadView(); }
+});
+window.addEventListener('resize', placePill);
+window.addEventListener('scroll', hideTip, { passive: true });
 window.addEventListener('pagehide', clear);
 window.addEventListener('pageshow', event => { if (event.persisted) loadView(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); else loadView(); });
 $('#gate-message').textContent = 'Verificando a sessão segura…';
 loadView();
-
-
